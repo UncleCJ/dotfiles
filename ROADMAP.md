@@ -8,8 +8,9 @@ consultant assignments.
 
 - Done: uv-managed Pythons (3.12–3.15, 3.14 default), `uv tool` for CLIs (ruff, ty,
   basedpyright, nbdime, marimo, mpremote, esptool), the default environment in `python/`.
-- Left: retire `~/.python3.12-venv` and `~/.python3.14-venv` once nothing misses them; move
-  project repos to `pyproject.toml` + `uv.lock` + `.envrc`.
+- Done: the old `~/.python3.*-venv` folders are gone; how-to in `python/README.md`.
+- Left: move project repos to `pyproject.toml` + `uv.lock` + `.envrc` (narrative-charts,
+  synthetic_genealogy, advent-of-code, whose `.venv` points at a Python that no longer exists).
 
 ## 2. A dotfiles manager
 
