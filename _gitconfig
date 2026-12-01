@@ -34,6 +34,8 @@
 	prune = true
 [pull]
 	rebase = true
+[merge]
+	ff = only
 [rebase]
 	autosquash = true
 [rerere]
