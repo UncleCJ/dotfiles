@@ -19,6 +19,9 @@
 	# Add changes to be committed to previous commit, using a message you define
 	amendm = commit --amend -m
 	pushf = push --force-with-lease
+	# Files with merge or rebase conflicts; `git resolved` stages them once fixed (spaces are fine)
+	conflicts = diff --name-only --diff-filter=U
+	resolved = "!git diff --name-only --diff-filter=U -z | xargs -0 -r git add --"
 	rh = reset --hard 
 	move = mv
 	copy = cp
