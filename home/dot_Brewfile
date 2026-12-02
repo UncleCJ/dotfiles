@@ -1,7 +1,4 @@
-tap "armmbed/formulae", "https://github.com/ArmMbed/homebrew-formulae"
-tap "hashicorp/tap"
 tap "osx-cross/avr"
-tap "ttrftech/gnuradio"
 # Asciicast to GIF converter
 brew "agg"
 # Automate deployment, configuration, and upgrading

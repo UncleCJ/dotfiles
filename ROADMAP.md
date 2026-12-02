@@ -138,6 +138,10 @@ dependent on one heavily customized shell.
   something: `brew bundle dump --global --force --no-vscode && chezmoi re-add ~/.Brewfile`.
   `brew.txt` is gone. Removed as unused: Homebrew's Python stack (python@3.12, ipython,
   jupyterlab, …; uv covers it), openssl@1.1, tfenv, mise, cf-cli and batect with their taps.
+  Homebrew now requires non-official taps to be trusted: the unused armmbed, hashicorp and
+  ttrftech taps are gone, and `osx-cross/avr` (avr-gcc@9, avr-binutils) is trusted in
+  `~/.homebrew/trust.json`, managed by chezmoi. Trust a new tap with `brew trust USER/TAP`, then
+  `chezmoi re-add ~/.homebrew/trust.json`.
   Left: Nix (installed, unused; uninstall needs sudo). Also done: the dead local `homebrew-python2` tap is untapped; `python@3.11` is gone with
   its dead `python-*` packages and old pip installs; stale pip leftovers in Homebrew's other
   Pythons are cleaned too (what remains there belongs to Homebrew formulae).
