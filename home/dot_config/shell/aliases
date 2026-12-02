@@ -25,6 +25,9 @@ alias gpf='git push --force-with-lease'
 alias gap='git add -p'
 command -v lazygit >/dev/null && alias lg='lazygit'
 
+# Files that do NOT match an extended regex (plain `grep -LE`, kept visible as a reminder)
+alias grepnot='grep -LE'
+
 alias bu='brew upgrade'
 
 # mosh to devices whose ssh PATH lacks mosh-server and whose locale isn't set (handhelds, orangepi)

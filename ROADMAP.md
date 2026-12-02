@@ -95,8 +95,8 @@ dependent on one heavily customized shell.
 - Monthly review: mine atuin (`atuin stats`, `atuin search`) for the most-retyped commands and
   climb one rung for one or two of them; delete helpers no longer used.
 - First candidate: the image-conversion loops (`for i in …; do convert …`, 100+ in history)
-  become a script in the repo whose images they convert. Find `greporecho` (an older helper,
-  not on this Mac) and decide whether it earns a place.
+  become a script in the repo whose images they convert. Done: `greporecho` (files not
+  matching a pattern) turned out to be `grep -L`; `grepnot` = `grep -LE` is the alias.
 - Base tools first, modern swaps second: `grep`, `sed`, `awk`, `find`, `xargs`, `sort`,
   `uniq`, `cut`, `tr`, `comm`, `join`, `paste`, `tee`; read their POSIX pages and know which
   flags are GNU-only (this Mac has GNU sed first on PATH; the Pis have GNU, other boxes busybox).
