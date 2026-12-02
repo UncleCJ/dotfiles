@@ -18,3 +18,6 @@ alias gpf='git push --force-with-lease'
 alias gap='git add -p'
 
 alias bu='brew upgrade'
+
+# mosh to devices whose ssh PATH lacks mosh-server and whose locale isn't set (handhelds, orangepi)
+alias moshs='LC_ALL=en_US.UTF-8 mosh --server=/usr/bin/mosh-server'
