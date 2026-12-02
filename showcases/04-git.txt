@@ -1,0 +1,53 @@
+ :: ~/code/narrative-charts ‹main› % printf 'print("axis")\n' >> chart.py
+ :: ~/code/narrative-charts ‹main*› % # gs = git status
+ :: ~/code/narrative-charts ‹main*› % gs
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   chart.py
+
+no changes added to commit (use "git add" and/or "git commit -a")
+ :: ~/code/narrative-charts ‹main*› % # gap = git add -p: pick what to stage, hunk by hunk
+ :: ~/code/narrative-charts ‹main*› % gap
+diff --git a/chart.py b/chart.py
+index afd238e..13c652a 100644
+--- a/chart.py
++++ b/chart.py
+@@ -1 +1,2 @@
+ print("chart")
++print("axis")
+(1/1) Stage this hunk [y,n,q,a,d,e,p,P,?]? y
+
+ :: ~/code/narrative-charts ‹main*› % # gcm = git commit -m
+ :: ~/code/narrative-charts ‹main*› % gcm "Draw the axis"
+[main 2c8bd25] Draw the axis
+ 1 file changed, 1 insertion(+)
+ :: ~/code/narrative-charts ‹main› % # Forgot something? gca amends the last commit, keeping it
+s message
+ :: ~/code/narrative-charts ‹main› % printf '# labels later\n' >> chart.py && git add chart.py
+&& gca
+[main 22d23e1] Draw the axis
+ Date: Thu Jan 1 12:00:00 2026 +0100
+ 1 file changed, 2 insertions(+)
+ :: ~/code/narrative-charts ‹main› % git log --oneline
+22d23e1 (HEAD -> main) Draw the axis
+2       0       chart.py
+3a2e670 First chart
+1       0       chart.py
+ :: ~/code/narrative-charts ‹main› % # For older commits: gcf COMMIT, then rebase --autosquash;
+ grc continues
+ :: ~/code/narrative-charts ‹main› % # gpf pushes with --force-with-lease; lg opens lazygit
+ :: ~/code/narrative-charts ‹main› % alias | grep "^g"
+gap='git add -p'
+gc='git commit'
+gca='git commit --amend --no-edit'
+gcf='git commit --fixup'
+gcm='git commit -m'
+globurl='noglob urlglobber '
+gpf='git push --force-with-lease'
+grc='git rebase --continue'
+grep='grep --color=auto --exclude-dir={.bzr,CVS,.git,.hg,.svn,.idea,.tox,.venv,venv}'
+grepnot='grep -LE'
+gs='git status'
+ :: ~/code/narrative-charts ‹main› %

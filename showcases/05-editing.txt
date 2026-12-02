@@ -1,0 +1,15 @@
+ :: ~ % # Vi mode: Esc for normal mode, then vim motions
+ :: ~ % echo slow quick brown fox
+slow quick brown fox
+ :: ~ % # Long command? Ctrl-X Ctrl-E opens it in $EDITOR; :wq puts it back, Enter runs it
+ :: ~ % echo draft one, now edited
+draft one, now edited
+ :: ~ % # Mistyped command names get a correction offered
+ :: ~ % cd ~/code/narrative-charts
+tip: z PART jumps to a folder you visit often; zi picks one; .. and ... go up
+ :: ~/code/narrative-charts ‹main› % gti status
+zsh: correct 'gti' to 'git' [nyae]? y
+tip: gs = git status
+On branch main
+nothing to commit, working tree clean
+ :: ~/code/narrative-charts ‹main› %

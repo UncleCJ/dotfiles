@@ -1,17 +1,17 @@
 # 04 Git: the short aliases
 # gs gap gcm gca gcf grc gpf, and lg for lazygit.
-Output 04-git.gif
-Output 04-git.txt
+Output "04-git.gif"
+Output "04-git.txt"
 
 Require dotsandbox
 Require git
 Set Shell "zsh"
 Set FontSize 18
 Set Width 1200
-Set Height 640
+Set Height 1350
 Set TypingSpeed 55ms
 
-Source _sandbox.tape
+Source "_sandbox.tape"
 
 Type "cd ~/code/narrative-charts && clear" Sleep 400ms Enter Sleep 1s
 Type `printf 'print("axis")\n' >> chart.py` Sleep 400ms Enter Sleep 1s
@@ -27,4 +27,4 @@ Type "printf '# labels later\n' >> chart.py && git add chart.py && gca" Sleep 40
 Type "git log --oneline" Sleep 400ms Enter Sleep 2s
 Type "# For older commits: gcf COMMIT, then rebase --autosquash; grc continues" Enter Sleep 1.5s
 Type "# gpf pushes with --force-with-lease; lg opens lazygit" Enter Sleep 1.5s
-Type `alias | rg "^g"` Sleep 400ms Enter Sleep 3s
+Type `alias | grep "^g"` Sleep 400ms Enter Sleep 3s

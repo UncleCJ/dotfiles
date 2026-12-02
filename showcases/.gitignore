@@ -1,2 +1,4 @@
 *.gif
 *.png
+# Lesson 06 reads your real home, so its transcript differs per machine
+06-chezmoi.txt

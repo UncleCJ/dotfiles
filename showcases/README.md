@@ -2,8 +2,19 @@
 
 Short recorded lessons on using these dotfiles, one habit each, as scripted
 [VHS](https://github.com/charmbracelet/vhs) tapes. Each `.tape` is the source; `tape render`
-builds a GIF to watch and a `.txt` transcript (the screen after each command) to read or diff.
+builds a GIF to watch and a `.txt` transcript (the final screen as plain text) to read or diff.
 The transcripts are committed; GIFs stay local (`.gitignore`) until they get a home.
+
+They serve three purposes:
+
+- **Showing** the dotfiles to others, in a GIF rather than a description.
+- **Adopting** them myself: a lesson per habit, backed by tips while typing and a monthly count
+  (below), against the inertia of commands typed hundreds of times.
+- **Discussing** terminal experience with an AI: a transcript is a few hundred bytes of plain
+  text that shows exactly what is on screen, cheaper and more precise than a screenshot or a
+  description, and `git diff` on it shows what a change to the dotfiles changed on screen.
+
+A lesson should fit one screen (raise `Height` if not), since the transcript keeps only the last.
 
 Lessons 00–05 run in `dotsandbox`, a temporary home with only this repo's dotfiles plus a few
 folders, history entries and a git repo (`_sandbox.tape`), so they look the same on any

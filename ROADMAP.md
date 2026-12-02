@@ -107,10 +107,11 @@ dependent on one heavily customized shell.
   and a text transcript are built from it) and `cast` (live, asciinema + agg; `cast txt` for
   text), both able to start inside `dotsandbox` (a temporary home with only these dotfiles
   applied). The transcripts diff in git and can be read without the video, so a program's
-  output can be reviewed change by change. The older recorders (ttygif, terminalizer, npm
-  asciicast2gif and its phantomjs) are gone. Lessons on using these dotfiles live in
-  `showcases/` (see its README). Left: render them on the Mac and fix what the first run shows
-  (they are untested); decide whether GIFs go in git-lfs.
+  output can be reviewed change by change, and pasted into a chat with an AI to discuss terminal
+  experience in plain text. The older recorders (ttygif, terminalizer, npm asciicast2gif and its
+  phantomjs) are gone. Lessons on using these dotfiles live in `showcases/` (see its README),
+  rendered on the Mac in Dec 2026. Left: `03-finding` needs ripgrep, which isn't installed;
+  decide whether GIFs go in git-lfs.
 - Base tools first, modern swaps second: `grep`, `sed`, `awk`, `find`, `xargs`, `sort`,
   `uniq`, `cut`, `tr`, `comm`, `join`, `paste`, `tee`; read their POSIX pages and know which
   flags are GNU-only (this Mac has GNU sed first on PATH; the Pis have GNU, other boxes busybox).

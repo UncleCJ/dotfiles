@@ -1,0 +1,13 @@
+ :: ~ % # Old: full paths and cd ..
+ :: ~ % cd ~/code/narrative-charts/src
+tip: z PART jumps to a folder you visit often; zi picks one; .. and ... go up
+ :: code/narrative-charts/src ‹main› % cd ..
+ :: ~/code/narrative-charts ‹main› % # New: z and part of a folder name; it learns where you go
+
+ :: ~/code/narrative-charts ‹main› % z adv
+ :: ~/code/advent-of-code % z narr
+ :: ~/code/narrative-charts ‹main› % # .. and ... go up one or two levels
+ :: ~/code/narrative-charts ‹main› % z src && ...
+ :: ~/code % # zi: pick from the list interactively (fzf)
+ :: ~/code % zi
+ :: ~/code %                                                                             130 ↵

@@ -1,7 +1,7 @@
 # 03 Finding: fd, rg, bat
 # find was typed 263 times, grep 854; grep and find stay for scripts and bare machines.
-Output 03-finding.gif
-Output 03-finding.txt
+Output "03-finding.gif"
+Output "03-finding.txt"
 
 Require dotsandbox
 Require fd
@@ -13,7 +13,7 @@ Set Width 1200
 Set Height 640
 Set TypingSpeed 55ms
 
-Source _sandbox.tape
+Source "_sandbox.tape"
 
 Type "cd ~/code/narrative-charts" Sleep 400ms Enter Sleep 1s
 Type "# Old: find with -name and quotes" Enter Sleep 1.5s

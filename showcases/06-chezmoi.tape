@@ -1,7 +1,7 @@
 # 06 Changing a setting: chezmoi
 # Runs against your real home (no sandbox), so its output differs per machine; it only reads.
-Output 06-chezmoi.gif
-Output 06-chezmoi.txt
+Output "06-chezmoi.gif"
+Output "06-chezmoi.txt"
 
 Require chezmoi
 Set Shell "zsh"

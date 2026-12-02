@@ -1,0 +1,21 @@
+ :: ~ % # ll: listing with git status (eza)
+ :: ~ % cd ~/code/narrative-charts && ll
+tip: z PART jumps to a folder you visit often; zi picks one; .. and ... go up
+drwxr-xr-x@  - carljohansv  2 Dec 15:45 -I .git/
+.rw-r--r--@ 15 carljohansv  2 Dec 15:45 -- chart.py
+drwxr-xr-x@  - carljohansv  2 Dec 15:45 -- src/
+ :: ~/code/narrative-charts ‹main› % # z jumps to folders you visit; no full path needed
+ :: ~/code/narrative-charts ‹main› % z adv
+ :: ~/code/advent-of-code % # Ctrl-R: search all history (atuin)
+ :: ~/code/advent-of-code % # gs, gap, gca ...: short git; see lesson 04
+ :: ~/code/advent-of-code % z narr && gs
+On branch main
+nothing to commit, working tree clean
+ :: ~/code/narrative-charts ‹main› % # bat: cat with colours
+ :: ~/code/narrative-charts ‹main› % bat chart.py
+─────┬─────────────────────────────────────────────────────────────────────────────────────────
+     │ File: chart.py
+─────┼─────────────────────────────────────────────────────────────────────────────────────────
+   1 │ print("chart")
+─────┴─────────────────────────────────────────────────────────────────────────────────────────
+ :: ~/code/narrative-charts ‹main› %
