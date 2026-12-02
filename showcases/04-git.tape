@@ -5,10 +5,11 @@ Output "04-git.txt"
 
 Require dotsandbox
 Require git
+Source "_theme.tape"
 Set Shell "zsh"
 Set FontSize 18
 Set Width 1200
-Set Height 1350
+Set Height 1450
 Set TypingSpeed 55ms
 
 Source "_sandbox.tape"

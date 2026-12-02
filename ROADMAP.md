@@ -141,8 +141,9 @@ dependent on one heavily customized shell.
   output can be reviewed change by change, and pasted into a chat with an AI to discuss terminal
   experience in plain text. The older recorders (ttygif, terminalizer, npm asciicast2gif and its
   phantomjs) are gone from the Brewfile and uninstalled. Lessons on using these dotfiles live in
-  `showcases/` (see its README), rendered on the Mac in Dec 2026. Left: decide whether GIFs go
-  in git-lfs.
+  `showcases/` (see its README), rendered on the Mac in Dec 2026 in kitty's Amiga look. The GIFs
+  are committed in plain git (a few MB); re-render them only when a lesson changes, and move
+  them to git-lfs if that grows.
 - Demos for UX work in other tools' repos (first: vphase, tapes in its `demo/`, with
   `Require vphase` instead of the dotsandbox block): render after each change and read
   `git diff demo/*.txt` as the UX review; later the transcripts can double as golden-file tests.

@@ -3,7 +3,9 @@
 Short recorded lessons on using these dotfiles, one habit each, as scripted
 [VHS](https://github.com/charmbracelet/vhs) tapes. Each `.tape` is the source; `tape render`
 builds a GIF to watch and a `.txt` transcript (the final screen as plain text) to read or diff.
-The transcripts are committed; GIFs stay local (`.gitignore`) until they get a home.
+Both are committed. The lessons wear the Amiga look of the kitty config (`_theme.tape`).
+
+![The tour: a minute with each part](00-tour.gif)
 
 They serve three purposes:
 
@@ -20,21 +22,23 @@ Lessons 00–05 run in `dotsandbox`, a temporary home with only this repo's dotf
 folders, history entries and a git repo (`_sandbox.tape`), so they look the same on any
 machine. Lesson 06 reads your real home.
 
-| Lesson | Shows |
-|---|---|
-| `00-tour` | a minute with each part |
-| `01-history` | Ctrl-R (atuin) instead of `history \| grep` |
-| `02-jumping` | `z`, `zi`, `..`, `...` instead of `cd` chains |
-| `03-finding` | `fd`, `rg`, `bat` |
-| `04-git` | `gs`, `gap`, `gcm`, `gca`, `gcf`, `grc`, `gpf`, `lg` |
-| `05-editing` | vi keys, Ctrl-X Ctrl-E, command corrections |
-| `06-chezmoi` | changing a setting: `chezmoi edit`/`apply`/`re-add` |
+| Lesson | Shows | Watch | Read |
+|---|---|---|---|
+| `00-tour` | a minute with each part | [GIF](00-tour.gif) | [text](00-tour.txt) |
+| `01-history` | Ctrl-R (atuin) instead of `history \| grep` | [GIF](01-history.gif) | [text](01-history.txt) |
+| `02-jumping` | `z`, `zi`, `..`, `...` instead of `cd` chains | [GIF](02-jumping.gif) | [text](02-jumping.txt) |
+| `03-finding` | `fd`, `rg`, `bat` | [GIF](03-finding.gif) | [text](03-finding.txt) |
+| `04-git` | `gs`, `gap`, `gcm`, `gca`, `gcf`, `grc`, `gpf`, `lg` | [GIF](04-git.gif) | [text](04-git.txt) |
+| `05-editing` | vi keys, Ctrl-X Ctrl-E, command corrections | [GIF](05-editing.gif) | [text](05-editing.txt) |
+| `06-chezmoi` | changing a setting: `chezmoi edit`/`apply`/`re-add` | (local) | (local) |
+
+Lesson 06 shows your own machine, so its GIF and transcript stay local (`.gitignore`).
 
 ## Watching and rebuilding
 
     cd ~/Documents/dotfiles/showcases
     tape render -f            # all lessons (a few minutes); or: tape render 02-jumping
-    open 02-jumping.gif       # or read 02-jumping.txt
+    open -a Firefox 02-jumping.gif   # Preview shows the frames, not the motion; or read 02-jumping.txt
 
 Rebuild after changing an alias or tool, then `git diff *.txt` shows what changed on screen.
 

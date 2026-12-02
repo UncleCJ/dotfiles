@@ -1,5 +1,9 @@
 # dotfiles #
 
+Short recorded lessons on using these dotfiles are in [showcases/](showcases/README.md):
+
+![The tour: a minute with each part](showcases/00-tour.gif)
+
 This is a dotfiles repo according to [this model](http://blog.smalleycreative.com/tutorials/using-git-and-github-to-manage-your-dotfiles/). 
 
 ### What is this repository for? ###

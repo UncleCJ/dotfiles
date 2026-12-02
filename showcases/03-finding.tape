@@ -7,10 +7,11 @@ Require dotsandbox
 Require fd
 Require rg
 Require bat
+Source "_theme.tape"
 Set Shell "zsh"
 Set FontSize 18
 Set Width 1200
-Set Height 640
+Set Height 760
 Set TypingSpeed 55ms
 
 Source "_sandbox.tape"

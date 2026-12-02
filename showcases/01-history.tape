@@ -5,6 +5,7 @@ Output "01-history.txt"
 
 Require dotsandbox
 Require atuin
+Source "_theme.tape"
 Set Shell "zsh"
 Set FontSize 18
 Set Width 1200

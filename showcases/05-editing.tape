@@ -5,6 +5,7 @@ Output "05-editing.txt"
 
 Require dotsandbox
 Require vim
+Source "_theme.tape"
 Set Shell "zsh"
 Set FontSize 18
 Set Width 1200

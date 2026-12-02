@@ -5,6 +5,7 @@ Output "02-jumping.txt"
 
 Require dotsandbox
 Require zoxide
+Source "_theme.tape"
 Set Shell "zsh"
 Set FontSize 18
 Set Width 1200

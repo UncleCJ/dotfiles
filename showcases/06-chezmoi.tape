@@ -4,10 +4,11 @@ Output "06-chezmoi.gif"
 Output "06-chezmoi.txt"
 
 Require chezmoi
+Source "_theme.tape"
 Set Shell "zsh"
 Set FontSize 18
 Set Width 1200
-Set Height 640
+Set Height 760
 Set TypingSpeed 55ms
 
 Hide Type "setopt interactivecomments; clear" Enter Show
