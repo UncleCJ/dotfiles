@@ -21,6 +21,7 @@ alias gca='git commit --amend --no-edit'
 alias grc='git rebase --continue'
 alias gpf='git push --force-with-lease'
 alias gap='git add -p'
+command -v lazygit >/dev/null && alias lg='lazygit'
 
 alias bu='brew upgrade'
 

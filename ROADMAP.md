@@ -45,7 +45,7 @@ Guided by a review of ~10,600 zsh history entries (2023–2026), ranked by time 
 3. **git**: abbreviations `gs`, `gc`, `gcm`, `gcf` (`--fixup`, 47), `gca` (`--amend --no-edit`),
    `grc` (`rebase --continue`, 37), `gpf` (`push --force-with-lease`, replacing 47 `--force`),
    `gap` (`add -p`); lazygit for the add/fixup/rebase routine. Done: these as aliases in
-   `~/.config/shell/aliases` (with `bu` = brew upgrade). Left: lazygit.
+   `~/.config/shell/aliases` (with `bu` = brew upgrade), and lazygit as `lg`.
 4. **Jumping**: zoxide for the ~900 `cd`s (`cd ..` 129, `cd X && ls` 238); `..`/`...`. Done.
 5. **kubectl** (for the next DevOps assignment; unused since 2024): `k`, `kgp`, `kgpa`, `kl`,
    kubens instead of `-n` (131 times over 25 namespaces), k9s.
