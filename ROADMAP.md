@@ -91,14 +91,23 @@ Then:
   `pomo start|break|stop` is a pomodoro timer with its countdown in the status line and a
   notification at each end; glasses notifies through `notify` too. Untested: notify and pomo
   from a Pi over ssh.
-- tmux, approved (Dec 2026) and still to build:
-  - More `notify` callers: a zsh hook for commands over ~30 s that finish while you're in
-    another pane, tmux `monitor-silence`/`alert-bell`; optionally an ntfy topic, set in
-    `~/.zshrc.local`, for the phone.
-  - Later: a status colour by time of day (a warning colour after ~23:00) or following macOS
-    light/dark; a colour per host (from a hash of the hostname) and a key that turns the outer
-    tmux off for nested sessions; popups (`prefix g` lazygit, `prefix f` a zoxide + fzf session
-    picker); tmux-resurrect only if sessions are kept long.
+- tmux follow-ups. Done (Dec 2026), tried in a scratch tmux 3.8 server, not yet on the Pis:
+  - More `notify` callers. zsh notifies when a command of 30 s or more finishes (not after
+    Ctrl-C) in a pane that isn't on screen; in the pane on screen, or outside tmux, it passes
+    `notify -u`, which kitty shows only while its window lacks the focus (elsewhere `-u` stays
+    quiet). tmux notifies on a bell in a window (`-u` for the one on screen), and `prefix S`
+    watches the window for 30 s of quiet and notifies once. `NOTIFY_NTFY=https://ntfy.sh/TOPIC`,
+    exported in `~/.zshrc.local`, also posts every notification without `-u` there, for the
+    phone (a tmux server started before setting it needs `tmux setenv -g`).
+  - Status colour by the hour: the Amiga look by day, Workbench blue from 20:00, a Guru
+    Meditation black and red from 23:00 to 06:00. The host's name sits on the left on a colour
+    picked by a hash of the hostname (one of 12, so two hosts can still clash). F12 turns this
+    tmux's keys off for a nested one (grey bar, `OFF`) and back on.
+  - Popups: `prefix g` lazygit in the pane's folder (replacing 3.8's `move` key table),
+    `prefix f` runs `tmux-z`, a zoxide + fzf picker that switches to the session started in that
+    folder or makes one (replacing find-window). Colours by the hour and popups need tmux 3.2;
+    older tmux keeps the daytime look and no popups.
+  - Left: following macOS light/dark; tmux-resurrect only if sessions are kept long.
   - Plugins: no tpm (it clones whatever is current); pin any in `.chezmoiexternal.toml`.
 
 ## 4. Shell craft

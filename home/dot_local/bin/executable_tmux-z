@@ -1,0 +1,25 @@
+#!/bin/sh
+# tmux-z [QUERY...]: pick a folder from zoxide's list with fzf and go to the tmux session that
+# started there, making one (named after the folder) if there is none. Inside tmux it switches
+# the client; outside it attaches. prefix f runs it in a popup.
+set -eu
+
+dir=$(zoxide query --list -- "$@" | fzf --reverse --prompt 'session> ') || exit 0
+
+# A session started in that folder, else a new one named after it (tmux turns . and : into _),
+# with the parent's name in front if the name is taken
+session=$(tmux list-sessions -F '#{session_path}	#{session_name}' 2>/dev/null |
+    awk -F '\t' -v d="$dir" '$1 == d { print $2; exit }') || true
+if [ -z "$session" ]; then
+    session=$(basename "$dir" | tr '.:' '__')
+    if tmux has-session -t "=$session" 2>/dev/null; then
+        session=$(basename "$(dirname "$dir")" | tr '.:' '__')_$session
+    fi
+    tmux new-session -d -s "$session" -c "$dir"
+fi
+
+if [ -n "${TMUX:-}" ]; then
+    tmux switch-client -t "=$session"
+else
+    tmux attach -t "=$session"
+fi
