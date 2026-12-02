@@ -1,7 +1,6 @@
 #!/bin/sh
 # tape: scripted terminal demos with VHS. A NAME.tape is the source; NAME.gif and NAME.txt
-# (the screen as text after each command, for diffs and for reading without the video) are
-# built from it.
+# (the final screen as text, for diffs and for reading without the video) are built from it.
 #   tape new NAME        write NAME.tape from the template and open it in $EDITOR
 #   tape rec NAME        type a session for real; VHS writes the keystrokes into NAME.tape
 #   tape render [NAME..] render the given tapes, or every *.tape here whose GIF is out of date
@@ -12,7 +11,7 @@
 set -eu
 
 usage() {
-    sed -n '5,9s/^# \{0,1\}//p' "$0" >&2
+    sed -n '4,8s/^# \{0,1\}//p' "$0" >&2
     exit 2
 }
 need() { command -v "$1" >/dev/null || { echo "tape: $1 not found" >&2; exit 1; }; }
@@ -21,8 +20,8 @@ need() { command -v "$1" >/dev/null || { echo "tape: $1 not found" >&2; exit 1; 
 header() {
     cat <<EOF
 # $1: (what this demo shows)
-Output $1.gif
-Output $1.txt
+Output "$1.gif"
+Output "$1.txt"
 
 Require dotsandbox
 Set Shell "zsh"
@@ -46,12 +45,32 @@ output_of() {
     sed -n 's/^Output[[:space:]]*//p' "$1" | head -n 1 | tr -d '"'
 }
 
-# Tapes named on the command line, or all here
+# The text transcripts a tape writes: its Output lines ending in .txt
+texts_of() {
+    sed -n 's/^Output[[:space:]]*//p' "$1" | tr -d '"' | grep '\.txt$' || true
+}
+
+# VHS writes the whole screen after every step, frames separated by a line of ─. Keep only the
+# last screen with text, without trailing blank lines: the demo's end state, short enough to
+# read or diff.
+last_screen() {
+    awk 'function keep() { while (n > 0 && line[n] ~ /^[[:space:]]*$/) n--
+                           if (n > 0) { m = n; for (i = 1; i <= n; i++) kept[i] = line[i] }
+                           n = 0 }
+        /^(─)+$/ { keep(); next }
+        { line[++n] = $0 }
+        END { keep(); for (i = 1; i <= m; i++) print kept[i] }' "$1" >"$1.tmp" && mv "$1.tmp" "$1"
+}
+
+# Tapes named on the command line, or all here except _NAME.tape (pieces other tapes Source)
 tapes() {
     if [ $# -gt 0 ]; then
         for n in "$@"; do printf '%s\n' "${n%.tape}.tape"; done
     else
-        for t in *.tape; do [ -e "$t" ] && printf '%s\n' "$t"; done
+        for t in *.tape; do
+            case $t in _*) continue ;; esac
+            [ -e "$t" ] && printf '%s\n' "$t"
+        done
     fi
 }
 
@@ -81,14 +100,23 @@ render)
     need vhs
     force=
     if [ "${1:-}" = -f ]; then force=1; shift; fi
-    tapes "$@" | while IFS= read -r t; do
-        gif=$(output_of "$t")
-        if [ $# -eq 0 ] && [ -z "$force" ] && [ -n "$gif" ] && [ -n "$(find "$gif" -newer "$t" 2>/dev/null)" ]; then
-            continue  # up to date
-        fi
-        echo "tape: rendering $t" >&2
-        vhs "$t" </dev/null
-    done
+    # One failing tape doesn't stop the others; the failures are listed at the end
+    tapes "$@" | {
+        failed=
+        while IFS= read -r t; do
+            gif=$(output_of "$t")
+            if [ $# -eq 0 ] && [ -z "$force" ] && [ -n "$gif" ] && [ -n "$(find "$gif" -newer "$t" 2>/dev/null)" ]; then
+                continue  # up to date
+            fi
+            echo "tape: rendering $t" >&2
+            if ! vhs "$t" </dev/null; then
+                failed="$failed $t"
+                continue
+            fi
+            texts_of "$t" | while IFS= read -r txt; do last_screen "$txt"; done
+        done
+        [ -z "$failed" ] || { echo "tape: failed:$failed" >&2; exit 1; }
+    }
     ;;
 check)
     need vhs

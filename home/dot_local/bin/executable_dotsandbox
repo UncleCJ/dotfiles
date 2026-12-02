@@ -8,7 +8,8 @@ set -eu
 command -v chezmoi >/dev/null || { echo "dotsandbox: chezmoi not found" >&2; exit 1; }
 
 src=${DOTFILES_SOURCE:-$(chezmoi source-path)}
-sandbox=$(mktemp -d "${TMPDIR:-/tmp}/dotsandbox.XXXXXX")
+tmp=${TMPDIR:-/tmp}
+sandbox=$(mktemp -d "${tmp%/}/dotsandbox.XXXXXX")  # no // in HOME, or the prompt shows no ~
 trap 'rm -rf "$sandbox"' EXIT INT TERM
 
 chezmoi apply --force --source "$src" --destination "$sandbox" \
