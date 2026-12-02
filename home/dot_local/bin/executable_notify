@@ -18,15 +18,24 @@ unfocused=
 title=$(printf '%s' "$1" | tr -d '\000-\037')
 message=$(printf '%s' "${2:-}" | tr -d '\000-\037')
 
-# The terminal to write to and its type: tmux's latest client, or our own
-if [ -n "${TMUX:-}" ] || tmux list-clients >/dev/null 2>&1; then
+# The terminal to write to and its type. In tmux: its most recently used client. Outside tmux:
+# our own terminal, if we have one; a shell in a kitty window outside tmux must not notify
+# through (and ask about the focus of) a tmux client in another window. Without a terminal of
+# our own (the tmux status line, hooks): tmux's latest client, if a tmux server is running.
+tmux_client() {
     client=$(tmux list-clients -F '#{client_activity} #{client_termname} #{client_tty}' 2>/dev/null |
         sort -n | tail -n 1)
     term=$(printf '%s' "$client" | cut -d ' ' -f 2)
     tty=$(printf '%s' "$client" | cut -d ' ' -f 3)
-else
+}
+term='' tty=''
+if [ -n "${TMUX:-}" ]; then
+    tmux_client
+elif (: >/dev/tty) 2>/dev/null; then
     term=${TERM:-}
     tty=/dev/tty
+elif command -v tmux >/dev/null; then
+    tmux_client
 fi
 
 if [ -n "${NOTIFY_NTFY:-}" ] && [ -z "$unfocused" ] && command -v curl >/dev/null; then

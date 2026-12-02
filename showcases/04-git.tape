@@ -28,4 +28,4 @@ Type "printf '# labels later\n' >> chart.py && git add chart.py && gca" Sleep 40
 Type "git log --oneline" Sleep 400ms Enter Sleep 2s
 Type "# For older commits: gcf COMMIT, then rebase --autosquash; grc continues" Enter Sleep 1.5s
 Type "# gpf pushes with --force-with-lease; lg opens lazygit" Enter Sleep 1.5s
-Type `alias | grep "^g"` Sleep 400ms Enter Sleep 3s
+Type `alias | rg -N "='git"` Sleep 400ms Enter Sleep 3s

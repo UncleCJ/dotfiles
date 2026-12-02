@@ -42,16 +42,6 @@ setopt correct
 (( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
 
 source "$HOME/.config/shell/aliases"
-# git log in a terminal also lists lines added and removed per file (--numstat); piped and
-# scripted output is unchanged. `command git log` skips it. (git can't default log options.)
-git() {
-    if [[ $1 == log && -t 1 ]]; then
-        shift
-        command git log --numstat "$@"
-    else
-        command git "$@"
-    fi
-}
 # A dimmed tip, once per shell, when an old habit is typed (list in ~/.config/shell/habits)
 [[ -r "$HOME/.config/shell/habits.zsh" ]] && source "$HOME/.config/shell/habits.zsh"
 # Terminal glasses nudge before the prompt, outside tmux (inside, its status line does it)
