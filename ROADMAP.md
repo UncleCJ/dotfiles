@@ -64,11 +64,14 @@ Then:
 - History hygiene: credentials were scrubbed (Dec 2026); keep them out with `histignorespace`
   (lead with a space) and aws-vault/SSO instead of exported keys. Done: `SAVEHIST=50000`
   (`HISTSIZE=60000`) in the live `~/.zshrc`, so zsh no longer trims and rewrites the file.
-- Try fish interactively (there is a 2023 `_config_fish`). What works there as-is: `&&`, `||`,
-  `VAR=x cmd`, `export`, `$(…)`. What doesn't: the ~600 inline `for`/`while`/`if`/`[[ ]]`
+- Try fish interactively. Ready (Dec 2026): `~/.config/fish/config.fish` matches `~/.zshrc`
+  (PATH, Python env and `py*` functions, atuin, zoxide, vi keys, ssh-agent; fisher from
+  Homebrew); the 2023 `_config_fish`/`_config_omf` are gone. zsh stays the login shell; start
+  `fish` from it to try. What works there as-is: `&&`, `||`, `VAR=x cmd`, `export`, `$(…)`.
+  What doesn't: the ~600 inline `for`/`while`/`if`/`[[ ]]`
   one-liners and `${x/a/b}` expansions; run those as `bash -c '…'` or scripts until fish's
-  `for … end` and `string replace` feel natural. (`~/.local/share/fish` was owned by root;
-  fixed Dec 2026, so fish can save history.)
+  `for … end` and `string replace` feel natural. (`~/.local/share/fish` and `~/.config/fish`
+  were owned by root; fixed Dec 2026.)
 - Prompt and completions that work the same in zsh and fish.
 - `pip install` habit (27 times in 2025–26): use `pyadd`, `uv add` or `uv tool install` instead.
 

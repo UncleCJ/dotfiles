@@ -1,4 +1,5 @@
 # Fish abbreviations from ~/.config/shell/aliases, the shortcut list shared with zsh and bash.
+# Sourced by config.fish after PATH is set, so the guards below find Homebrew's tools.
 # Its lines are `alias name='expansion'`, optionally behind `command -v X >/dev/null && `.
 status is-interactive; or return
 set -l file ~/.config/shell/aliases

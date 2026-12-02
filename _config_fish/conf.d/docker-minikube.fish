@@ -1,1 +1,0 @@
-minikube docker-env | source
