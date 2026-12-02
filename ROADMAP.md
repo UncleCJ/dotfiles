@@ -91,7 +91,7 @@ Then:
   `pomo start|break|stop` is a pomodoro timer with its countdown in the status line and a
   notification at each end; glasses notifies through `notify` too. Untested: notify and pomo
   from a Pi over ssh.
-- tmux, proposed and not yet approved (from a Claude app conversation, Dec 2026):
+- tmux, approved (Dec 2026) and still to build:
   - More `notify` callers: a zsh hook for commands over ~30 s that finish while you're in
     another pane, tmux `monitor-silence`/`alert-bell`; optionally an ntfy topic, set in
     `~/.zshrc.local`, for the phone.
@@ -131,10 +131,9 @@ dependent on one heavily customized shell.
   applied). The transcripts diff in git and can be read without the video, so a program's
   output can be reviewed change by change, and pasted into a chat with an AI to discuss terminal
   experience in plain text. The older recorders (ttygif, terminalizer, npm asciicast2gif and its
-  phantomjs) are gone. Lessons on using these dotfiles live in `showcases/` (see its README),
-  rendered on the Mac in Dec 2026. Left: decide whether GIFs go in git-lfs; uninstall the old
-  recorders (`brew uninstall ttygif`; `npm uninstall -g terminalizer asciicast2gif
-  phantomjs-prebuilt`).
+  phantomjs) are gone from the Brewfile and uninstalled. Lessons on using these dotfiles live in
+  `showcases/` (see its README), rendered on the Mac in Dec 2026. Left: decide whether GIFs go
+  in git-lfs.
 - Demos for UX work in other tools' repos (first: vphase, tapes in its `demo/`, with
   `Require vphase` instead of the dotsandbox block): render after each change and read
   `git diff demo/*.txt` as the UX review; later the transcripts can double as golden-file tests.
@@ -188,8 +187,8 @@ dependent on one heavily customized shell.
 
 - Done (Dec 2026): `~/.claude/CLAUDE.md` (cross-project preferences) is managed by chezmoi. Edit it
   with `chezmoi edit ~/.claude/CLAUDE.md`, or edit the live file and `chezmoi re-add`.
-- Other AIs, to spare the Claude budget; proposed, not yet approved. This repo is public, so
-  anything in it may go to any AI; work and client material stays out.
+- Other AIs, to spare the Claude budget; approved (Dec 2026), still to build. This repo is
+  public, so anything in it may go to any AI; work and client material stays out.
   - One preferences file: `~/.gemini/GEMINI.md` as a chezmoi symlink to `~/.claude/CLAUDE.md`
     (unverified whether Gemini CLI follows symlinks; it can also be told the file's name).
   - Gemini CLI (a personal account's free tier) for questions, drafts and reviews; `llm` with
