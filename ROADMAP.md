@@ -42,7 +42,8 @@ Guided by a review of ~10,600 zsh history entries (2023–2026), ranked by time 
    and a `mosh` wrapper for the `LC_ALL=… mosh --server=…` incantation (26 times).
 3. **git**: abbreviations `gs`, `gc`, `gcm`, `gcf` (`--fixup`, 47), `gca` (`--amend --no-edit`),
    `grc` (`rebase --continue`, 37), `gpf` (`push --force-with-lease`, replacing 47 `--force`),
-   `gap` (`add -p`); lazygit for the add/fixup/rebase routine.
+   `gap` (`add -p`); lazygit for the add/fixup/rebase routine. Done: these as aliases in
+   `~/.config/shell/aliases` (with `bu` = brew upgrade). Left: lazygit.
 4. **Jumping**: zoxide for the ~900 `cd`s (`cd ..` 129, `cd X && ls` 238); `..`/`...`. Done.
 5. **kubectl** (for the next DevOps assignment; unused since 2024): `k`, `kgp`, `kgpa`, `kl`,
    kubens instead of `-n` (131 times over 25 namespaces), k9s.
@@ -52,7 +53,8 @@ Guided by a review of ~10,600 zsh history entries (2023–2026), ranked by time 
 
 Then:
 
-- One abbreviation list generating both zsh aliases and fish `abbr`s.
+- One abbreviation list generating both zsh aliases and fish `abbr`s. Started:
+  `~/.config/shell/aliases` holds plain `alias name='…'` lines for zsh and bash; fish is left.
 - Done (Dec 2026): the live `~/.zshrc`/`~/.bashrc`/`~/.zprofile` merged with the old `_zshrc`/
   `_bashrc`/`_bash_aliases` and managed by chezmoi; pyenv, `TFENV_ARCH`, `~/opt`, `COLUMNS=120`,
   the oh-my-zsh template comments and its git plugin are gone (oh-my-zsh stays for the theme and

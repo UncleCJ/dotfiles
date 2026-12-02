@@ -4,3 +4,17 @@
 alias ll='ls -alF'
 alias la='ls -A'
 alias l='ls -CF'
+
+alias ..='cd ..'
+alias ...='cd ../..'
+
+alias gs='git status'
+alias gc='git commit'
+alias gcm='git commit -m'
+alias gcf='git commit --fixup'
+alias gca='git commit --amend --no-edit'
+alias grc='git rebase --continue'
+alias gpf='git push --force-with-lease'
+alias gap='git add -p'
+
+alias bu='brew upgrade'
