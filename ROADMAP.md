@@ -54,8 +54,9 @@ Guided by a review of ~10,600 zsh history entries (2023–2026), ranked by time 
 
 Then:
 
-- One abbreviation list generating both zsh aliases and fish `abbr`s. Started:
-  `~/.config/shell/aliases` holds plain `alias name='…'` lines for zsh and bash; fish is left.
+- One abbreviation list generating both zsh aliases and fish `abbr`s. Done (Dec 2026):
+  `~/.config/shell/aliases` holds plain `alias name='…'` lines for zsh and bash, and
+  `~/.config/fish/conf.d/aliases.fish` turns them into `abbr`s at fish startup.
 - Done (Dec 2026): the live `~/.zshrc`/`~/.bashrc`/`~/.zprofile` merged with the old `_zshrc`/
   `_bashrc`/`_bash_aliases` and managed by chezmoi; pyenv, `TFENV_ARCH`, `~/opt`, `COLUMNS=120`,
   the oh-my-zsh template comments and its git plugin are gone (oh-my-zsh stays for the theme and
