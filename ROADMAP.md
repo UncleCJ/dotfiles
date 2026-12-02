@@ -41,7 +41,8 @@ Guided by a review of ~10,600 zsh history entries (2023–2026), ranked by time 
 2. **ssh/mosh**: Host aliases in `~/.ssh/config` for the Pis and LAN machines (511 ssh, 70 mosh),
    and a `mosh` wrapper for the `LC_ALL=… mosh --server=…` incantation (26 times). Done: a
    public `~/.ssh/config` (keychain, ControlMaster) that includes private host aliases from
-   untracked `~/.ssh/config.d/`, and `moshs` for the incantation.
+   untracked `~/.ssh/config.d/`, and `moshs` for the incantation. `sshv HOST` starts the
+   remote login shell in vi mode (like `~/.inputrc`) without leaving files there.
 3. **git**: abbreviations `gs`, `gc`, `gcm`, `gcf` (`--fixup`, 47), `gca` (`--amend --no-edit`),
    `grc` (`rebase --continue`, 37), `gpf` (`push --force-with-lease`, replacing 47 `--force`),
    `gap` (`add -p`); lazygit for the add/fixup/rebase routine. Done: these as aliases in
@@ -89,7 +90,10 @@ Then:
   tfenv). Done: the dead local `homebrew-python2` tap is untapped; `python@3.11` is gone with
   its dead `python-*` packages and old pip installs; stale pip leftovers in Homebrew's other
   Pythons are cleaned too (what remains there belongs to Homebrew formulae).
-- Remote work: mosh, a tidy `~/.ssh/config`.
+- Remote work: mosh, a tidy `~/.ssh/config` (done, see section 3).
+- chezmoi on the long-lived Linux machines (Pis, datahink): apply this repo there too, with
+  Mac-only files skipped (`.chezmoiignore` by OS), so `.inputrc`, `.vimrc` and the shortcuts
+  follow.
 - Per-machine package lists live in `machines/` (pi0, pi4 so far); retire what is obsolete
   (chocolatey, msys2 if Windows is no longer used).
 

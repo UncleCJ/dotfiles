@@ -1,0 +1,8 @@
+#!/bin/sh
+# sshv [ssh options] HOST: ssh with vi-mode line editing in the remote login shell
+# (bash, zsh, sh/ash), the same as ~/.inputrc's `editing-mode vi`, without leaving files there.
+if [ $# -lt 1 ]; then
+    echo "usage: sshv [ssh options] HOST" >&2
+    exit 2
+fi
+exec ssh -t "$@" 'exec "${SHELL:-/bin/sh}" -o vi -l'
