@@ -1,6 +1,7 @@
 #!/bin/sh
 # cast: record and replay live terminal sessions with asciinema, render them with agg.
-#   cast rec NAME [-c]   record NAME.cast (-c: inside a clean `dotsandbox` home)
+#   cast rec NAME [-c] [-k]  record NAME.cast (-c: inside a clean `dotsandbox` home;
+#                        -k: also keystrokes, which asciinema's web player can overlay)
 #   cast play NAME       replay NAME.cast in this terminal
 #   cast gif NAME        render NAME.cast to NAME.gif
 #   cast txt NAME        write NAME.cast's output as plain text to NAME.txt
@@ -10,7 +11,7 @@
 set -eu
 
 usage() {
-    sed -n '2,6s/^# \{0,1\}//p' "$0" >&2
+    sed -n '2,7s/^# \{0,1\}//p' "$0" >&2
     exit 2
 }
 need() { command -v "$1" >/dev/null || { echo "cast: $1 not found" >&2; exit 1; }; }
@@ -28,12 +29,16 @@ rec)
         echo "cast: $name.cast exists; remove it first" >&2
         exit 1
     fi
-    if [ "${1:-}" = -c ]; then
-        need dotsandbox
-        set -- --command dotsandbox
-    else
-        set --
-    fi
+    opts=
+    for o in "$@"; do
+        case $o in
+        -c) need dotsandbox; opts="$opts --command dotsandbox" ;;
+        -k) opts="$opts --capture-input" ;;
+        *) usage ;;
+        esac
+    done
+    # shellcheck disable=SC2086 # opts holds separate words on purpose
+    set -- $opts
     echo "cast: recording $name.cast; exit the shell (Ctrl-D) to stop" >&2
     asciinema rec --idle-time-limit "$idle" --title "$name" "$@" "$name.cast"
     ;;

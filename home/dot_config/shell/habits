@@ -1,0 +1,19 @@
+# Old habits and their replacements, one per line, tab-separated:
+#   name  old  new  hint
+# old and new are POSIX extended regexes matched against a whole command line; new is - when
+# the replacement leaves no trace in history (a key binding). Read by ~/.config/shell/habits.zsh
+# (a hint when an old habit is typed, once per shell) and by `habits` (old vs new counts).
+history-search	history[[:space:]]*[|][[:space:]]*grep	-	Ctrl-R searches all history with atuin; type any part of the command
+jump	^cd[[:space:]]	^(z|zi|\.\.|\.\.\.)([[:space:]]|$)	z PART jumps to a folder you visit often; zi picks one; .. and ... go up
+find	(^|[|;&(][[:space:]]*)find[[:space:]]	(^|[|;&(][[:space:]]*)fd([[:space:]]|$)	fd PATTERN: shorter, skips .git and ignored files (find stays for scripts)
+grep	(^|[|;&(][[:space:]]*)grep[[:space:]]+-[a-zA-Z]*r	(^|[|;&(][[:space:]]*)rg[[:space:]]	rg PATTERN searches recursively, skipping .git and ignored files
+ls-long	^ls[[:space:]]+-[a-zA-Z]*l	^(ll|la|l)([[:space:]]|$)	ll: long listing with git status (la: all, l: short)
+git-status	^git[[:space:]]+status	^gs([[:space:]]|$)	gs = git status
+git-add-p	^git[[:space:]]+add[[:space:]]+-p	^gap([[:space:]]|$)	gap = git add -p
+git-fixup	^git[[:space:]]+commit[[:space:]]+--fixup	^gcf([[:space:]]|$)	gcf COMMIT = git commit --fixup
+git-amend	^git[[:space:]]+commit[[:space:]]+--amend	^gca([[:space:]]|$)	gca = git commit --amend --no-edit
+rebase-continue	^git[[:space:]]+rebase[[:space:]]+--continue	^grc([[:space:]]|$)	grc = git rebase --continue
+force-push	^git[[:space:]]+push.*[[:space:]](-f|--force)([[:space:]]|$)	^gpf([[:space:]]|$)|--force-with-lease	gpf = git push --force-with-lease (refuses to overwrite others' work)
+sudo-edit	^sudo[[:space:]]+n?vim?[[:space:]]	^sudoedit[[:space:]]	sudoedit FILE edits as root with your own editor setup
+pip-install	(^|[[:space:]])pip3?[[:space:]]+install	^(pyadd|uv[[:space:]]+(add|tool[[:space:]]+install))[[:space:]]	pyadd PKG (default env), uv add PKG (project) or uv tool install CMD
+mosh	LC_ALL=[^[:space:]]+[[:space:]]+mosh	^moshs[[:space:]]	moshs HOST = mosh with the locale and server path set

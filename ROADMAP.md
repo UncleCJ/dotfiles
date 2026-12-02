@@ -94,6 +94,9 @@ dependent on one heavily customized shell.
   and errors to stderr, and exits non-zero on failure.
 - Monthly review: mine atuin (`atuin stats`, `atuin search`) for the most-retyped commands and
   climb one rung for one or two of them; delete helpers no longer used.
+- Adoption (Dec 2026): `~/.config/shell/habits` lists old habits and their replacements. zsh
+  prints a dimmed tip, once per shell, when an old one is typed; `habits [DAYS]` counts old
+  against new in the history, for the monthly review. Left: tips in fish.
 - First candidate: the image-conversion loops (`for i in …; do convert …`, 100+ in history)
   become a script in the repo whose images they convert. Done: `greporecho` (files not
   matching a pattern) turned out to be `grep -L`; `grepnot` = `grep -LE` is the alias.
@@ -102,8 +105,9 @@ dependent on one heavily customized shell.
   text), both able to start inside `dotsandbox` (a temporary home with only these dotfiles
   applied). The transcripts diff in git and can be read without the video, so a program's
   output can be reviewed change by change. The older recorders (ttygif, terminalizer, npm
-  asciicast2gif and its phantomjs) are gone. Left: try them on the Mac; decide where tapes
-  live (a `showcases/` folder here, or next to each helper) and whether GIFs go in git-lfs.
+  asciicast2gif and its phantomjs) are gone. Lessons on using these dotfiles live in
+  `showcases/` (see its README). Left: render them on the Mac and fix what the first run shows
+  (they are untested); decide whether GIFs go in git-lfs.
 - Base tools first, modern swaps second: `grep`, `sed`, `awk`, `find`, `xargs`, `sort`,
   `uniq`, `cut`, `tr`, `comm`, `join`, `paste`, `tee`; read their POSIX pages and know which
   flags are GNU-only (this Mac has GNU sed first on PATH; the Pis have GNU, other boxes busybox).
@@ -146,11 +150,17 @@ dependent on one heavily customized shell.
 - Done (Dec 2026): `~/.claude/CLAUDE.md` (cross-project preferences) is managed by chezmoi. Edit it
   with `chezmoi edit ~/.claude/CLAUDE.md`, or edit the live file and `chezmoi re-add`.
 
-## 8. README (last)
+## 8. Amiga as code (large, later)
+
+The SD cards and emulator setups (FS-UAE and the like) are too hard to manage by hand. Explore
+describing them as code: which Kickstarts, Workbench installs, WHDLoad sets and settings go on
+which card or emulator, built and checked from files in git rather than assembled by hand.
+
+## 9. README (last)
 
 Rewrite the 2016 README into a standard dotfiles README once the above stands:
 
-- What this is, and a screenshot or two (prompt, vim, VS Code).
+- What this is, and a screenshot or two (prompt, vim, VS Code; the `showcases/` tour GIF).
 - Install on a new machine: the one bootstrap command, plus what it needs first (Homebrew, git).
 - Layout: what lives where, per machine.
 - Tools: shell, editor, Python (uv), the dotfiles manager, with one-line "why"s.
