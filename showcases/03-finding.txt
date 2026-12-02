@@ -1,0 +1,24 @@
+ :: ~ % cd ~/code/narrative-charts
+tip: z PART jumps to a folder you visit often; zi picks one; .. and ... go up
+ :: ~/code/narrative-charts ‹main› % # Old: find with -name and quotes
+ :: ~/code/narrative-charts ‹main› % find . -name '*.py'
+tip: fd PATTERN: shorter, skips .git and ignored files (find stays for scripts)
+./chart.py
+ :: ~/code/narrative-charts ‹main› % # New: fd; skips .git and ignored files
+ :: ~/code/narrative-charts ‹main› % fd -e py
+chart.py
+ :: ~/code/narrative-charts ‹main› % # Old: grep -rn, which also searches .git
+ :: ~/code/narrative-charts ‹main› % grep -rn chart .
+tip: rg PATTERN searches recursively, skipping .git and ignored files
+./chart.py:1:print("chart")
+ :: ~/code/narrative-charts ‹main› % # New: rg; recursive, line numbers, skips .git
+ :: ~/code/narrative-charts ‹main› % rg chart
+chart.py
+1:print("chart")
+ :: ~/code/narrative-charts ‹main› % # bat: cat with syntax colours and git changes
+ :: ~/code/narrative-charts ‹main› % bat chart.py
+─────┬─────────────────────────────────────────────────────────────────────────────────────────
+     │ File: chart.py
+─────┼─────────────────────────────────────────────────────────────────────────────────────────
+   1 │ print("chart")
+─────┴─────────────────────────────────────────────────────────────────────────────────────────

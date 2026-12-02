@@ -215,6 +215,8 @@ brew "qemu"
 brew "radare2"
 # Rsync for cloud storage
 brew "rclone"
+# Search tool like grep and The Silver Searcher
+brew "ripgrep"
 # GNU revision control system
 brew "rcs"
 # Tools for Multiple Arcade Machine Emulator

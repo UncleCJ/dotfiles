@@ -110,8 +110,7 @@ dependent on one heavily customized shell.
   output can be reviewed change by change, and pasted into a chat with an AI to discuss terminal
   experience in plain text. The older recorders (ttygif, terminalizer, npm asciicast2gif and its
   phantomjs) are gone. Lessons on using these dotfiles live in `showcases/` (see its README),
-  rendered on the Mac in Dec 2026. Left: `03-finding` needs ripgrep, which isn't installed;
-  decide whether GIFs go in git-lfs.
+  rendered on the Mac in Dec 2026. Left: decide whether GIFs go in git-lfs.
 - Base tools first, modern swaps second: `grep`, `sed`, `awk`, `find`, `xargs`, `sort`,
   `uniq`, `cut`, `tr`, `comm`, `join`, `paste`, `tee`; read their POSIX pages and know which
   flags are GNU-only (this Mac has GNU sed first on PATH; the Pis have GNU, other boxes busybox).
