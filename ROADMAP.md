@@ -67,8 +67,8 @@ Then:
 ## 5. Machines and packages
 
 - Homebrew: a `Brewfile` (`brew bundle`) instead of `brew.txt` (277 install/upgrade commands in
-  history); download throttling settings; drop the dead local `homebrew-python2` tap and tools
-  no longer used (hyperkit, kubectl@1.24, tfenv).
+  history); download throttling settings; drop tools no longer used (hyperkit, kubectl@1.24,
+  tfenv). Done: the dead local `homebrew-python2` tap is untapped.
 - Remote work: mosh, a tidy `~/.ssh/config`.
 - Per-machine package lists live in `machines/` (pi0, pi4 so far); retire what is obsolete
   (chocolatey, msys2 if Windows is no longer used).
