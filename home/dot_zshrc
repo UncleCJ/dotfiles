@@ -22,8 +22,8 @@ source $ZSH/oh-my-zsh.sh
 HISTSIZE=60000
 SAVEHIST=50000
 
-# vim for git, sudoedit and the like
-export EDITOR=vim
+# Editor for git, sudoedit and the like: Neovim where installed, else Vim
+(( $+commands[nvim] )) && export EDITOR=nvim || export EDITOR=vim
 
 # Use vi mode - https://stackoverflow.com/a/58188295
 bindkey -v

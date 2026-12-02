@@ -13,7 +13,12 @@ if test -x /opt/homebrew/bin/brew
 end
 test -d ~/ACLI; and fish_add_path -gPa ~/ACLI # Atlassian CLI (acli)
 
-set -gx EDITOR vim
+# Editor for git, sudoedit and the like: Neovim where installed, else Vim
+if command -q nvim
+    set -gx EDITOR nvim
+else
+    set -gx EDITOR vim
+end
 
 # Default Python: the data/notebook env defined in ~/Documents/dotfiles/python (uv project).
 # Project folders override it via their own .envrc (direnv).

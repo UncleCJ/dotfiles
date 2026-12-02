@@ -78,8 +78,11 @@ Then:
 
 ## 4. Editors
 
-- Vim: refresh the 2016 `_vimrc` into a small, modern setup (plugin manager, sensible defaults,
-  learning aids). Not neovim.
+- Vim/Neovim: decided Dec 2026 to move to Neovim after all. Done: `~/.vimrc` is a small,
+  plugin-free file for any Vim on any machine (leader `,`, text layout, habamax);
+  `~/.config/nvim/init.lua` sources it and adds lazy.nvim (versions pinned in
+  `lazy-lock.json`) with which-key, fzf-lua, tree-sitter, gitsigns and blink.cmp, plus the
+  built-in LSP client with ruff and basedpyright. `EDITOR` is nvim where installed.
 - VS Code: settings and an extension list kept here (`code_settings.json`,
   `code_extensions.txt` exist), pruned of what is disabled; Claude Code integration; vim keys.
 
