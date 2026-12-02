@@ -47,13 +47,10 @@ Guided by a review of ~10,600 zsh history entries (2023–2026), ranked by time 
    `gap` (`add -p`); lazygit for the add/fixup/rebase routine. Done: these as aliases in
    `~/.config/shell/aliases` (with `bu` = brew upgrade), and lazygit as `lg`.
 4. **Jumping**: zoxide for the ~900 `cd`s (`cd ..` 129, `cd X && ls` 238); `..`/`...`. Done.
-5. **kubectl** (for the next DevOps assignment; unused since 2024): `k`, `kgp`, `kgpa`, `kl`,
-   kubens instead of `-n` (131 times over 25 namespaces), k9s.
-6. **Modern swaps**: `fd` (find, 263), `rg` (grep, 854), `bat` (less), `eza` + `ll` (ls),
+5. **Modern swaps**: `fd` (find, 263), `rg` (grep, 854), `bat` (less), `eza` + `ll` (ls),
    `tldr`, `gh repo clone`; `sudoedit` instead of `sudo vim`. Done (Dec 2026): fd, rg, bat, eza,
    tldr (tlrc) installed; `ll`/`la`/`l` use eza where present; `EDITOR=vim` for sudoedit and git.
    Left: the habit (grep/find stay unaliased, since rg/fd take different flags).
-7. **Scripts**: the recurring image-conversion loops (100+) go into a script in their repo.
 
 Then:
 
