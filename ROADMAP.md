@@ -83,17 +83,18 @@ Then:
   managed by chezmoi; `amiga.conf` carries Terminal's "Amiga dark" profile (Topaz a500 at 17 pt,
   Workbench blue, Terminal's ANSI colours) plus an orange AmigaDOS cursor, and tmux's status
   bar matches it.
+- tmux. Done (Dec 2026): settings for Neovim (`escape-time`, `focus-events`), the clipboard
+  (OSC 52 plus `pbcopy` where there is one), mouse, a 50000-line history, windows from 1 without
+  gaps, splits in the current folder, `prefix h/j/k/l` between panes, `prefix r` to reload.
+  `notify TITLE [MESSAGE]` is the one place notifications go: kitty's own (OSC 99, written to
+  the tmux client's terminal, so it works from the status line and over ssh), else `osascript`.
+  `pomo start|break|stop` is a pomodoro timer with its countdown in the status line and a
+  notification at each end; glasses notifies through `notify` too. Untested: notify and pomo
+  from a Pi over ssh.
 - tmux, proposed and not yet approved (from a Claude app conversation, Dec 2026):
-  - Settings: `escape-time` ~10 ms (Neovim Esc lag), `focus-events on`, `set-clipboard on`
-    (OSC 52, so a copy on a Pi reaches the Mac), mouse on with `copy-command pbcopy`, a bigger
-    `history-limit`, `base-index 1`, `renumber-windows on`, splits in `#{pane_current_path}`,
-    `h/j/k/l` between panes, a reload key.
-  - `notify TITLE MESSAGE`: the one place notifications go. kitty's OSC 99 through tmux
-    (`allow-passthrough on`, works over ssh), `osascript` as fallback, optionally an ntfy topic
-    set in `~/.zshrc.local`. Callers: pomo, glasses (already looks for `notify`), a zsh hook
-    for commands over ~30 s, tmux `monitor-silence`/`alert-bell`.
-  - `pomo [MINUTES]`: the end time in a state file, the time left in `status-right`, `notify`
-    at the end; works over ssh on a Pi. Alternative: the tmux-pomodoro-plus plugin.
+  - More `notify` callers: a zsh hook for commands over ~30 s that finish while you're in
+    another pane, tmux `monitor-silence`/`alert-bell`; optionally an ntfy topic, set in
+    `~/.zshrc.local`, for the phone.
   - Later: a status colour by time of day (a warning colour after ~23:00) or following macOS
     light/dark; a colour per host (from a hash of the hostname) and a key that turns the outer
     tmux off for nested sessions; popups (`prefix g` lazygit, `prefix f` a zoxide + fzf session

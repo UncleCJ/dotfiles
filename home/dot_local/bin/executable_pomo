@@ -1,0 +1,66 @@
+#!/bin/sh
+# pomo: a pomodoro timer shown in the tmux status line.
+#   pomo start [MIN]   start a work round (default 25 minutes)
+#   pomo break [MIN]   start a break (default 5 minutes)
+#   pomo stop          stop the round or break
+#   pomo               print the status: minutes left ("pomo 18m", "break 4m"), "pomo done"
+#                      for 10 minutes after a round ends, or nothing. tmux calls this every 15 s;
+#                      it also sends one notification (`notify`) when a round or break ends.
+# One state file per machine, so every pane, shell and ssh session shares the timer.
+set -eu
+
+now=${POMO_NOW:-$(date +%s)}   # POMO_NOW: for testing
+dir=${XDG_STATE_HOME:-$HOME/.local/state}/pomo
+state=$dir/state
+linger=600   # how long "done" stays in the status line
+
+usage() {
+    sed -n '3,6s/^# \{0,1\}//p' "$0" >&2
+    exit 2
+}
+
+# state: KIND (work or break) END (epoch) NOTIFIED (0 or 1)
+kind= end=0 notified=0
+[ -r "$state" ] && read -r kind end notified <"$state" || true
+save() {
+    mkdir -p "$dir"
+    printf '%s %s %s\n' "$kind" "$end" "$notified" >"$state.$$" && mv "$state.$$" "$state"
+}
+
+start() {
+    case $2 in ''|*[!0-9]*|0) usage ;; esac
+    kind=$1 end=$((now + $2 * 60)) notified=0
+    save
+    echo "pomo: $1 for $2 min, until $(date -r "$end" +%H:%M 2>/dev/null || date -d "@$end" +%H:%M)" >&2
+}
+
+status() {
+    [ -n "$kind" ] || return 0
+    if [ "$now" -lt "$end" ]; then
+        left=$(( (end - now + 59) / 60 ))
+        if [ "$kind" = work ]; then echo "pomo ${left}m"; else echo "break ${left}m"; fi
+        return 0
+    fi
+    if [ "$notified" = 0 ]; then
+        notified=1
+        save
+        if [ "$kind" = work ]; then
+            notify "Pomodoro" "Round done: take a break (pomo break)" || true
+        else
+            notify "Pomodoro" "Break over (pomo start)" || true
+        fi
+    fi
+    if [ $((now - end)) -lt "$linger" ]; then
+        if [ "$kind" = work ]; then echo "pomo done"; else echo "break done"; fi
+    else
+        rm -f "$state"
+    fi
+}
+
+case ${1:-} in
+'') status ;;
+start) start work "${2:-25}" ;;
+break) start break "${2:-5}" ;;
+stop) rm -f "$state" ;;
+*) usage ;;
+esac

@@ -1,0 +1,39 @@
+#!/bin/sh
+# notify TITLE [MESSAGE]: a desktop notification, the one place notifications go (pomo, glasses).
+# In kitty: kitty's own notification (OSC 99), which also reaches the Mac from an ssh session.
+# Inside tmux it is written to the terminal of the most recently used tmux client, so it works
+# from the status line too, where there is no terminal of one's own. Elsewhere on a Mac:
+# osascript. Otherwise the message goes to stderr.
+set -eu
+
+[ $# -ge 1 ] || { echo "usage: notify TITLE [MESSAGE]" >&2; exit 2; }
+# Control characters would end the escape sequence early
+title=$(printf '%s' "$1" | tr -d '\000-\037')
+message=$(printf '%s' "${2:-}" | tr -d '\000-\037')
+
+# The terminal to write to and its type: tmux's latest client, or our own
+if [ -n "${TMUX:-}" ] || tmux list-clients >/dev/null 2>&1; then
+    client=$(tmux list-clients -F '#{client_activity} #{client_termname} #{client_tty}' 2>/dev/null |
+        sort -n | tail -n 1)
+    term=$(printf '%s' "$client" | cut -d ' ' -f 2)
+    tty=$(printf '%s' "$client" | cut -d ' ' -f 3)
+else
+    term=${TERM:-}
+    tty=/dev/tty
+fi
+
+if [ "$term" = xterm-kitty ] && [ -n "$tty" ] && [ -w "$tty" ] 2>/dev/null; then
+    id=$$
+    if [ -n "$message" ]; then
+        printf '\033]99;i=%s:d=0;%s\033\\\033]99;i=%s:p=body;%s\033\\' \
+            "$id" "$title" "$id" "$message" >"$tty"
+    else
+        printf '\033]99;i=%s;%s\033\\' "$id" "$title" >"$tty"
+    fi
+elif command -v osascript >/dev/null; then
+    osascript -e 'on run argv' \
+        -e 'display notification (item 2 of argv) with title (item 1 of argv)' \
+        -e 'end run' "$title" "$message" >/dev/null
+else
+    printf '%s: %s\n' "$title" "$message" >&2
+fi
