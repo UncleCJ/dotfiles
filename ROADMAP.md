@@ -52,8 +52,8 @@ Then:
 - Try fish interactively (there is a 2023 `_config_fish`). What works there as-is: `&&`, `||`,
   `VAR=x cmd`, `export`, `$(…)`. What doesn't: the ~600 inline `for`/`while`/`if`/`[[ ]]`
   one-liners and `${x/a/b}` expansions; run those as `bash -c '…'` or scripts until fish's
-  `for … end` and `string replace` feel natural. First `chown` `~/.local/share/fish` (owned by
-  root, so fish can't save history).
+  `for … end` and `string replace` feel natural. (`~/.local/share/fish` was owned by root;
+  fixed Dec 2026, so fish can save history.)
 - Prompt and completions that work the same in zsh and fish.
 - `pip install` habit (27 times in 2025–26): use `pyadd`, `uv add` or `uv tool install` instead.
 
