@@ -92,7 +92,8 @@ Then:
 
 ## 6. Claude Code
 
-- Keep `~/.claude/CLAUDE.md` (cross-project preferences) here, applied like any other dotfile.
+- Done (Dec 2026): `~/.claude/CLAUDE.md` (cross-project preferences) is managed by chezmoi. Edit it
+  with `chezmoi edit ~/.claude/CLAUDE.md`, or edit the live file and `chezmoi re-add`.
 
 ## 7. README (last)
 
