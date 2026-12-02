@@ -69,8 +69,8 @@ Then:
 - Homebrew: a `Brewfile` (`brew bundle`) instead of `brew.txt` (277 install/upgrade commands in
   history); download throttling settings; drop tools no longer used (hyperkit, kubectl@1.24,
   tfenv). Done: the dead local `homebrew-python2` tap is untapped; `python@3.11` is gone with
-  its dead `python-*` packages and old pip installs. Left: pip leftovers in Homebrew's
-  3.12/3.14/3.15 site-packages.
+  its dead `python-*` packages and old pip installs; stale pip leftovers in Homebrew's other
+  Pythons are cleaned too (what remains there belongs to Homebrew formulae).
 - Remote work: mosh, a tidy `~/.ssh/config`.
 - Per-machine package lists live in `machines/` (pi0, pi4 so far); retire what is obsolete
   (chocolatey, msys2 if Windows is no longer used).
