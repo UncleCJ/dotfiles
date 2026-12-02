@@ -40,6 +40,14 @@ set smartcase
 
 set wildignore+=*.pyc,*_build/*,*/coverage/*
 
+" Spelling, English and Swedish, on where you write prose. ]s / [s next/previous, z= suggest,
+" zg add a word. The Swedish dictionary is downloaded on first use (the editor asks).
+set spelllang=en,sv
+augroup prose_spell
+  autocmd!
+  autocmd FileType gitcommit,markdown,text setlocal spell
+augroup END
+
 " Quit, tabs, reformatting
 noremap <Leader>e :quit<CR>
 noremap <Leader>E :qa!<CR>
