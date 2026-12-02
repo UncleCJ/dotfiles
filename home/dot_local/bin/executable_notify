@@ -1,12 +1,19 @@
 #!/bin/sh
-# notify TITLE [MESSAGE]: a desktop notification, the one place notifications go (pomo, glasses).
+# notify [-u] TITLE [MESSAGE]: a desktop notification, the one place notifications go (pomo,
+# glasses, long commands in zsh, tmux bells and silence).
 # In kitty: kitty's own notification (OSC 99), which also reaches the Mac from an ssh session.
 # Inside tmux it is written to the terminal of the most recently used tmux client, so it works
 # from the status line too, where there is no terminal of one's own. Elsewhere on a Mac:
 # osascript. Otherwise the message goes to stderr.
+# -u: only if the terminal window doesn't have the focus. kitty can tell; elsewhere nothing is
+# shown.
+# NOTIFY_NTFY=https://ntfy.sh/TOPIC (exported in ~/.zshrc.local, never committed): also post it
+# there, for the phone; not with -u.
 set -eu
 
-[ $# -ge 1 ] || { echo "usage: notify TITLE [MESSAGE]" >&2; exit 2; }
+unfocused=
+[ "${1:-}" = -u ] && { unfocused=1; shift; }
+[ $# -ge 1 ] || { echo "usage: notify [-u] TITLE [MESSAGE]" >&2; exit 2; }
 # Control characters would end the escape sequence early
 title=$(printf '%s' "$1" | tr -d '\000-\037')
 message=$(printf '%s' "${2:-}" | tr -d '\000-\037')
@@ -22,14 +29,21 @@ else
     tty=/dev/tty
 fi
 
+if [ -n "${NOTIFY_NTFY:-}" ] && [ -z "$unfocused" ] && command -v curl >/dev/null; then
+    curl -fsS -m 10 -H "Title: $title" -d "${message:-$title}" "$NOTIFY_NTFY" >/dev/null 2>&1 &
+fi
+
 if [ "$term" = xterm-kitty ] && [ -n "$tty" ] && [ -w "$tty" ] 2>/dev/null; then
     id=$$
+    only=${unfocused:+:o=unfocused}   # kitty: drop it while its window has the focus
     if [ -n "$message" ]; then
-        printf '\033]99;i=%s:d=0;%s\033\\\033]99;i=%s:p=body;%s\033\\' \
-            "$id" "$title" "$id" "$message" >"$tty"
+        printf '\033]99;i=%s%s:d=0;%s\033\\\033]99;i=%s:p=body;%s\033\\' \
+            "$id" "$only" "$title" "$id" "$message" >"$tty"
     else
-        printf '\033]99;i=%s;%s\033\\' "$id" "$title" >"$tty"
+        printf '\033]99;i=%s%s;%s\033\\' "$id" "$only" "$title" >"$tty"
     fi
+elif [ -n "$unfocused" ]; then
+    :   # focus unknown: stay quiet
 elif command -v osascript >/dev/null; then
     osascript -e 'on run argv' \
         -e 'display notification (item 2 of argv) with title (item 1 of argv)' \

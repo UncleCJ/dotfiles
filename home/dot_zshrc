@@ -59,6 +59,30 @@ if [[ -z "$TMUX" ]] && (( $+commands[glasses] )); then
     _glasses_precmd() { local s; s=$(glasses tick) && [[ $s == GLASSES* ]] && print -u2 -r -- "$s"; }
     autoload -Uz add-zsh-hook && add-zsh-hook precmd _glasses_precmd
 fi
+# A notification (~/.local/bin/notify) when a command of 30 s or more finishes where you aren't
+# looking: in tmux, a pane not on screen; otherwise, or when it is, kitty shows it only while
+# its window lacks the focus. Ctrl-C (exit 130) stays quiet.
+if (( $+commands[notify] )); then
+    zmodload zsh/datetime
+    _long_preexec() { _long_cmd=$1 _long_start=$EPOCHSECONDS; }
+    _long_precmd() {
+        local st=$? s=$(( EPOCHSECONDS - ${_long_start:-$EPOCHSECONDS} )) took title shown=111
+        unset _long_start
+        (( s >= 30 && st != 130 )) || return 0
+        (( s < 60 )) && took=${s}s || took=$((s / 60))m$((s % 60))s
+        (( st )) && title="Failed ($st) after $took" || title="Done after $took"
+        [[ -n $TMUX ]] && shown=$(tmux display -p -t "$TMUX_PANE" \
+            '#{pane_active}#{window_active}#{?session_attached,1,0}' 2>/dev/null)
+        if [[ $shown == 111 ]]; then
+            notify -u "$title" "${_long_cmd[1,100]}" &!
+        else
+            notify "$title" "${_long_cmd[1,100]}" &!
+        fi
+    }
+    autoload -Uz add-zsh-hook
+    add-zsh-hook preexec _long_preexec
+    add-zsh-hook precmd _long_precmd
+fi
 
 if [[ -z "$SSH_AUTH_SOCK" ]]; then
     eval $(ssh-agent)
