@@ -1,0 +1,382 @@
+tap "armmbed/formulae", "https://github.com/ArmMbed/homebrew-formulae"
+tap "hashicorp/tap"
+tap "osx-cross/avr"
+tap "ttrftech/gnuradio"
+# Asciicast to GIF converter
+brew "agg"
+# Automate deployment, configuration, and upgrading
+brew "ansible"
+# Arduino command-line interface
+brew "arduino-cli"
+# GNU compiler collection for arm-none-eabi
+brew "arm-none-eabi-gcc"
+# Record and share terminal sessions
+brew "asciinema"
+# Improved shell history for zsh, bash, fish and nushell
+brew "atuin"
+# Tool for generating GNU Standards-compliant Makefiles
+brew "automake"
+# Securely store and access AWS credentials in development environments
+brew "aws-vault"
+# Official Amazon AWS command-line interface
+brew "awscli"
+# Bourne-Again SHell, a UNIX command interpreter
+brew "bash"
+# Clone of cat(1) with syntax highlighting and Git integration
+brew "bat"
+# Get/set bluetooth power and discoverable state
+brew "blueutil"
+# Object-file caching compiler wrapper
+brew "ccache"
+# Generic library support script
+brew "libtool"
+# CloudFlare's PKI toolkit
+brew "cfssl", link: false
+# Manage your dotfiles across multiple diverse machines, securely
+brew "chezmoi"
+# Cross-platform make
+brew "cmake"
+# Command-line tool to manage cert-manager
+brew "cmctl"
+# Linux virtual machines
+brew "lima"
+# Container runtimes on MacOS (and Linux) with minimal setup
+brew "colima"
+# Defines a standard way of committing rules and communicating it
+brew "commitizen"
+# GNU File, Shell, and Text utilities
+brew "coreutils"
+# Library for USB device access
+brew "libusb"
+# USB programmer
+brew "dfu-util"
+# Load/unload environment variables based on $PWD
+brew "direnv"
+# Pack, ship and run any application as a lightweight container
+brew "docker"
+# Isolated development environments using Docker
+brew "docker-compose"
+# Convert text between DOS, UNIX, and Mac formats
+brew "dos2unix"
+# Device tree compiler
+brew "dtc"
+# Simple command-line tool for creating clusters on Amazon EKS
+brew "eksctl"
+# Modern, maintained replacement for ls
+brew "eza"
+# Simple, fast and user-friendly alternative to find
+brew "fd"
+# Play, record, convert, and stream select audio and video codecs
+brew "ffmpeg"
+# User-friendly command-line shell for UNIX-like operating systems
+brew "fish"
+# Plugin manager for the Fish shell
+brew "fisher"
+# Command-line fuzzy finder written in Go
+brew "fzf"
+# GNU compiler collection
+brew "gcc"
+# TIFF library and utilities
+brew "libtiff"
+# Image format providing lossless and lossy compression for web images
+brew "webp"
+# Color management engine supporting ICC profiles
+brew "little-cms2"
+# Graphics library to dynamically manipulate images
+brew "gd"
+# Toolkit for image loading and pixel buffer manipulation
+brew "gdk-pixbuf"
+# GitHub command-line tool
+brew "gh"
+# Library for JPEG-2000 image manipulation
+brew "openjpeg"
+# Image processing and image analysis library
+brew "leptonica"
+# OCR (Optical Character Recognition) engine
+brew "tesseract"
+# Interpreter for PostScript and PDF
+brew "ghostscript"
+# Distributed revision control system
+brew "git"
+# Enable transparent encryption/decryption of files in a git repo
+brew "git-crypt"
+# Syntax-highlighting pager for git and diff output
+brew "git-delta"
+# Tcl/Tk UI for the git revision control system
+brew "git-gui"
+# Git extension for versioning large files
+brew "git-lfs"
+# Render markdown on the CLI
+brew "glow"
+# GNU implementation of the famous stream editor
+brew "gnu-sed"
+# GNU Privacy Guard (OpenPGP)
+brew "gnupg"
+# Open source programming language to build simple/reliable/efficient software
+brew "go"
+# Package compiler and linker metadata toolkit
+brew "pkgconf"
+# Generate introspection data for GObject libraries
+brew "gobject-introspection"
+# Perfect hash function generator
+brew "gperf"
+# Image manipulation
+brew "netpbm"
+# Library to render SVG files using Cairo
+brew "librsvg"
+# Graph visualization software from AT&T and Bell Labs
+brew "graphviz"
+# Cross-platform program for developing Haskell projects
+brew "haskell-stack"
+# Kubernetes package manager
+brew "helm"
+# Improved top (interactive process viewer)
+brew "htop"
+# Command-line editor
+brew "id3v2"
+# ISO/IEC 23008-12:2017 HEIF file format decoder and encoder
+brew "libheif"
+# Tools and libraries to manipulate images in select formats
+brew "imagemagick"
+# JSON diff and patch
+brew "jd"
+# Git-compatible distributed version control system
+brew "jj"
+# Lightweight and flexible command-line JSON processor
+brew "jq"
+# Development kit for the Java programming language
+brew "openjdk"
+# Python implementation written in Java (successor to JPython)
+brew "jython"
+# Kubernetes CLI To Manage Your Clusters In Style!
+brew "k9s"
+# Apache Kafka C/C++ library
+brew "librdkafka"
+# Generic command-line non-JVM Apache Kafka producer and consumer
+brew "kcat"
+# Kubernetes command-line interface
+brew "kubernetes-cli"
+# Simple terminal UI for git commands
+brew "lazygit"
+# Utility for creating and opening lzh archives
+brew "lha"
+# Library to talk to FTDI chips
+brew "libftdi"
+# Package for scientific computing with Python
+brew "numpy"
+# GNOME Python bindings (based on GObject Introspection)
+brew "pygobject3"
+# Drivers for logic analyzers and other supported devices
+brew "libsigrok"
+# Drivers for logic analyzers and other supported devices
+brew "libsigrokdecode"
+# Lynx-like WWW browser that supports tables, menus, etc.
+brew "links"
+# Multiple Arcade Machine Emulator
+brew "mame"
+# Python implementation for microcontrollers and constrained systems
+brew "micropython"
+# Terminal-based visual file manager
+brew "midnight-commander"
+# Menu-driven communications program
+brew "minicom"
+# Run a Kubernetes cluster locally
+brew "minikube"
+# Cross platform, open source .NET development framework
+brew "mono"
+# Remote terminal application
+brew "mosh"
+# Ambitious Vim-fork focused on extensibility and agility
+brew "neovim"
+# Small build system for use with gyp or CMake
+brew "ninja"
+# Open-source, cross-platform JavaScript runtime environment
+brew "node"
+# OpenShift command-line interface tools
+brew "openshift-cli"
+# 7-Zip (high compression file archiver) implementation
+brew "p7zip"
+# Swiss-army knife of markup format conversion
+brew "pandoc"
+# Shell command parallelization utility
+brew "parallel"
+# Friendly PIL fork (Python Imaging Library)
+brew "pillow"
+# PDF rendering library (based on the xpdf-3.0 code base)
+brew "poppler"
+# Framework for managing multi-language pre-commit hooks
+brew "pre-commit"
+# Python bindings for v6 of Qt
+brew "pyqt"
+# Launch your Python interpreter the lazy/smart way
+brew "python-launcher"
+# Command-line YAML and XML processor that wraps jq
+brew "python-yq"
+# Generic machine emulator and virtualizer
+brew "qemu"
+# Reverse engineering framework
+brew "radare2"
+# Rsync for cloud storage
+brew "rclone"
+# GNU revision control system
+brew "rcs"
+# Tools for Multiple Arcade Machine Emulator
+brew "rom-tools"
+# Powerful, clean, object-oriented scripting language
+brew "ruby"
+# Sigrok command-line interface to use logic analyzers and more
+brew "sigrok-cli"
+# Official documentation format of the GNU project
+brew "texinfo"
+# Linter for Terraform files
+brew "tflint"
+# Official tldr client written in Rust
+brew "tlrc"
+# Terminal multiplexer
+brew "tmux"
+# Parser generator tool
+brew "tree-sitter-cli"
+# Converts a ttyrec file into gif files
+brew "ttygif"
+# Universal Radio Hacker
+brew "urh"
+# Extremely fast Python package installer and resolver, written in Rust
+brew "uv"
+# Disaster recovery for Kubernetes resources and persistent volumes
+brew "velero"
+# Vi 'workalike' with many additional features
+brew "vim"
+# Executes a program periodically, showing output fullscreen
+brew "watch"
+# Enhances tmux's to provide multiuser terminal multiplexing
+brew "wemux"
+# Internet file retriever
+brew "wget"
+# Tools for the WireGuard secure network tunnel
+brew "wireguard-tools"
+# XML command-line utilities
+brew "xmlstarlet"
+# Shell extension to navigate your filesystem faster
+brew "zoxide"
+# View, print, and comment on PDF documents
+cask "adobe-acrobat-reader"
+cask "arduino"
+# Electronics prototyping platform
+cask "arduino-ide"
+# Multi-track audio editor and recorder
+cask "audacity"
+# Tool to flash OS images to SD cards & USB drives
+cask "balenaetcher"
+# Compact TeX distribution as alternative to the full TeX Live / MacTeX
+cask "basictex"
+# Open source desktop password manager with encrypted vault and autofilling
+cask "bitwarden"
+# 3D creation suite
+cask "blender"
+# E-books management software
+cask "calibre"
+# Terminal emulator mimicking the old cathode display
+cask "cool-retro-term"
+# Cross-platform software-defined radio application
+cask "cubicsdr"
+# Download and manage your addons and mods
+cask "curseforge"
+# Server and cloud storage browser
+cask "cyberduck"
+# Voice and text chat software
+cask "discord"
+# Disk usage utility
+cask "disk-inventory-x"
+# Online diagram software
+cask "drawio"
+# Amiga emulator
+cask "fs-uae-emulator"
+# Amiga emulator launcher
+cask "fs-uae-launcher"
+# Disk partitioning tool
+cask "gdisk"
+# Open-source platform for visualizing and manipulating large graphs
+cask "gephi"
+# Free and open-source image editor
+cask "gimp"
+# Web browser
+cask "google-chrome"
+# Virtual globe
+cask "google-earth-pro"
+# Software-defined radio receiver powered by GNU Radio and Qt
+cask "gqrx"
+# Genealogy software
+cask "gramps"
+# Open-source video transcoder
+cask "handbrake-app"
+# Vector graphics editor
+cask "inkscape"
+# IDE for Java development - community edition
+cask "intellij-idea-ce"
+# Keyboard customiser
+cask "karabiner-elements"
+# Electronics design automation suite
+cask "kicad"
+# GPU-based terminal emulator
+cask "kitty"
+# File system integration
+cask "macfuse"
+# Meet, chat, call, and collaborate in just one place
+cask "microsoft-teams"
+# Open-source software for live streaming and screen recording
+cask "obs"
+# Open-source transport simulation game
+cask "openttd"
+# Client program for the OpenVPN Access Server
+cask "openvpn-connect"
+# Limitless clipboard
+cask "paste"
+# Flexible software sketchbook and a language for learning how to code
+cask "processing"
+# Companion app for Flipper Zero devices
+cask "qflipper"
+# RAW photo processor
+cask "rawtherapee"
+# Remote desktop application focusing on security
+cask "realvnc-connect-viewer"
+cask "remarkable"
+# Video editor
+cask "shotcut"
+# Instant messaging application focusing on security
+cask "signal"
+# Music streaming service
+cask "spotify"
+# Video game digital distribution service
+cask "steam"
+# Virtual machines UI using QEMU
+cask "utm"
+# Open-source code editor
+cask "visual-studio-code"
+# Multimedia player
+cask "vlc"
+# Create, manage, and run virtual machines
+cask "vmware-fusion"
+# Network protocol analyzer
+cask "wireshark-app"
+go "github.com/ramya-rao-a/go-outline"
+go "golang.org/x/tools/gopls"
+go "honnef.co/go/tools/cmd/staticcheck"
+uv "basedpyright"
+uv "esptool"
+uv "ipython", with: ["matplotlib", "numpy", "pandas", "rich"]
+uv "marimo"
+uv "mpremote"
+uv "nbdime"
+uv "ruff"
+uv "ty"
+krew "krew"
+npm "asciicast2gif"
+npm "axios"
+npm "har-cli"
+npm "har-validator"
+npm "npm-check"
+npm "npm-upgrade"
+npm "phantomjs-prebuilt"
+npm "request"
+npm "terminalizer"
+npm "uuid"

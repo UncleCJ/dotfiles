@@ -93,7 +93,12 @@ Then:
 
 - Homebrew: a `Brewfile` (`brew bundle`) instead of `brew.txt` (277 install/upgrade commands in
   history); download throttling settings; drop tools no longer used (hyperkit, kubectl@1.24,
-  tfenv). Done: the dead local `homebrew-python2` tap is untapped; `python@3.11` is gone with
+  tfenv). Done (Dec 2026): `~/.Brewfile`, managed by chezmoi, lists formulae, casks, taps, uv
+  tools, go, npm and krew; a new Mac runs `brew bundle --global`. After installing or removing
+  something: `brew bundle dump --global --force --no-vscode && chezmoi re-add ~/.Brewfile`.
+  `brew.txt` is gone. Removed as unused: Homebrew's Python stack (python@3.12, ipython,
+  jupyterlab, …; uv covers it), openssl@1.1, tfenv, mise, cf-cli and batect with their taps.
+  Left: Nix (installed, unused; uninstall needs sudo). Also done: the dead local `homebrew-python2` tap is untapped; `python@3.11` is gone with
   its dead `python-*` packages and old pip installs; stale pip leftovers in Homebrew's other
   Pythons are cleaned too (what remains there belongs to Homebrew formulae).
 - Remote work: mosh, a tidy `~/.ssh/config` (done, see section 3).
