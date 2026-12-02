@@ -47,8 +47,8 @@ Then:
 - Merge the live `~/.zshrc`/`~/.bashrc`/`~/.zprofile` with `_zshrc`/`_bashrc`; drop what is dead
   (pyenv, tfenv, cf, python2, ~/opt, oh-my-zsh leftovers).
 - History hygiene: credentials were scrubbed (Dec 2026); keep them out with `histignorespace`
-  (lead with a space), aws-vault/SSO instead of exported keys, and a `SAVEHIST` large enough
-  that zsh doesn't trim and rewrite the file.
+  (lead with a space) and aws-vault/SSO instead of exported keys. Done: `SAVEHIST=50000`
+  (`HISTSIZE=60000`) in the live `~/.zshrc`, so zsh no longer trims and rewrites the file.
 - Try fish interactively (there is a 2023 `_config_fish`). What works there as-is: `&&`, `||`,
   `VAR=x cmd`, `export`, `$(…)`. What doesn't: the ~600 inline `for`/`while`/`if`/`[[ ]]`
   one-liners and `${x/a/b}` expansions; run those as `bash -c '…'` or scripts until fish's
