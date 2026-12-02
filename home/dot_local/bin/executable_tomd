@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""tomd FILE...: convert documents to Markdown on stdout.
+
+PDF goes through poppler's `pdftohtml -xml`: font sizes larger than the body text
+become headings (#, ##, ... by size), bold runs stay **bold**, bullet
+glyphs become list items, and lines repeated on most pages (running headers and
+footers) are dropped. Word, OpenDocument, RTF, EPUB and HTML go through pandoc;
+.doc and .pages through macOS textutil first. Markdown and text pass through.
+Standard library only; needs poppler and pandoc (both in ~/.Brewfile).
+Images and tables are not carried over from PDFs.
+"""
+
+import re
+import shutil
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+from collections import Counter
+from pathlib import Path
+
+PANDOC = {".docx", ".odt", ".rtf", ".epub", ".html", ".htm", ".rst", ".org", ".tex"}
+TEXTUTIL = {".doc", ".pages", ".wordml", ".webarchive"}
+PLAIN = {".md", ".markdown", ".txt"}
+BULLETS = "●•▪◦‣–"
+
+
+def main(paths):
+    if not paths or paths[0] in ("-h", "--help"):
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    for i, path in enumerate(map(Path, paths)):
+        if i:
+            print()
+        print(convert(path))
+    return 0
+
+
+def convert(path):
+    suffix = path.suffix.lower()
+    if suffix == ".pdf":
+        return pdf_to_markdown(run("pdftohtml", "-xml", "-i", "-q", "-stdout", str(path)))
+    if suffix in PANDOC:
+        return run("pandoc", "-t", "gfm", "--wrap=none", str(path))
+    if suffix in TEXTUTIL:
+        html = run("textutil", "-convert", "html", "-stdout", str(path))
+        return run("pandoc", "-f", "html", "-t", "gfm", "--wrap=none", stdin=html)
+    if suffix in PLAIN:
+        return path.read_text(encoding="utf-8")
+    sys.exit(f"tomd: don't know how to convert {suffix or 'a file without suffix'}: {path}")
+
+
+def run(tool, *args, stdin=None):
+    if not shutil.which(tool):
+        sys.exit(
+            f"tomd: {tool} not found (brew install {'poppler' if tool.startswith('pdf') else tool})"
+        )
+    done = subprocess.run([tool, *args], check=False, input=stdin, capture_output=True, text=True)
+    if done.returncode:
+        sys.exit(f"tomd: {tool} failed: {done.stderr.strip()}")
+    return done.stdout
+
+
+# --- PDF ---------------------------------------------------------------------
+
+
+def pdf_to_markdown(xml):
+    pages, sizes = parse_pages(xml)
+    body = body_size(pages)
+    levels = heading_levels(sizes, body)
+    lines = drop_running_lines(pages)
+    blocks = paragraphs(lines, body, levels)
+    return "\n\n".join(render(b) for b in blocks).strip()
+
+
+def parse_pages(xml):
+    """Pages as lists of lines; a line is (top, size, bold, text)."""
+    root = ET.fromstring(xml)
+    sizes = {f.get("id"): int(f.get("size", "0")) for f in root.iter("fontspec")}
+    pages = [page_lines(page, sizes) for page in root.iter("page")]
+    return pages, set(sizes.values())
+
+
+def page_lines(page, sizes):
+    rows = {}
+    for t in page.iter("text"):
+        text = "".join(t.itertext())
+        if not text.strip():
+            continue
+        top, left, width = int(t.get("top", "0")), int(t.get("left", "0")), int(t.get("width", "0"))
+        bold = all(c.tag == "b" for c in t) and len(t) > 0 and not (t.text or "").strip()
+        key = next((k for k in rows if abs(k - top) <= 3), top)
+        rows.setdefault(key, []).append((left, width, sizes[t.get("font")], bold, text))
+    return [join_fragments(top, frags) for top, frags in sorted(rows.items())]
+
+
+def join_fragments(top, frags):
+    frags.sort()
+    text, end = "", None
+    for left, width, _, _, piece in frags:
+        if end is not None and left > end + 2 and not text.endswith(" "):
+            text += " "
+        text += piece
+        end = left + width
+    size = max(f[2] for f in frags)
+    bold = all(f[3] for f in frags if f[4].strip() not in BULLETS)
+    return (top, size, bold, " ".join(text.split()))
+
+
+def body_size(pages):
+    chars = Counter()
+    for line in (ln for page in pages for ln in page):
+        chars[line[1]] += len(line[3])
+    return chars.most_common(1)[0][0]
+
+
+def heading_levels(sizes, body):
+    big = sorted((s for s in sizes if s > body * 1.15), reverse=True)
+    return {s: min(i + 1, 6) for i, s in enumerate(big)}
+
+
+def drop_running_lines(pages):
+    """Flatten pages, dropping lines (digits ignored) found on over half of them."""
+
+    def norm(text):
+        return re.sub(r"\d+", "#", text)
+
+    seen = Counter(t for page in pages for t in {norm(ln[3]) for ln in page})
+    running = {t for t, n in seen.items() if len(pages) > 2 and n > len(pages) / 2}
+    return [ln for page in pages for ln in page if norm(ln[3]) not in running]
+
+
+def paragraphs(lines, body, levels):
+    """Group lines into blocks [kind, parts]: kind is a heading level, 'item' or 'para';
+    parts are (bold, text) runs, so a bold lead-in keeps its emphasis."""
+    blocks, prev_top = [], None
+    for top, size, bold, text in lines:
+        gap = prev_top is not None and top - prev_top > body * 1.9
+        new_page = prev_top is not None and top < prev_top
+        prev_top = top
+        last = blocks[-1] if blocks else None
+        if size in levels:
+            if last and last[0] == levels[size] and not gap:
+                last[1].append((False, text))
+            else:
+                blocks.append([levels[size], [(False, text)]])
+        elif text[0] in BULLETS:
+            blocks.append(["item", [(bold, text[1:].strip())]])
+        elif last and last[0] in ("para", "item") and (not gap or continues(last, new_page)):
+            last[1].append((bold, text))
+        else:
+            blocks.append(["para", [(bold, text)]])
+    return blocks
+
+
+def continues(block, new_page):
+    """A paragraph runs over a page break unless it ended a sentence."""
+    return new_page and not block[1][-1][1].endswith((".", ":", "!", "?", '"'))
+
+
+def render(block):
+    kind, parts = block
+    if isinstance(kind, int):
+        return "#" * kind + " " + " ".join(t for _, t in parts)
+    runs = []
+    for bold, text in parts:
+        if runs and runs[-1][0] == bold:
+            runs[-1][1].append(text)
+        elif text:
+            runs.append((bold, [text]))
+    text = " ".join(f"**{' '.join(t)}**" if b else " ".join(t) for b, t in runs)
+    return f"- {text}" if kind == "item" else text
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
