@@ -35,7 +35,6 @@ bindkey ^S history-incremental-search-forward
 (( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
 
 source "$HOME/.config/shell/aliases"
-alias date=gdate
 
 if [[ -z "$SSH_AUTH_SOCK" ]]; then
     eval $(ssh-agent)

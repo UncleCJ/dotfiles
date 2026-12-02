@@ -13,6 +13,8 @@ command -v eza >/dev/null && alias l='eza -F'
 alias ..='cd ..'
 alias ...='cd ../..'
 
+command -v gdate >/dev/null && alias date='gdate'
+
 alias gs='git status'
 alias gc='git commit'
 alias gcm='git commit -m'
