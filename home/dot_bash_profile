@@ -1,2 +1,2 @@
-[ -r ~/.bashrc ] && source ~/.bashrc
-
+# Login bash (the default for new terminals on macOS) reads only this file.
+[ -r ~/.bashrc ] && . ~/.bashrc

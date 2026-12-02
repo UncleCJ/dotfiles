@@ -26,7 +26,9 @@ Started (Dec 2026): chezmoi, with this repo as its source (`~/.config/chezmoi/ch
 `sourceDir`) and managed files under `home/` (`.chezmoiroot`). In so far: `.vimrc`, `.inputrc`,
 `.tmux.conf` and `.gitconfig`, taken from the live files. `.gitconfig` includes an untracked
 `~/.gitconfig.local` for `[user]` name and email; a new machine needs that file written by hand
-(or later by a chezmoi template). Next: the shell files with the live `~/.zshrc` as the base.
+(or later by a chezmoi template). Also in: `.zshrc`, `.zprofile`, `.bashrc`, `.bash_profile`,
+`~/.config/shell/aliases` (shared by zsh and bash) and Homebrew's `curlrc`; machine-specific or
+private shell settings go in untracked `~/.zshrc.local` / `~/.bashrc.local`.
 
 ## 3. Shell
 
@@ -50,8 +52,10 @@ Guided by a review of ~10,600 zsh history entries (2023–2026), ranked by time 
 Then:
 
 - One abbreviation list generating both zsh aliases and fish `abbr`s.
-- Merge the live `~/.zshrc`/`~/.bashrc`/`~/.zprofile` with `_zshrc`/`_bashrc`; drop what is dead
-  (pyenv, tfenv, cf, python2, ~/opt, oh-my-zsh leftovers).
+- Done (Dec 2026): the live `~/.zshrc`/`~/.bashrc`/`~/.zprofile` merged with the old `_zshrc`/
+  `_bashrc`/`_bash_aliases` and managed by chezmoi; pyenv, `TFENV_ARCH`, `~/opt`, `COLUMNS=120`,
+  the oh-my-zsh template comments and its git plugin are gone (oh-my-zsh stays for the theme and
+  defaults).
 - History hygiene: credentials were scrubbed (Dec 2026); keep them out with `histignorespace`
   (lead with a space) and aws-vault/SSO instead of exported keys. Done: `SAVEHIST=50000`
   (`HISTSIZE=60000`) in the live `~/.zshrc`, so zsh no longer trims and rewrites the file.

@@ -1,0 +1,2 @@
+# Atlassian CLI (acli)
+[[ -d "$HOME/ACLI" ]] && export PATH="$PATH:$HOME/ACLI"

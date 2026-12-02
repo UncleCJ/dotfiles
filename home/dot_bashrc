@@ -1,4 +1,5 @@
-# ~/.bashrc: executed by bash(1) for non-login shells.
+# ~/.bashrc: executed by bash(1) for non-login shells. Managed by chezmoi from
+# ~/Documents/dotfiles/home/dot_bashrc; machine-specific settings go in ~/.bashrc.local.
 # see /usr/share/doc/bash/examples/startup-files (in the package bash-doc)
 # for examples
 
@@ -54,13 +55,8 @@ fi
 # colored GCC warnings and errors
 export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01'
 
-# Alias definitions.
-# You may want to put all your additions into a separate file like
-# ~/.bash_aliases, instead of adding them here directly.
-# See /usr/share/doc/bash-doc/examples in the bash-doc package.
-if [ -f ~/.bash_aliases ]; then
-    . ~/.bash_aliases
-fi
+# Shortcuts shared with zsh
+[ -r ~/.config/shell/aliases ] && . ~/.config/shell/aliases
 
 # enable programmable completion features (you don't need to enable
 # this, if it's already enabled in /etc/bash.bashrc and /etc/profile
@@ -73,21 +69,19 @@ if ! shopt -oq posix; then
   fi
 fi
 
-export PATH="$HOME/opt:$HOME/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
+[ -d "$HOME/bin" ] && export PATH="$HOME/bin:$PATH"
+if [ -x /opt/homebrew/bin/brew ]; then
+    eval "$(/opt/homebrew/bin/brew shellenv)"
+    export PATH="$HOMEBREW_PREFIX/opt/openjdk/bin:$PATH"
+    # gnubin contains a 'sed' link to 'gsed', overriding the broken MacOS one
+    export PATH="$HOMEBREW_PREFIX/opt/gnu-sed/libexec/gnubin:$PATH"
+fi
 
-eval "$(/opt/homebrew/bin/brew shellenv)"
-export PATH="$HOMEBREW_PREFIX/opt/openjdk/bin:$PATH"
-# gnubin contains a 'sed' link to 'gsed', overriding the broken MacOS one
-export PATH="$HOMEBREW_PREFIX/opt/gnu-sed/libexec/gnubin:$PATH"
-
-export PYENV_ROOT="$HOME/.pyenv"
-eval "$(pyenv init -)"
-command -v pyenv >/dev/null || export PATH="$PYENV_ROOT/bin:$PATH"
-
-if [ -z $SSH_AUTH_SOCK ]; then
+if [ -z "$SSH_AUTH_SOCK" ]; then
    eval $(ssh-agent)
 fi
-if [ -z $SSH_AUTH_SOCK ]; then
+if [ -z "$SSH_AUTH_SOCK" ]; then
     echo "WARN: Still no \$SSH_AUTH_SOCK, skipping unlock of identities" >&2
 else
     if ! ssh-add -L > /dev/null; then
@@ -95,8 +89,20 @@ else
     fi
 fi
 
-eval "$(direnv hook bash)"
+# Default Python: the data/notebook env defined in ~/Documents/dotfiles/python (uv project).
+# Project folders override it via their own .envrc (direnv).
+export PYTHON_DEFAULT_ENV="$HOME/.local/share/python-default"
+export PATH="$PYTHON_DEFAULT_ENV/bin:$PATH"
+_pydefault() { UV_PROJECT_ENVIRONMENT="$PYTHON_DEFAULT_ENV" uv "$@" --project "$HOME/Documents/dotfiles/python"; }
+pyadd()  { _pydefault add "$@"; }
+pyrm()   { _pydefault remove "$@"; }
+pysync() { _pydefault sync "$@"; }
+pyup()   { _pydefault lock --upgrade && _pydefault sync; }
 
-# Lando
-export LANDO_ROOT="$HOME/Documents/BSH"
-export PATH="$LANDO_ROOT/LANDODEVEL/starterkit/starterkit/bin:$PATH"
+command -v direnv >/dev/null && eval "$(direnv hook bash)"
+
+[ -d "$HOME/.colima" ] && export DOCKER_HOST="unix://$HOME/.colima/docker.sock"
+
+export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
+
+if [ -r "$HOME/.bashrc.local" ]; then . "$HOME/.bashrc.local"; fi
