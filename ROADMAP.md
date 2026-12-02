@@ -78,6 +78,27 @@ Then:
   `$EDITOR` in zsh, bash and fish; zsh `correct` offers fixes for mistyped commands; Vim/Neovim
   check spelling (English and Swedish) in commit messages, Markdown and text.
 - `pip install` habit (27 times in 2025–26): use `pyadd`, `uv add` or `uv tool install` instead.
+- Done (Dec 2026): kitty instead of Apple Terminal, for a plain-text config, OSC 52 clipboard
+  over ssh, desktop notifications (OSC 99) and the same look in demos. `~/.config/kitty/` is
+  managed by chezmoi; `amiga.conf` carries Terminal's "Amiga dark" profile (Topaz a500 at 17 pt,
+  Workbench blue, Terminal's ANSI colours) plus an orange AmigaDOS cursor, and tmux's status
+  bar matches it.
+- tmux, proposed and not yet approved (from a Claude app conversation, Dec 2026):
+  - Settings: `escape-time` ~10 ms (Neovim Esc lag), `focus-events on`, `set-clipboard on`
+    (OSC 52, so a copy on a Pi reaches the Mac), mouse on with `copy-command pbcopy`, a bigger
+    `history-limit`, `base-index 1`, `renumber-windows on`, splits in `#{pane_current_path}`,
+    `h/j/k/l` between panes, a reload key.
+  - `notify TITLE MESSAGE`: the one place notifications go. kitty's OSC 99 through tmux
+    (`allow-passthrough on`, works over ssh), `osascript` as fallback, optionally an ntfy topic
+    set in `~/.zshrc.local`. Callers: pomo, glasses (already looks for `notify`), a zsh hook
+    for commands over ~30 s, tmux `monitor-silence`/`alert-bell`.
+  - `pomo [MINUTES]`: the end time in a state file, the time left in `status-right`, `notify`
+    at the end; works over ssh on a Pi. Alternative: the tmux-pomodoro-plus plugin.
+  - Later: a status colour by time of day (a warning colour after ~23:00) or following macOS
+    light/dark; a colour per host (from a hash of the hostname) and a key that turns the outer
+    tmux off for nested sessions; popups (`prefix g` lazygit, `prefix f` a zoxide + fzf session
+    picker); tmux-resurrect only if sessions are kept long.
+  - Plugins: no tpm (it clones whatever is current); pin any in `.chezmoiexternal.toml`.
 
 ## 4. Shell craft
 
@@ -110,7 +131,17 @@ dependent on one heavily customized shell.
   output can be reviewed change by change, and pasted into a chat with an AI to discuss terminal
   experience in plain text. The older recorders (ttygif, terminalizer, npm asciicast2gif and its
   phantomjs) are gone. Lessons on using these dotfiles live in `showcases/` (see its README),
-  rendered on the Mac in Dec 2026. Left: decide whether GIFs go in git-lfs.
+  rendered on the Mac in Dec 2026. Left: decide whether GIFs go in git-lfs; uninstall the old
+  recorders (`brew uninstall ttygif`; `npm uninstall -g terminalizer asciicast2gif
+  phantomjs-prebuilt`).
+- Demos for UX work in other tools' repos (first: vphase, tapes in its `demo/`, with
+  `Require vphase` instead of the dotsandbox block): render after each change and read
+  `git diff demo/*.txt` as the UX review; later the transcripts can double as golden-file tests.
+  Keystrokes on screen, if wanted: Betamax (VHS-compatible, has `Caption` and
+  `Set KeyboardOverlay`), the asciinema web player with `cast rec -k`, KeyCastr for screen
+  recordings.
+- jj (Jujutsu): learn it in a throwaway clone outside these dotfiles
+  (`jj git init --colocate`); later maybe a lesson and git→jj lines in the habits list.
 - Base tools first, modern swaps second: `grep`, `sed`, `awk`, `find`, `xargs`, `sort`,
   `uniq`, `cut`, `tr`, `comm`, `join`, `paste`, `tee`; read their POSIX pages and know which
   flags are GNU-only (this Mac has GNU sed first on PATH; the Pis have GNU, other boxes busybox).
@@ -152,10 +183,22 @@ dependent on one heavily customized shell.
 - Per-machine package lists live in `machines/` (pi0, pi4 so far); retire what is obsolete
   (chocolatey, msys2 if Windows is no longer used).
 
-## 7. Claude Code
+## 7. Claude Code and other AIs
 
 - Done (Dec 2026): `~/.claude/CLAUDE.md` (cross-project preferences) is managed by chezmoi. Edit it
   with `chezmoi edit ~/.claude/CLAUDE.md`, or edit the live file and `chezmoi re-add`.
+- Other AIs, to spare the Claude budget; proposed, not yet approved. This repo is public, so
+  anything in it may go to any AI; work and client material stays out.
+  - One preferences file: `~/.gemini/GEMINI.md` as a chezmoi symlink to `~/.claude/CLAUDE.md`
+    (unverified whether Gemini CLI follows symlinks; it can also be told the file's name).
+  - Gemini CLI (a personal account's free tier) for questions, drafts and reviews; `llm` with
+    `llm-gemini` as uv tools for pipes (`git diff | llm -m gemini-flash-latest "review"`).
+    Free tiers may use what is sent to improve the provider's products.
+  - `ctx`: join chosen files into one Markdown text, a heading per path, with a rough token
+    count on stderr; presets `ctx dotfiles` and `ctx lesson NAME`; `ctx … | pbcopy`.
+  - Mobile: Shortcuts fetching files from `raw.githubusercontent.com`, a `snippets/` folder of
+    prompts with a picker Shortcut (or just the Paste app), and Shortcuts as code with Cherri
+    (`.cherri` sources in a `shortcuts/` folder; syntax unchecked).
 
 ## 8. Amiga as code (large, later)
 

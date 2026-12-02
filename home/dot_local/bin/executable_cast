@@ -53,7 +53,7 @@ gif)
     ;;
 txt)
     need asciinema
-    asciinema convert --format txt "$name.cast" "$name.txt"
+    asciinema convert --output-format txt "$name.cast" "$name.txt"
     echo "$name.txt"
     ;;
 *) usage ;;
