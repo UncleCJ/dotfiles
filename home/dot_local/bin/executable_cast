@@ -1,0 +1,55 @@
+#!/bin/sh
+# cast: record and replay live terminal sessions with asciinema, render them with agg.
+#   cast rec NAME [-c]   record NAME.cast (-c: inside a clean `dotsandbox` home)
+#   cast play NAME       replay NAME.cast in this terminal
+#   cast gif NAME        render NAME.cast to NAME.gif
+#   cast txt NAME        write NAME.cast's output as plain text to NAME.txt
+# NAME may carry the .cast suffix or not. Pauses longer than CAST_IDLE seconds (default 2)
+# are shortened in recordings and GIFs. A .cast is plain text: read it for secrets before
+# committing, since it holds everything that appeared on screen.
+set -eu
+
+usage() {
+    sed -n '2,6s/^# \{0,1\}//p' "$0" >&2
+    exit 2
+}
+need() { command -v "$1" >/dev/null || { echo "cast: $1 not found" >&2; exit 1; }; }
+
+[ $# -ge 2 ] || usage
+cmd=$1
+name=${2%.cast}
+shift 2
+idle=${CAST_IDLE:-2}
+
+case $cmd in
+rec)
+    need asciinema
+    if [ -e "$name.cast" ]; then
+        echo "cast: $name.cast exists; remove it first" >&2
+        exit 1
+    fi
+    if [ "${1:-}" = -c ]; then
+        need dotsandbox
+        set -- --command dotsandbox
+    else
+        set --
+    fi
+    echo "cast: recording $name.cast; exit the shell (Ctrl-D) to stop" >&2
+    asciinema rec --idle-time-limit "$idle" --title "$name" "$@" "$name.cast"
+    ;;
+play)
+    need asciinema
+    asciinema play --idle-time-limit "$idle" "$name.cast"
+    ;;
+gif)
+    need agg
+    agg --idle-time-limit "$idle" "$name.cast" "$name.gif"
+    echo "$name.gif"
+    ;;
+txt)
+    need asciinema
+    asciinema convert --format txt "$name.cast" "$name.txt"
+    echo "$name.txt"
+    ;;
+*) usage ;;
+esac

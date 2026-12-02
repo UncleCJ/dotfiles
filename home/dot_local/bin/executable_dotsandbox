@@ -1,0 +1,19 @@
+#!/bin/sh
+# dotsandbox [COMMAND [ARGS...]]: run COMMAND (default: your login shell) with HOME set to a
+# fresh temporary folder holding only what chezmoi applies from this repo, then delete it.
+# Recordings made inside it show the dotfiles as a new machine gets them, not this Mac's state.
+# oh-my-zsh is not managed by chezmoi, so it is linked in from the real home if present.
+set -eu
+
+command -v chezmoi >/dev/null || { echo "dotsandbox: chezmoi not found" >&2; exit 1; }
+
+src=${DOTFILES_SOURCE:-$(chezmoi source-path)}
+sandbox=$(mktemp -d "${TMPDIR:-/tmp}/dotsandbox.XXXXXX")
+trap 'rm -rf "$sandbox"' EXIT INT TERM
+
+chezmoi apply --force --source "$src" --destination "$sandbox" \
+    --persistent-state "$sandbox/.cache/chezmoi-state.boltdb" >&2
+[ -d "$HOME/.oh-my-zsh" ] && ln -s "$HOME/.oh-my-zsh" "$sandbox/.oh-my-zsh"
+
+[ $# -eq 0 ] && set -- "${SHELL:-/bin/sh}" -l
+HOME=$sandbox "$@"

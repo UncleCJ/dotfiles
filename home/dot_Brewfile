@@ -236,14 +236,14 @@ brew "tlrc"
 brew "tmux"
 # Parser generator tool
 brew "tree-sitter-cli"
-# Converts a ttyrec file into gif files
-brew "ttygif"
 # Universal Radio Hacker
 brew "urh"
 # Extremely fast Python package installer and resolver, written in Rust
 brew "uv"
 # Disaster recovery for Kubernetes resources and persistent volumes
 brew "velero"
+# Your CLI home video recorder
+brew "vhs"
 # Vi 'workalike' with many additional features
 brew "vim"
 # Executes a program periodically, showing output fullscreen
@@ -370,13 +370,10 @@ uv "nbdime"
 uv "ruff"
 uv "ty"
 krew "krew"
-npm "asciicast2gif"
 npm "axios"
 npm "har-cli"
 npm "har-validator"
 npm "npm-check"
 npm "npm-upgrade"
-npm "phantomjs-prebuilt"
 npm "request"
-npm "terminalizer"
 npm "uuid"

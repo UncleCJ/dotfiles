@@ -1,0 +1,98 @@
+#!/bin/sh
+# tape: scripted terminal demos with VHS. A NAME.tape is the source; NAME.gif and NAME.txt
+# (the screen as text after each command, for diffs and for reading without the video) are
+# built from it.
+#   tape new NAME        write NAME.tape from the template and open it in $EDITOR
+#   tape rec NAME        type a session for real; VHS writes the keystrokes into NAME.tape
+#   tape render [NAME..] render the given tapes, or every *.tape here whose GIF is out of date
+#   tape render -f       render every *.tape here (after the program shown has changed)
+#   tape check [NAME..]  check the syntax of the given tapes, or every *.tape here
+# Tapes from `new` and `rec` start inside `dotsandbox`, a clean home with only this repo's
+# dotfiles; delete that Hide/Show block for a demo of something else.
+set -eu
+
+usage() {
+    sed -n '5,9s/^# \{0,1\}//p' "$0" >&2
+    exit 2
+}
+need() { command -v "$1" >/dev/null || { echo "tape: $1 not found" >&2; exit 1; }; }
+
+# The settings and hidden sandbox start every tape shares
+header() {
+    cat <<EOF
+# $1: (what this demo shows)
+Output $1.gif
+Output $1.txt
+
+Require dotsandbox
+Set Shell "zsh"
+Set FontSize 18
+Set Width 1200
+Set Height 600
+Set TypingSpeed 60ms
+
+# Start in a clean home with only these dotfiles; not shown in the GIF
+Hide
+Type "dotsandbox" Enter
+Sleep 3s
+Type "clear" Enter
+Show
+
+EOF
+}
+
+# The GIF a tape writes: its first Output line
+output_of() {
+    sed -n 's/^Output[[:space:]]*//p' "$1" | head -n 1 | tr -d '"'
+}
+
+# Tapes named on the command line, or all here
+tapes() {
+    if [ $# -gt 0 ]; then
+        for n in "$@"; do printf '%s\n' "${n%.tape}.tape"; done
+    else
+        for t in *.tape; do [ -e "$t" ] && printf '%s\n' "$t"; done
+    fi
+}
+
+[ $# -ge 1 ] || usage
+cmd=$1
+shift
+
+case $cmd in
+new|rec)
+    [ $# -eq 1 ] || usage
+    name=${1%.tape}
+    if [ -e "$name.tape" ]; then
+        echo "tape: $name.tape exists" >&2
+        exit 1
+    fi
+    if [ "$cmd" = new ]; then
+        { header "$name"; printf '%s\n' 'Type "ll" Sleep 500ms Enter' 'Sleep 2s'; } >"$name.tape"
+    else
+        need vhs
+        echo "tape: recording into $name.tape; exit the shell to stop" >&2
+        header "$name" >"$name.tape"
+        vhs record --shell zsh >>"$name.tape"
+    fi
+    "${EDITOR:-vi}" "$name.tape"
+    ;;
+render)
+    need vhs
+    force=
+    if [ "${1:-}" = -f ]; then force=1; shift; fi
+    tapes "$@" | while IFS= read -r t; do
+        gif=$(output_of "$t")
+        if [ $# -eq 0 ] && [ -z "$force" ] && [ -n "$gif" ] && [ -n "$(find "$gif" -newer "$t" 2>/dev/null)" ]; then
+            continue  # up to date
+        fi
+        echo "tape: rendering $t" >&2
+        vhs "$t" </dev/null
+    done
+    ;;
+check)
+    need vhs
+    tapes "$@" | while IFS= read -r t; do vhs validate "$t"; done
+    ;;
+*) usage ;;
+esac

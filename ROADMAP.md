@@ -97,6 +97,13 @@ dependent on one heavily customized shell.
 - First candidate: the image-conversion loops (`for i in …; do convert …`, 100+ in history)
   become a script in the repo whose images they convert. Done: `greporecho` (files not
   matching a pattern) turned out to be `grep -L`; `grepnot` = `grep -LE` is the alias.
+- Terminal demos. Done (Dec 2026): `tape` (scripted, VHS: the `.tape` is the source, and a GIF
+  and a text transcript are built from it) and `cast` (live, asciinema + agg; `cast txt` for
+  text), both able to start inside `dotsandbox` (a temporary home with only these dotfiles
+  applied). The transcripts diff in git and can be read without the video, so a program's
+  output can be reviewed change by change. The older recorders (ttygif, terminalizer, npm
+  asciicast2gif and its phantomjs) are gone. Left: try them on the Mac; decide where tapes
+  live (a `showcases/` folder here, or next to each helper) and whether GIFs go in git-lfs.
 - Base tools first, modern swaps second: `grep`, `sed`, `awk`, `find`, `xargs`, `sort`,
   `uniq`, `cut`, `tr`, `comm`, `join`, `paste`, `tee`; read their POSIX pages and know which
   flags are GNU-only (this Mac has GNU sed first on PATH; the Pis have GNU, other boxes busybox).
