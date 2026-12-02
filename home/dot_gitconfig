@@ -1,8 +1,3 @@
-[user]
-	name = CJ Sveningsson
-    email = carl-johan.sveningsson@hiq.se
-    # email = cj.sveningsson@hiq.se
-	# email = cj.sveningsson@gmail.com
 [core]
 	editor = vim
 	autocrlf = input
@@ -30,6 +25,7 @@
 	cloner = clone --recursive
 [push]
 	default = upstream
+	autoSetupRemote = true
 [fetch]
 	prune = true
 [pull]
@@ -70,3 +66,8 @@
     line-numbers = true
     diff-so-fancy = true
     navigate = true
+[init]
+	defaultBranch = main
+# Machine-specific settings, such as [user] name and email (not in this repo)
+[include]
+	path = ~/.gitconfig.local

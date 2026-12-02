@@ -23,9 +23,10 @@ Today the files here are copies with `_` prefixes, used by nothing. Pick one way
 Then rename the files to the manager's layout and make the live `~/.zshrc` etc. come from here.
 
 Started (Dec 2026): chezmoi, with this repo as its source (`~/.config/chezmoi/chezmoi.toml`:
-`sourceDir`) and managed files under `home/` (`.chezmoiroot`). In so far: `.vimrc`, `.inputrc`
-(identical to the live files). Next: `.gitconfig` and `.tmux.conf` (a few lines differ), then the
-shell files with the live `~/.zshrc` as the base.
+`sourceDir`) and managed files under `home/` (`.chezmoiroot`). In so far: `.vimrc`, `.inputrc`,
+`.tmux.conf` and `.gitconfig`, taken from the live files. `.gitconfig` includes an untracked
+`~/.gitconfig.local` for `[user]` name and email; a new machine needs that file written by hand
+(or later by a chezmoi template). Next: the shell files with the live `~/.zshrc` as the base.
 
 ## 3. Shell
 
