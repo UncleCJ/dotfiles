@@ -74,6 +74,9 @@ Then:
   `for … end` and `string replace` feel natural. (`~/.local/share/fish` and `~/.config/fish`
   were owned by root; fixed Dec 2026.)
 - Prompt and completions that work the same in zsh and fish.
+- Done (Dec 2026): Ctrl-X Ctrl-E (and `v` in vi normal mode) opens the command line in
+  `$EDITOR` in zsh, bash and fish; zsh `correct` offers fixes for mistyped commands; Vim/Neovim
+  check spelling (English and Swedish) in commit messages, Markdown and text.
 - `pip install` habit (27 times in 2025–26): use `pyadd`, `uv add` or `uv tool install` instead.
 
 ## 4. Editors
