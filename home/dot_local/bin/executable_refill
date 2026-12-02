@@ -1,0 +1,304 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# ///
+"""refill: when to pick up medicine and when to renew prescriptions, as Apple Reminders.
+
+  refill [status]              what is on hand, when it runs out, what to do next
+  refill sync [-n]             make the Reminders list match (-n: only show the changes)
+  refill fill MED QTY [DATE] [--left N]   log a pickup (N: withdrawals left, from the receipt)
+  refill prescribed MED FILLS [DATE]      log a new prescription with FILLS withdrawals
+
+The state is one plain TOML file, $REFILL_STATE (default
+~/Documents/angeltech/private/medication.toml), edited by hand or appended to by `fill` and
+`prescribed`. Example:
+
+  [settings]
+  list = "Mediciner"      # the Reminders list refill owns
+  pickup_lead = 7         # remind to pick up this many days before running out
+  renew_lead = 21         # remind to renew this many days before running out
+  earliest = 0.67         # a new pickup is allowed once this share of the last one is used
+
+  [med.sleep]
+  name = "Sleep aid 5 mg"
+  per_day = 0.5           # average use; 0 = when needed, no reminders
+  renew = "1177"          # how to renew, shown in the reminder
+
+  [[prescribed]]
+  med = "sleep"
+  date = 2026-11-01
+  fills = 3
+
+  [[fill]]
+  med = "sleep"
+  date = 2026-11-02
+  qty = 30
+
+Supply is chained: a pickup adds to whatever is left of the previous one. Reminders refill
+creates carry `refill:MED:KIND:DUE` in their notes; it only ever touches those, and doesn't
+recreate one you ticked off. Unvalidated: the `earliest` share (pharmacies show the real
+date; narcotics have stricter rules), and that prescriptions expire after a year.
+"""
+
+import datetime as dt
+import os
+import re
+import subprocess
+import sys
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+
+DEFAULT_STATE = "~/Documents/angeltech/private/medication.toml"
+SETTINGS = {"list": "Mediciner", "pickup_lead": 7, "renew_lead": 21, "earliest": 0.67}
+
+
+@dataclass
+class Med:
+    key: str
+    name: str
+    per_day: float
+    renew: str
+    last_fill: dt.date | None = None
+    runout: dt.date | None = None
+    earliest: dt.date | None = None
+    left: int = 0
+
+    def on_hand(self, today):
+        if not self.runout:
+            return 0
+        return max(0, (self.runout - today).days) * self.per_day
+
+
+@dataclass(frozen=True)
+class Reminder:
+    title: str
+    due: dt.date
+    note: str
+    tag: str
+
+
+# --- State ---------------------------------------------------------------------------------
+
+
+def state_path():
+    return Path(os.environ.get("REFILL_STATE", DEFAULT_STATE)).expanduser()
+
+
+def load(path):
+    with path.open("rb") as f:
+        data = tomllib.load(f)
+    settings = SETTINGS | data.get("settings", {})
+    meds = {
+        key: Med(key, m.get("name", key), float(m["per_day"]), m.get("renew", ""))
+        for key, m in data.get("med", {}).items()
+    }
+    replay(meds, data, settings["earliest"])
+    return settings, meds
+
+
+def replay(meds, data, earliest_share):
+    """Walk prescriptions and pickups in date order, chaining supply and counting withdrawals."""
+    events = [("prescribed", e) for e in data.get("prescribed", [])]
+    events += [("fill", e) for e in data.get("fill", [])]
+    events.sort(key=lambda kv: (kv[1]["date"], kv[0] == "fill"))
+    for kind, e in events:
+        med = meds.get(e["med"])
+        if med is None:
+            sys.exit(f"refill: unknown med {e['med']!r} in a [[{kind}]] entry")
+        if kind == "prescribed":
+            med.left = int(e["fills"])
+        else:
+            apply_fill(med, e, earliest_share)
+
+
+def apply_fill(med, e, earliest_share):
+    date, qty = e["date"], float(e["qty"])
+    med.last_fill = date
+    med.left = int(e["left"]) if "left" in e else max(0, med.left - 1)
+    if not med.per_day:  # taken when needed: no supply to chain, no reminders
+        return
+    days = (med.on_hand(date) + qty) / med.per_day
+    med.runout = date + dt.timedelta(days=round(days))
+    med.earliest = date + dt.timedelta(days=round(qty / med.per_day * earliest_share))
+
+
+def append(path, text):
+    with path.open("a") as f:
+        f.write("\n" + text)
+
+
+# --- Deciding what to remind ---------------------------------------------------------------
+
+
+def reminders(meds, settings):
+    out = []
+    for med in meds.values():
+        if not med.runout:
+            continue
+        if med.left > 0:
+            due = max(
+                med.earliest, med.runout - dt.timedelta(days=settings["pickup_lead"])
+            )
+            out.append(
+                Reminder(
+                    f"Hämta ut {med.name}",
+                    due,
+                    f"Räcker till {med.runout}, {med.left} uttag kvar",
+                    f"refill:{med.key}:pickup:{due}",
+                )
+            )
+        else:
+            due = med.runout - dt.timedelta(days=settings["renew_lead"])
+            out.append(
+                Reminder(
+                    f"Förnya recept: {med.name}",
+                    due,
+                    f"Via {med.renew or '?'}, räcker till {med.runout}",
+                    f"refill:{med.key}:renew:{due}",
+                )
+            )
+    return sorted(out, key=lambda r: r.due)
+
+
+# --- Apple Reminders, through osascript ----------------------------------------------------
+
+LIST_SCRIPT = """
+on run argv
+  set L to item 1 of argv
+  tell application "Reminders"
+    if not (exists list L) then make new list with properties {name:L}
+    set out to ""
+    repeat with r in (reminders of list L whose body contains "refill:")
+      set out to out & (completed of r as text) & tab & (body of r) & linefeed
+    end repeat
+    return out
+  end tell
+end run
+"""
+
+ADD_SCRIPT = """
+on run argv
+  set {L, n, b, y, m, d} to argv
+  set due to current date
+  set day of due to 1
+  set year of due to (y as integer)
+  set month of due to (m as integer)
+  set day of due to (d as integer)
+  set time of due to 9 * hours
+  tell application "Reminders"
+    make new reminder at end of list L with properties {name:n, body:b, due date:due}
+  end tell
+end run
+"""
+
+DELETE_SCRIPT = """
+on run argv
+  set {L, k} to argv
+  tell application "Reminders" to delete (reminders of list L whose body contains k)
+end run
+"""
+
+
+def osascript(script, *args):
+    result = subprocess.run(
+        ["osascript", "-", *args],
+        check=False,
+        input=script,
+        text=True,
+        capture_output=True,
+    )
+    if result.returncode:
+        sys.exit(f"refill: osascript failed: {result.stderr.strip()}")
+    return result.stdout
+
+
+def existing(list_name):
+    """Tags of refill's reminders in the list: {tag: completed}."""
+    found = {}
+    for line in osascript(LIST_SCRIPT, list_name).splitlines():
+        done, _, body = line.partition("\t")
+        if m := re.search(r"refill:\S+", body):
+            found[m.group()] = done == "true"
+    return found
+
+
+def sync(meds, settings, dry_run):
+    list_name = settings["list"]
+    wanted = {r.tag: r for r in reminders(meds, settings)}
+    have = existing(list_name)
+    for tag, done in have.items():
+        if tag not in wanted and not done:
+            print(f"- remove {tag}")
+            if not dry_run:
+                osascript(DELETE_SCRIPT, list_name, tag)
+    for tag, r in wanted.items():
+        if tag in have:
+            if have[tag]:
+                print(f"  ticked off, not logged yet: {r.title} (refill fill ...)")
+            continue
+        print(f"+ add {r.due}  {r.title}")
+        if not dry_run:
+            osascript(
+                ADD_SCRIPT,
+                list_name,
+                r.title,
+                f"{r.note} · {tag}",
+                str(r.due.year),
+                str(r.due.month),
+                str(r.due.day),
+            )
+
+
+# --- Commands ------------------------------------------------------------------------------
+
+
+def status(meds, settings, today):
+    print(f"{'med':<14}{'on hand':>8}  {'runs out':<11}{'left':>5}")
+    for med in meds.values():
+        runout = str(med.runout or "-")
+        print(f"{med.key:<14}{med.on_hand(today):>8.0f}  {runout:<11}{med.left:>5}")
+    print()
+    for r in reminders(meds, settings):
+        flag = "!" if r.due <= today else " "
+        print(f"{flag} {r.due}  {r.title}  ({r.note})")
+
+
+def parse_date(args, i):
+    return dt.date.fromisoformat(args[i]) if len(args) > i else dt.date.today()
+
+
+def main(argv):
+    cmd, args = (argv[0], argv[1:]) if argv else ("status", [])
+    path = state_path()
+    if cmd in ("fill", "prescribed"):
+        return log_event(path, cmd, args)
+    settings, meds = load(path)
+    if cmd == "status":
+        status(meds, settings, dt.date.today())
+    elif cmd == "sync":
+        sync(meds, settings, dry_run="-n" in args)
+    else:
+        sys.exit(__doc__)
+
+
+def log_event(path, cmd, args):
+    left = None
+    if "--left" in args:
+        i = args.index("--left")
+        left, args = args[i + 1], args[:i] + args[i + 2 :]
+    if len(args) < 2:
+        sys.exit(__doc__)
+    _, meds = load(path)
+    if args[0] not in meds:
+        sys.exit(f"refill: unknown med {args[0]!r}; known: {', '.join(meds)}")
+    date, field = parse_date(args, 2), "qty" if cmd == "fill" else "fills"
+    text = f'[[{cmd}]]\nmed = "{args[0]}"\ndate = {date}\n{field} = {int(args[1])}\n'
+    if left is not None:
+        text += f"left = {int(left)}\n"
+    append(path, text)
+    print(f"logged: {cmd} {args[0]} {args[1]} on {date}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
