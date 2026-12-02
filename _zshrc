@@ -58,6 +58,10 @@ plugins=(git)
 
 source $ZSH/oh-my-zsh.sh
 
+# Keep all history (oh-my-zsh saves only 10000, so zsh trimmed and rewrote the file)
+HISTSIZE=60000
+SAVEHIST=50000
+
 # You may need to manually set your language environment
 # export LANG=en_US.UTF-8
 
