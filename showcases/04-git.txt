@@ -30,21 +30,17 @@ index afd238e..13c652a 100644
  1 file changed, 2 insertions(+)
  :: ~/code/narrative-charts ‹main› % git log --oneline
 22d23e1 (HEAD -> main) Draw the axis
-2       0       chart.py
 3a2e670 First chart
-1       0       chart.py
  :: ~/code/narrative-charts ‹main› % # For older commits: gcf COMMIT, then rebase --autosquash; grc continues
  :: ~/code/narrative-charts ‹main› % # gpf pushes with --force-with-lease; lg opens lazygit
- :: ~/code/narrative-charts ‹main› % alias | grep "^g"
+ :: ~/code/narrative-charts ‹main› % alias | rg -N "='git"
 gap='git add -p'
 gc='git commit'
 gca='git commit --amend --no-edit'
 gcf='git commit --fixup'
 gcm='git commit -m'
-globurl='noglob urlglobber '
+gl='git log --numstat'
 gpf='git push --force-with-lease'
 grc='git rebase --continue'
-grep='grep --color=auto --exclude-dir={.bzr,CVS,.git,.hg,.svn,.idea,.tox,.venv,venv}'
-grepnot='grep -LE'
 gs='git status'
  :: ~/code/narrative-charts ‹main› %
