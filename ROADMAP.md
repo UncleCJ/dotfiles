@@ -36,7 +36,8 @@ Guided by a review of ~10,600 zsh history entries (2023–2026), ranked by time 
 
 1. **History search**: atuin (or fzf's Ctrl-R). `history | grep` was typed 88 times, and long
    one-liners (image loops, xmllint, aws logs queries) are retyped with small edits. atuin also
-   shares one history between zsh and fish.
+   shares one history between zsh and fish. Done (Dec 2026): atuin on Ctrl-R, zsh history
+   imported, local only, secret filters on (`~/.config/atuin/config.toml`).
 2. **ssh/mosh**: Host aliases in `~/.ssh/config` for the Pis and LAN machines (511 ssh, 70 mosh),
    and a `mosh` wrapper for the `LC_ALL=… mosh --server=…` incantation (26 times).
 3. **git**: abbreviations `gs`, `gc`, `gcm`, `gcf` (`--fixup`, 47), `gca` (`--amend --no-edit`),

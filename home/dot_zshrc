@@ -26,6 +26,8 @@ SAVEHIST=50000
 bindkey -v
 bindkey ^R history-incremental-search-backward
 bindkey ^S history-incremental-search-forward
+# History search: atuin on Ctrl-R (up-arrow stays plain zsh history)
+(( $+commands[atuin] )) && eval "$(atuin init zsh --disable-up-arrow)"
 
 source "$HOME/.config/shell/aliases"
 alias date=gdate
