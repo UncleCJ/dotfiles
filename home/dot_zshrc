@@ -44,6 +44,11 @@ setopt correct
 source "$HOME/.config/shell/aliases"
 # A dimmed tip, once per shell, when an old habit is typed (list in ~/.config/shell/habits)
 [[ -r "$HOME/.config/shell/habits.zsh" ]] && source "$HOME/.config/shell/habits.zsh"
+# Terminal glasses nudge before the prompt, outside tmux (inside, its status line does it)
+if [[ -z "$TMUX" ]] && (( $+commands[glasses] )); then
+    _glasses_precmd() { local s; s=$(glasses tick) && [[ $s == GLASSES* ]] && print -u2 -r -- "$s"; }
+    autoload -Uz add-zsh-hook && add-zsh-hook precmd _glasses_precmd
+fi
 
 if [[ -z "$SSH_AUTH_SOCK" ]]; then
     eval $(ssh-agent)

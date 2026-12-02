@@ -94,6 +94,9 @@ dependent on one heavily customized shell.
   and errors to stderr, and exits non-zero on failure.
 - Monthly review: mine atuin (`atuin stats`, `atuin search`) for the most-retyped commands and
   climb one rung for one or two of them; delete helpers no longer used.
+- Terminal glasses (Dec 2026): `glasses` nudges once a stretch of terminal work passes 5
+  minutes (tmux status line, or the zsh prompt outside tmux, plus one notification);
+  `glasses on` acknowledges until the next 15-minute break. Untested on the Mac.
 - Adoption (Dec 2026): `~/.config/shell/habits` lists old habits and their replacements. zsh
   prints a dimmed tip, once per shell, when an old one is typed; `habits [DAYS]` counts old
   against new in the history, for the monthly review. Left: tips in fish.

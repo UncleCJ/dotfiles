@@ -1,0 +1,68 @@
+#!/bin/sh
+# glasses: a nudge to put on terminal glasses once a stretch of terminal work passes 5 minutes.
+#   glasses on            acknowledge: they're on (a lease until the next break, at most 4 h)
+#   glasses off           end the lease
+#   glasses tick [LAST]   note activity and print the status: nothing, a lease mark, or a nudge.
+#                         LAST is the epoch of the last keypress (tmux: #{client_activity});
+#                         default now. Called by the tmux status line, or zsh's prompt outside tmux.
+# A stretch ends after a break with no activity (default 15 min); the lease ends with it, since
+# the glasses probably came off. One state file per machine, so all panes and shells share it.
+# Tune with GLASSES_AFTER, GLASSES_BREAK and GLASSES_MAX (seconds).
+set -eu
+
+after=${GLASSES_AFTER:-300}
+brk=${GLASSES_BREAK:-900}
+max=${GLASSES_MAX:-14400}
+now=${GLASSES_NOW:-$(date +%s)}   # GLASSES_NOW: for testing
+dir=${XDG_STATE_HOME:-$HOME/.local/state}/glasses
+state=$dir/state
+
+usage() {
+    sed -n '3,6s/^# \{0,1\}//p' "$0" >&2
+    exit 2
+}
+
+# state: START (stretch began) SEEN (last activity) LEASE (acknowledged at, 0 = none)
+# NUDGED (stretch start a notification was sent for)
+start=$now seen=0 lease=0 nudged=0
+[ -r "$state" ] && read -r start seen lease nudged <"$state" || true
+save() {
+    mkdir -p "$dir"
+    printf '%s %s %s %s\n' "$start" "$seen" "$lease" "$nudged" >"$state.$$" && mv "$state.$$" "$state"
+}
+
+notify_once() {
+    [ "$nudged" = "$start" ] && return 0
+    nudged=$start
+    msg="Terminal glasses on? Then: glasses on"
+    if command -v notify >/dev/null; then
+        notify "Glasses" "$msg"
+    elif command -v osascript >/dev/null; then
+        osascript -e "display notification \"$msg\" with title \"Glasses\"" >/dev/null 2>&1 || true
+    fi
+}
+
+case ${1:-} in
+on)
+    lease=$now; [ "$seen" -gt 0 ] || seen=$now
+    save ;;
+off)
+    lease=0; save ;;
+tick)
+    last=${2:-$now}
+    case $last in ''|*[!0-9]*) last=$now ;; esac
+    [ "$last" -gt "$now" ] && last=$now
+    # A break since the last activity seen starts a new stretch and ends the lease
+    if [ "$seen" -eq 0 ] || [ $((last - seen)) -gt "$brk" ]; then
+        start=$last
+    fi
+    [ "$last" -gt "$seen" ] && seen=$last
+    if [ "$lease" -ge "$start" ] && [ $((now - lease)) -lt "$max" ]; then
+        printf '%s\n' "glasses on"
+    elif [ $((now - seen)) -le "$brk" ] && [ $((seen - start)) -ge "$after" ]; then
+        printf '%s\n' "GLASSES? (glasses on)"
+        notify_once
+    fi
+    save ;;
+*) usage ;;
+esac
