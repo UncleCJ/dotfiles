@@ -39,7 +39,9 @@ Guided by a review of ~10,600 zsh history entries (2023–2026), ranked by time 
    shares one history between zsh and fish. Done (Dec 2026): atuin on Ctrl-R, zsh history
    imported, local only, secret filters on (`~/.config/atuin/config.toml`).
 2. **ssh/mosh**: Host aliases in `~/.ssh/config` for the Pis and LAN machines (511 ssh, 70 mosh),
-   and a `mosh` wrapper for the `LC_ALL=… mosh --server=…` incantation (26 times).
+   and a `mosh` wrapper for the `LC_ALL=… mosh --server=…` incantation (26 times). Done: a
+   public `~/.ssh/config` (keychain, ControlMaster) that includes private host aliases from
+   untracked `~/.ssh/config.d/`. Left: the mosh wrapper.
 3. **git**: abbreviations `gs`, `gc`, `gcm`, `gcf` (`--fixup`, 47), `gca` (`--amend --no-edit`),
    `grc` (`rebase --continue`, 37), `gpf` (`push --force-with-lease`, replacing 47 `--force`),
    `gap` (`add -p`); lazygit for the add/fixup/rebase routine. Done: these as aliases in
