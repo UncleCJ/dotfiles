@@ -1,9 +1,14 @@
-# Shortcuts for zsh and bash (sourced by ~/.zshrc and ~/.bashrc), kept to plain
-# `alias name='expansion'` lines so a fish abbr list can later be generated from them.
+# Shortcuts for zsh and bash (sourced by ~/.zshrc and ~/.bashrc after PATH is set), kept to
+# plain `alias name='expansion'` lines, optionally behind a `command -v X >/dev/null &&` guard,
+# so a fish abbr list can later be generated from them.
 
 alias ll='ls -alF'
 alias la='ls -A'
 alias l='ls -CF'
+# eza where installed: the same letters, plus git status in long listings
+command -v eza >/dev/null && alias ll='eza -alF --git'
+command -v eza >/dev/null && alias la='eza -a'
+command -v eza >/dev/null && alias l='eza -F'
 
 alias ..='cd ..'
 alias ...='cd ../..'
