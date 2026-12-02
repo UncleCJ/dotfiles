@@ -272,8 +272,6 @@ cask "bitwarden"
 cask "blender"
 # E-books management software
 cask "calibre"
-# Terminal emulator mimicking the old cathode display
-cask "cool-retro-term"
 # Cross-platform software-defined radio application
 cask "cubicsdr"
 # Download and manage your addons and mods
@@ -282,16 +280,12 @@ cask "curseforge"
 cask "cyberduck"
 # Voice and text chat software
 cask "discord"
-# Disk usage utility
-cask "disk-inventory-x"
 # Online diagram software
 cask "drawio"
 # Amiga emulator
 cask "fs-uae-emulator"
 # Amiga emulator launcher
 cask "fs-uae-launcher"
-# Disk partitioning tool
-cask "gdisk"
 # Open-source platform for visualizing and manipulating large graphs
 cask "gephi"
 # Free and open-source image editor
