@@ -1,3 +1,7 @@
 # https://blog.sanctum.geek.nz/vi-mode-in-bash
 set editing-mode vi
 set keymap vi-insert
+# Edit the command line in $EDITOR: Ctrl-X Ctrl-E while typing, v in normal mode
+"\C-x\C-e": edit-and-execute-command
+set keymap vi-command
+"v": edit-and-execute-command

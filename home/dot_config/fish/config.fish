@@ -42,6 +42,8 @@ set -gx HOMEBREW_CURLRC ~/.config/homebrew/curlrc
 
 if status is-interactive
     fish_vi_key_bindings
+    # Edit the command line in $EDITOR: Ctrl-X Ctrl-E while typing (Alt-E works too)
+    bind -M insert ctrl-x,ctrl-e edit_command_buffer
 
     if not set -q SSH_AUTH_SOCK
         ssh-agent -c | source >/dev/null
