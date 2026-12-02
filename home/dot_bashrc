@@ -105,4 +105,7 @@ command -v direnv >/dev/null && eval "$(direnv hook bash)"
 
 export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
 
+# Directory jumping: z NAME, zi to pick
+command -v zoxide >/dev/null && eval "$(zoxide init bash)"
+
 if [ -r "$HOME/.bashrc.local" ]; then . "$HOME/.bashrc.local"; fi

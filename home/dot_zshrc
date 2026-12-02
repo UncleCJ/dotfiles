@@ -28,6 +28,8 @@ bindkey ^R history-incremental-search-backward
 bindkey ^S history-incremental-search-forward
 # History search: atuin on Ctrl-R (up-arrow stays plain zsh history)
 (( $+commands[atuin] )) && eval "$(atuin init zsh --disable-up-arrow)"
+# Directory jumping: z NAME, zi to pick
+(( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
 
 source "$HOME/.config/shell/aliases"
 alias date=gdate
