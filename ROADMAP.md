@@ -24,11 +24,38 @@ Then rename the files to the manager's layout and make the live `~/.zshrc` etc. 
 
 ## 3. Shell
 
+Guided by a review of ~10,600 zsh history entries (2023–2026), ranked by time saved:
+
+1. **History search**: atuin (or fzf's Ctrl-R). `history | grep` was typed 88 times, and long
+   one-liners (image loops, xmllint, aws logs queries) are retyped with small edits. atuin also
+   shares one history between zsh and fish.
+2. **ssh/mosh**: Host aliases in `~/.ssh/config` for the Pis and LAN machines (511 ssh, 70 mosh),
+   and a `mosh` wrapper for the `LC_ALL=… mosh --server=…` incantation (26 times).
+3. **git**: abbreviations `gs`, `gc`, `gcm`, `gcf` (`--fixup`, 47), `gca` (`--amend --no-edit`),
+   `grc` (`rebase --continue`, 37), `gpf` (`push --force-with-lease`, replacing 47 `--force`),
+   `gap` (`add -p`); lazygit for the add/fixup/rebase routine.
+4. **Jumping**: zoxide for the ~900 `cd`s (`cd ..` 129, `cd X && ls` 238); `..`/`...`.
+5. **kubectl** (for the next DevOps assignment; unused since 2024): `k`, `kgp`, `kgpa`, `kl`,
+   kubens instead of `-n` (131 times over 25 namespaces), k9s.
+6. **Modern swaps**: `fd` (find, 263), `rg` (grep, 854), `bat` (less), `eza` + `ll` (ls),
+   `tldr`, `gh repo clone`; `sudoedit` instead of `sudo vim`.
+7. **Scripts**: the recurring image-conversion loops (100+) go into a script in their repo.
+
+Then:
+
+- One abbreviation list generating both zsh aliases and fish `abbr`s.
 - Merge the live `~/.zshrc`/`~/.bashrc`/`~/.zprofile` with `_zshrc`/`_bashrc`; drop what is dead
-  (pyenv, Lando, ~/opt, oh-my-zsh leftovers) and keep secrets out.
-- Try fish as the interactive shell (there is a 2023 `_config_fish`), with abbreviations for the
-  bash habits; bash stays for scripts.
+  (pyenv, tfenv, cf, python2, ~/opt, oh-my-zsh leftovers).
+- History hygiene: credentials were scrubbed (Dec 2026); keep them out with `histignorespace`
+  (lead with a space), aws-vault/SSO instead of exported keys, and a `SAVEHIST` large enough
+  that zsh doesn't trim and rewrite the file.
+- Try fish interactively (there is a 2023 `_config_fish`). What works there as-is: `&&`, `||`,
+  `VAR=x cmd`, `export`, `$(…)`. What doesn't: the ~600 inline `for`/`while`/`if`/`[[ ]]`
+  one-liners and `${x/a/b}` expansions; run those as `bash -c '…'` or scripts until fish's
+  `for … end` and `string replace` feel natural. First `chown` `~/.local/share/fish` (owned by
+  root, so fish can't save history).
 - Prompt and completions that work the same in zsh and fish.
+- `pip install` habit (27 times in 2025–26): use `pyadd`, `uv add` or `uv tool install` instead.
 
 ## 4. Editors
 
@@ -39,7 +66,9 @@ Then rename the files to the manager's layout and make the live `~/.zshrc` etc. 
 
 ## 5. Machines and packages
 
-- Homebrew: a `Brewfile` (`brew bundle`) instead of `brew.txt`; download throttling settings.
+- Homebrew: a `Brewfile` (`brew bundle`) instead of `brew.txt` (277 install/upgrade commands in
+  history); download throttling settings; drop the dead local `homebrew-python2` tap and tools
+  no longer used (hyperkit, kubectl@1.24, tfenv).
 - Remote work: mosh, a tidy `~/.ssh/config`.
 - Per-machine package lists live in `machines/` (pi0, pi4 so far); retire what is obsolete
   (chocolatey, msys2 if Windows is no longer used).
