@@ -79,7 +79,33 @@ Then:
   check spelling (English and Swedish) in commit messages, Markdown and text.
 - `pip install` habit (27 times in 2025–26): use `pyadd`, `uv add` or `uv tool install` instead.
 
-## 4. Editors
+## 4. Shell craft
+
+Section 3 makes the shell faster; this one is about knowing it: the plain Unix way (small tools
+joined by pipes, text in and text out), habits that work on any bare machine reached with
+`sshv`, and a steady routine for turning repeated typing into helpers without ending up
+dependent on one heavily customized shell.
+
+- The helper ladder: a one-liner typed again → an alias in `~/.config/shell/aliases` (only for
+  plain abbreviations) → a POSIX `sh` script in `~/.local/bin`, checked with shellcheck (it
+  works from zsh, bash and fish, and over a pipe) → its own repo once it grows options or tests.
+  Shell functions only for what must change the current shell (`cd`, environment), as `pyadd`
+  does. Each helper does one thing, reads stdin or file arguments, writes plain text to stdout
+  and errors to stderr, and exits non-zero on failure.
+- Monthly review: mine atuin (`atuin stats`, `atuin search`) for the most-retyped commands and
+  climb one rung for one or two of them; delete helpers no longer used.
+- First candidate: the image-conversion loops (`for i in …; do convert …`, 100+ in history)
+  become a script in the repo whose images they convert. Find `greporecho` (an older helper,
+  not on this Mac) and decide whether it earns a place.
+- Base tools first, modern swaps second: `grep`, `sed`, `awk`, `find`, `xargs`, `sort`,
+  `uniq`, `cut`, `tr`, `comm`, `join`, `paste`, `tee`; read their POSIX pages and know which
+  flags are GNU-only (this Mac has GNU sed first on PATH; the Pis have GNU, other boxes busybox).
+  Check now and then that the work still gets done on a Pi without the Mac's extras.
+- Reading: Kernighan & Pike, *The Unix Programming Environment*; Robbins & Beebe, *Classic
+  Shell Scripting*; Raymond, *The Art of Unix Programming* (the philosophy chapters); Greg's
+  Wiki (BashFAQ, BashPitfalls) for the traps.
+
+## 5. Editors
 
 - Vim/Neovim: decided Dec 2026 to move to Neovim after all. Done: `~/.vimrc` is a small,
   plugin-free file for any Vim on any machine (leader `,`, text layout, habamax);
@@ -89,7 +115,7 @@ Then:
 - VS Code: settings and an extension list kept here (`code_settings.json`,
   `code_extensions.txt` exist), pruned of what is disabled; Claude Code integration; vim keys.
 
-## 5. Machines and packages
+## 6. Machines and packages
 
 - Homebrew: a `Brewfile` (`brew bundle`) instead of `brew.txt` (277 install/upgrade commands in
   history); download throttling settings; drop tools no longer used (hyperkit, kubectl@1.24,
@@ -108,12 +134,12 @@ Then:
 - Per-machine package lists live in `machines/` (pi0, pi4 so far); retire what is obsolete
   (chocolatey, msys2 if Windows is no longer used).
 
-## 6. Claude Code
+## 7. Claude Code
 
 - Done (Dec 2026): `~/.claude/CLAUDE.md` (cross-project preferences) is managed by chezmoi. Edit it
   with `chezmoi edit ~/.claude/CLAUDE.md`, or edit the live file and `chezmoi re-add`.
 
-## 7. README (last)
+## 8. README (last)
 
 Rewrite the 2016 README into a standard dotfiles README once the above stands:
 
