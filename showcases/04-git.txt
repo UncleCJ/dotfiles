@@ -31,7 +31,7 @@ index afd238e..13c652a 100644
  :: ~/code/narrative-charts ‹main› % git log --oneline
 22d23e1 (HEAD -> main) Draw the axis
 3a2e670 First chart
- :: ~/code/narrative-charts ‹main› % # For older commits: gcf COMMIT, then rebase --autosquash; grc continues
+ :: ~/code/narrative-charts ‹main› % # For older commits: gcf COMMIT, then gri (lesson 07); grc continues
  :: ~/code/narrative-charts ‹main› % # gpf pushes with --force-with-lease; lg opens lazygit
  :: ~/code/narrative-charts ‹main› % alias | rg -N "='git"
 gap='git add -p'
@@ -42,5 +42,7 @@ gcm='git commit -m'
 gl='git log --numstat'
 gpf='git push --force-with-lease'
 grc='git rebase --continue'
+gri='git ri'
+gro='git onto'
 gs='git status'
  :: ~/code/narrative-charts ‹main› %

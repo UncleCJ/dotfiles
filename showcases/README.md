@@ -3,7 +3,8 @@
 Short recorded lessons on using these dotfiles, one habit each, as scripted
 [VHS](https://github.com/charmbracelet/vhs) tapes. Each `.tape` is the source; `tape render`
 builds a GIF to watch and a `.txt` transcript (the final screen as plain text) to read or diff.
-Both are committed. The lessons wear the Amiga look of the kitty config (`_theme.tape`).
+Both are committed. The lessons wear the Office look of the kitty config (`_theme.tape`, a
+copy of `~/.config/kitty/office.conf`): generic and light, so they read anywhere.
 
 ![The tour: a minute with each part](00-tour.gif)
 
@@ -18,9 +19,9 @@ They serve three purposes:
 
 A lesson should fit one screen (raise `Height` if not), since the transcript keeps only the last.
 
-Lessons 00–05 run in `dotsandbox`, a temporary home with only this repo's dotfiles plus a few
-folders, history entries and a git repo (`_sandbox.tape`), so they look the same on any
-machine. Lesson 06 reads your real home.
+Lessons 00–05 and 07 run in `dotsandbox`, a temporary home with only this repo's dotfiles
+plus a few folders, history entries and a git repo (`_sandbox.tape`), so they look the same on
+any machine. Lesson 06 reads your real home.
 
 | Lesson | Shows | Watch | Read |
 |---|---|---|---|
@@ -31,6 +32,7 @@ machine. Lesson 06 reads your real home.
 | `04-git` | `gs`, `gap`, `gcm`, `gca`, `gcf`, `grc`, `gpf`, `lg` | [GIF](04-git.gif) | [text](04-git.txt) |
 | `05-editing` | vi keys, Ctrl-X Ctrl-E, command corrections | [GIF](05-editing.gif) | [text](05-editing.txt) |
 | `06-chezmoi` | changing a setting: `chezmoi edit`/`apply`/`re-add` | (local) | (local) |
+| `07-rebase` | `gri` (rebase -i in place), `gro` (rebase --onto) | [GIF](07-rebase.gif) | [text](07-rebase.txt) |
 
 Lesson 06 shows your own machine, so its GIF and transcript stay local (`.gitignore`).
 
@@ -41,6 +43,12 @@ Lesson 06 shows your own machine, so its GIF and transcript stay local (`.gitign
     open -a Firefox 02-jumping.gif   # Preview shows the frames, not the motion; or read 02-jumping.txt
 
 Rebuild after changing an alias or tool, then `git diff *.txt` shows what changed on screen.
+To render a branch's dotfiles rather than the main checkout's, set `DOTFILES_SOURCE` to its
+`home/` folder.
+
+The GIFs stay GIFs: a terminal compresses well in them (an MP4 of lesson 07 was barely smaller,
+an animated WebP far larger), and GitHub shows a GIF from the repo inline, which it doesn't do
+for video. The transcripts are the precise format anyway.
 
 ## Making the habits stick
 

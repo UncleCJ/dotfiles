@@ -9,4 +9,4 @@ tip: z PART jumps to a folder you visit often; zi picks one; .. and ... go up
  :: ~/code/narrative-charts ‹main› % z src && ...
  :: ~/code % # zi: pick from the list interactively (fzf)
  :: ~/code % zi
- :: ~/code %                                                                                              130 ↵
+ :: ~/code %                                                                                            130 ↵

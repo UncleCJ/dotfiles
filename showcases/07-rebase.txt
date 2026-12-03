@@ -1,0 +1,30 @@
+ :: ~/code/narrative-charts ‹labels› % # labels left main at First chart; main moved on
+ :: ~/code/narrative-charts ‹labels› % git log --oneline --graph --all
+* cb2e5c4 (HEAD -> labels) Draw the labels
+* 0683ec9 Add labels
+| * 1c7b579 (main) Add a legend
+|/
+* 3a2e670 First chart
+ :: ~/code/narrative-charts ‹labels› % # Fix an older commit: gcf commits a fixup for it
+ :: ~/code/narrative-charts ‹labels› % echo 'labels = [1]' > labels.py && gcf HEAD~1 -a
+[labels 7a16cdc] fixup! Add labels
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ :: ~/code/narrative-charts ‹labels› % # gri: rebase -i from where labels left main
+ :: ~/code/narrative-charts ‹labels› % gri
+Successfully rebased and updated refs/heads/labels.
+ :: ~/code/narrative-charts ‹labels› % git log --oneline --graph --all
+* a05236a (HEAD -> labels) Draw the labels
+* 1e72faa Add labels
+| * 1c7b579 (main) Add a legend
+|/
+* 3a2e670 First chart
+ :: ~/code/narrative-charts ‹labels› % # gro main: move labels' own commits onto main
+ :: ~/code/narrative-charts ‹labels› % gro main
+Successfully rebased and updated refs/heads/labels.
+ :: ~/code/narrative-charts ‹labels› % git log --oneline --graph --all
+* 125684e (HEAD -> labels) Draw the labels
+* b9094d3 Add labels
+* 1c7b579 (main) Add a legend
+* 3a2e670 First chart
+ :: ~/code/narrative-charts ‹labels› % # gro NEW OLD: only those after OLD (gro main HEAD~1)
+ :: ~/code/narrative-charts ‹labels› %

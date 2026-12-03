@@ -11,7 +11,7 @@ Require bat
 Source "_theme.tape"
 Set Shell "zsh"
 Set FontSize 18
-Set Width 1200
+Set Width 1400
 Set Height 760
 Set TypingSpeed 55ms
 

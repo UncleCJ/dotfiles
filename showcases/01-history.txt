@@ -4,5 +4,5 @@ tip: Ctrl-R searches all history with atuin; type any part of the command
     6  for f in *.heic; do magick "$f" -quality 85 "${f%.heic}.jpg"; done
  :: ~ % # New: Ctrl-R, then any part of the command
  :: ~ % for f in *.heic; do magick "$f" -quality 85 "${f%.heic}.jpg"; done
- :: ~ % # Up arrow stays plain zsh history, for the last few commands                                     130 ↵
- :: ~ %                                                                                                   130 ↵
+ :: ~ % # Up arrow stays plain zsh history, for the last few commands                                   130 ↵
+ :: ~ %                                                                                                 130 ↵
