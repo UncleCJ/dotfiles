@@ -1,0 +1,7 @@
+# Standalone Git shortcuts. See recipes/git/README.md.
+[alias]
+	st = status
+	br = branch
+	co = checkout
+	logg = log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
+	conflicts = diff --name-only --diff-filter=U

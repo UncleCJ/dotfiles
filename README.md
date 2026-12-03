@@ -1,5 +1,8 @@
 # dotfiles #
 
+**Just want the Git shortcuts?** Try the [standalone Git alias recipe](recipes/git/README.md).
+It works with your existing Git config; no chezmoi setup required.
+
 A macOS-first collection of chezmoi dotfiles. The managed files live in
 `home/`. Copy one setting, try one file, or fork the repo. Ubuntu and native
 Windows are work in progress; don't deploy the whole tree there.
