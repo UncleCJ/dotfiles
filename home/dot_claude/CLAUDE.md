@@ -51,6 +51,9 @@ Project CLAUDE.md files hold the specifics and win where they differ.
   session (moved into your worktree, opened a GIF, ran the tests) is there. Read it filtered to
   the project's folder (worktrees included); other folders' commands are private to them:
   `atuin search --after "1 hour ago" --format "{time} {directory}\t{command}" | grep -F PATH`
+- Where a project's `.claude/settings.json` runs `termfeed` (~/.local/bin) as a UserPromptSubmit
+  hook, those commands arrive with each prompt already, as peripheral vision: glance, don't
+  narrate them back unless they bear on the task.
 
 ## Python
 

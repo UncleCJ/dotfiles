@@ -9,4 +9,6 @@ becomes `~/.claude/CLAUDE.md`, CJ's preferences for every project; where that fi
 - Plans and what is done: `ROADMAP.md`. The lessons: `showcases/README.md`.
 - Render lessons against this checkout, not the main one:
   `DOTFILES_SOURCE=$PWD/../home tape render NAME` from `showcases/`.
+- Each prompt carries what CJ typed in this repo's folders since the last one (`termfeed`, a
+  hook in `.claude/settings.json`).
 - Applying to the real home (`chezmoi apply`) changes this Mac: ask first.

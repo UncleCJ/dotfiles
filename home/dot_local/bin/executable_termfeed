@@ -1,0 +1,42 @@
+#!/bin/sh
+# termfeed: what CJ typed in a project's folders since the last call, for a Claude Code session.
+# A UserPromptSubmit hook: reads the hook's JSON (cwd, session_id) on stdin and prints, as
+# context for that prompt, the shell commands atuin recorded since this session's previous
+# prompt (at first, the last 30 minutes) in the project's folders, worktrees included. Prints
+# nothing when there are none. Other folders' commands are left out: they are private to theirs.
+#   termfeed < hook.json
+# At most TERMFEED_MAX lines (default 20), each cut to 200 characters.
+set -eu
+
+max=${TERMFEED_MAX:-20}
+state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/termfeed
+
+command -v atuin >/dev/null && command -v jq >/dev/null || exit 0
+
+input=$(cat)
+cwd=$(printf '%s' "$input" | jq -r '.cwd // empty')
+session=$(printf '%s' "$input" | jq -r '.session_id // empty' | tr -cd 'A-Za-z0-9_-')
+[ -n "$cwd" ] && [ -n "$session" ] || exit 0
+
+# The project: the main checkout's folder, so worktrees inside it (.claude/worktrees) count
+common=$(git -C "$cwd" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || exit 0
+root=${common%/.git}
+
+mkdir -p "$state_dir"
+state=$state_dir/$session
+if [ -r "$state" ]; then
+    after=$(cat "$state")
+else
+    after=$(date -v-30M '+%F %T' 2>/dev/null || date -d '30 minutes ago' '+%F %T')
+fi
+date '+%F %T' >"$state"
+
+lines=$(atuin search --after "$after" --format "{time}	{directory}	{command}" 2>/dev/null |
+    awk -F '\t' -v root="$root" 'index($2, root) == 1 {
+        dir = substr($2, length(root) + 1); if (dir == "") dir = "."; else dir = "." dir
+        print substr($1, 12, 5) " " dir " $ " $3 }' |
+    cut -c1-200 | tail -n "$max")
+
+[ -n "$lines" ] || exit 0
+echo "CJ's terminal since the last prompt (folders relative to $root):"
+printf '%s\n' "$lines"
