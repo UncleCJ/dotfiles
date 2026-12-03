@@ -40,6 +40,17 @@ Project CLAUDE.md files hold the specifics and win where they differ.
 - Never commit copyrighted sources, personal data or credentials. Keep them git-ignored locally;
   commit only derived numbers, paraphrases and generic examples.
 - Leave other sessions' uncommitted changes alone; stage only your own files.
+- History is context; commit messages hold the transient why (what was tried, checked, left
+  out). Before changing a file, function or setting, and whenever a term is unfamiliar, ask git
+  first: `git log --grep TERM` (`-i` for any case), `git log -S TERM` or `-G REGEX` (when it
+  appeared or changed), `git log -L :FUNC:FILE`. Write the why into commit messages likewise.
+
+## What I just did
+
+- atuin keeps my shell history with folder and time, so what I did in a project during the
+  session (moved into your worktree, opened a GIF, ran the tests) is there. Read it filtered to
+  the project's folder (worktrees included); other folders' commands are private to them:
+  `atuin search --after "1 hour ago" --format "{time} {directory}\t{command}" | grep -F PATH`
 
 ## Python
 
