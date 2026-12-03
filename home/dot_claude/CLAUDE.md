@@ -30,9 +30,13 @@ Project CLAUDE.md files hold the specifics and win where they differ.
 - Tidy commits with plain messages; every commit should be logically consistent on its own.
   On the default branch, branch first; rewriting unpushed history to tidy it is welcome.
   Commit and push only when asked.
-- Linear history: rebase, never merge. Integrate with a rebase and a fast-forward
-  (`git rebase main`, `git merge --ff-only`, `git pull --rebase`); no merge commits. (They may
-  one day record PR metadata or topology; until a project says so, rebase.)
+- Linear history: rebase, never merge. "Merge" here always means a fast-forward, after a rebase
+  if needed: `git rebase main` on the branch, then `git merge --ff-only` on main (from a
+  worktree, `git push origin BRANCH:main` and `git merge --ff-only origin/main` in the main
+  checkout); `git pull --rebase`. No merge commits.
+- Working on our own (the default, unless a project says others are involved): no pull
+  requests. To land a branch, rebase it on main, fast-forward main and push it; don't open or
+  offer a PR. PRs, and any merge commits they bring, only where a project says so.
 - Never commit copyrighted sources, personal data or credentials. Keep them git-ignored locally;
   commit only derived numbers, paraphrases and generic examples.
 - Leave other sessions' uncommitted changes alone; stage only your own files.
