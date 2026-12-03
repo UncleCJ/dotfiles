@@ -223,6 +223,8 @@ brew "rcs"
 brew "rom-tools"
 # Powerful, clean, object-oriented scripting language
 brew "ruby"
+# Static analysis and lint tool, for (ba)sh scripts
+brew "shellcheck"
 # Sigrok command-line interface to use logic analyzers and more
 brew "sigrok-cli"
 # Official documentation format of the GNU project
