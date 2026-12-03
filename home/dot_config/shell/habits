@@ -13,6 +13,7 @@ git-add-p	^git[[:space:]]+add[[:space:]]+-p	^gap([[:space:]]|$)	gap = git add -p
 git-fixup	^git[[:space:]]+commit[[:space:]]+--fixup	^gcf([[:space:]]|$)	gcf COMMIT = git commit --fixup
 git-amend	^git[[:space:]]+commit[[:space:]]+--amend	^gca([[:space:]]|$)	gca = git commit --amend --no-edit
 rebase-continue	^git[[:space:]]+rebase[[:space:]]+--continue	^grc([[:space:]]|$)	grc = git rebase --continue
+rebase-i	git[[:space:]]+rebase[[:space:]]+(-i|--interactive)[[:space:]].*merge-base	^(gri|git[[:space:]]+ri)([[:space:]]|$)	gri = git rebase -i from where this branch left main (gri UPSTREAM for another)
 force-push	^git[[:space:]]+push.*[[:space:]](-f|--force)([[:space:]]|$)	^gpf([[:space:]]|$)|--force-with-lease	gpf = git push --force-with-lease (refuses to overwrite others' work)
 sudo-edit	^sudo[[:space:]]+n?vim?[[:space:]]	^sudoedit[[:space:]]	sudoedit FILE edits as root with your own editor setup
 pip-install	(^|[[:space:]])pip3?[[:space:]]+install	^(pyadd|uv[[:space:]]+(add|tool[[:space:]]+install))[[:space:]]	pyadd PKG (default env), uv add PKG (project) or uv tool install CMD

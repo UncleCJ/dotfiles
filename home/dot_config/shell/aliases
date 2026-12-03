@@ -21,6 +21,10 @@ alias gcm='git commit -m'
 alias gcf='git commit --fixup'
 alias gca='git commit --amend --no-edit'
 alias grc='git rebase --continue'
+# Rebase this branch's own commits: gri reworks them in place (git ri), gro moves them onto
+# another base (git onto NEW [OLD]); both are in ~/.gitconfig
+alias gri='git ri'
+alias gro='git onto'
 alias gpf='git push --force-with-lease'
 alias gap='git add -p'
 # git log with lines added and removed per file; plain git log is left as it is

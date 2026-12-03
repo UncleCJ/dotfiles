@@ -19,6 +19,17 @@
 	# Add changes to be committed to previous commit, using a message you define
 	amendm = commit --amend -m
 	pushf = push --force-with-lease
+	# The branch others grow from: origin's default branch (origin/HEAD), else main
+	trunk = "!git symbolic-ref -q --short refs/remotes/origin/HEAD || echo main"
+	# Where this branch left the trunk: git merge-base with it (git base UPSTREAM for another)
+	base = "!f() { git merge-base \"${1:-$(git trunk)}\" HEAD; }; f"
+	# Rework this branch's own commits where they stand: rebase -i from where it left the trunk,
+	# without moving onto the trunk's newer commits. Same as rebase -i $(git merge-base origin/main @).
+	# git ri [UPSTREAM] [rebase options]
+	ri = "!f() { u=${1:-$(git trunk)}; [ $# -gt 0 ] && shift; git rebase -i --keep-base \"$u\" \"$@\"; }; f"
+	# Move this branch's own commits (those after OLD; default where it left the trunk) onto NEW:
+	# rebase --onto. git onto release/2 | git onto main feature-a | git onto main HEAD~3 -i
+	onto = "!f() { new=$1; shift; old=${1:-$(git base)}; [ $# -gt 0 ] && shift; git rebase --onto \"$new\" \"$old\" \"$@\"; }; f"
 	# Files with merge or rebase conflicts; `git resolved` stages them once fixed (spaces are fine)
 	conflicts = diff --name-only --diff-filter=U
 	resolved = "!git diff --name-only --diff-filter=U -z | xargs -0 -r git add --"
