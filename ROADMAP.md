@@ -83,10 +83,10 @@ Then:
   managed by chezmoi; `amiga.conf` carries Terminal's "Amiga dark" profile (Topaz a500, now at 24 pt so its pixels stay whole,
   Workbench blue, Terminal's ANSI colours) plus an orange AmigaDOS cursor, and tmux's status
   bar matches it.
-- Done (Dec 2026): looks. `look office` switches kitty and tmux together to a generic light
+- Done (Dec 2026): themes. `theme office` switches kitty and tmux together to a generic light
   look (Fira Code Retina at 17.5 pt, off-white paper, Fluent greys, Office orange for the cursor
   and the current window, ANSI colours darkened to read as text, powerline arrows in tmux's
-  status line); `look amiga` (the default) back. The choice is a one-line `look.conf` per
+  status line); `theme amiga` (the default) back. The choice is a one-line `theme.conf` per
   program, outside the repo. kitty starts in fullscreen. Unchecked in a running kitty: whether the font changes on reload
   rather than in new windows. Left: following macOS light/dark with the two looks.
 - tmux. Done (Dec 2026): settings for Neovim (`escape-time`, `focus-events`), the clipboard
