@@ -4,6 +4,8 @@ A macOS-first collection of chezmoi dotfiles. The managed files live in
 `home/`. Copy one setting, try one file, or fork the repo. Ubuntu and native
 Windows are work in progress; don't deploy the whole tree there.
 
+**Just want the good bits?** Start with [Pick a piece](recipes/README.md).
+
 ## Install and preview
 
 Install Git and chezmoi. On macOS: `brew install chezmoi`. On Ubuntu with
@@ -67,12 +69,11 @@ review `chezmoi diff` and apply only your chosen targets. Push the merged result
 with `git push origin main`. On other machines, `chezmoi update --apply=false`
 pulls without deploying; preview and apply your chosen files separately.
 
-## Choose capabilities (planned)
+## Pick a piece
 
-For now, choose by naming targets on each `apply`. The goal is per-machine
-opt-ins for Vim, Git, Unix shell helpers, tmux, macOS extras and native
-PowerShell. Shell helpers should be usable without replacing startup files,
-and package installation should be a separate opt-in. See [ROADMAP.md](ROADMAP.md).
+The [recipe catalog](recipes/README.md) has standalone bits you can try
+without chezmoi. For managed installs, name the targets on each `apply`.
+Remembering your choices per machine is a future step.
 
 One-page cheat sheets, one topic each, are in [cheatsheets/](cheatsheets/README.md).
 
