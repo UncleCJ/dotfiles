@@ -2,7 +2,8 @@
 # dotsandbox [COMMAND [ARGS...]]: run COMMAND (default: your login shell) with HOME set to a
 # fresh temporary folder holding only what chezmoi applies from this repo, then delete it.
 # Recordings made inside it show the dotfiles as a new machine gets them, not this Mac's state.
-# oh-my-zsh is not managed by chezmoi, so it is linked in from the real home if present.
+# oh-my-zsh is not managed by chezmoi, so it is linked in from the real home if present;
+# Neovim's installed plugins are cloned in.
 set -eu
 
 command -v chezmoi >/dev/null || { echo "dotsandbox: chezmoi not found" >&2; exit 1; }
@@ -15,6 +16,14 @@ trap 'rm -rf "$sandbox"' EXIT INT TERM
 chezmoi apply --force --source "$src" --destination "$sandbox" \
     --persistent-state "$sandbox/.cache/chezmoi-state.boltdb" >&2
 [ -d "$HOME/.oh-my-zsh" ] && ln -s "$HOME/.oh-my-zsh" "$sandbox/.oh-my-zsh"
+# Neovim's plugins and parsers as installed here (lazy.nvim would fetch them from GitHub): an
+# APFS clone where cp -c works (instant, copy-on-write), else a copy; never a link, so the
+# sandbox can't change the real ones
+if [ -d "$HOME/.local/share/nvim" ]; then
+    mkdir -p "$sandbox/.local/share"
+    cp -cR "$HOME/.local/share/nvim" "$sandbox/.local/share/" 2>/dev/null ||
+        cp -R "$HOME/.local/share/nvim" "$sandbox/.local/share/"
+fi
 
 [ $# -eq 0 ] && set -- "${SHELL:-/bin/sh}" -l
 HOME=$sandbox "$@"

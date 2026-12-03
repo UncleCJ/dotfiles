@@ -1,0 +1,26 @@
+    1 print("chart")
+┃   0 print("axis")
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+
+     = ➜ 󰈔 Format file         E ➜   qa!                 h ➜   Help
+     b ➜ 󰈔 Buffers             f ➜  Find files          m ➜   <Esc>:tabnext
+     e ➜   quit                g ➜  Search text (rg)    n ➜   <Esc>:tabprevious
+
+  +Prev ftFT                                   󱊷  close  󰁮 back
+chart.py [+]                                                                                2,12           All

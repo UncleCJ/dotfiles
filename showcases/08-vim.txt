@@ -1,0 +1,11 @@
+ :: ~/Documents/notes % # vim: spelling is on in Markdown, text and commit messages
+ :: ~/Documents/notes % vim charts.md
+ :: ~/Documents/notes % cat charts.md
+# Charts
+
+The axis needs labels, and the legend should sit below the plot rather than
+over it, since the lines run to the right edge.
+ :: ~/Documents/notes % # ]s next misspelling, z= suggestions, zg adds the word to your list
+ :: ~/Documents/notes % # Q reflows a paragraph to 79 columns; the line at 80 marks the edge
+ :: ~/Documents/notes % # Search ignores case until you type a capital; , is the leader: ,e quits
+ :: ~/Documents/notes %

@@ -177,6 +177,10 @@ dependent on one heavily customized shell.
   `~/.config/nvim/init.lua` sources it and adds lazy.nvim (versions pinned in
   `lazy-lock.json`) with which-key, fzf-lua, tree-sitter, gitsigns and blink.cmp, plus the
   built-in LSP client with ruff and basedpyright. `EDITOR` is nvim where installed.
+- Learning the editor setup: lessons in `showcases/` for what the configs give (leader `,` maps,
+  which-key, fzf-lua pickers, gitsigns, completion, the LSP keys `K`, `grn`, `gra`, `grr`,
+  `[d`/`]d`), one habit each like the shell lessons, with habit tips where a keystroke leaves a
+  trace. Neovim lessons need its plugins fetched inside `dotsandbox` first.
 - VS Code: settings and an extension list kept here (`code_settings.json`,
   `code_extensions.txt` exist), pruned of what is disabled; Claude Code integration; vim keys.
 

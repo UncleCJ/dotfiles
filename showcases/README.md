@@ -19,9 +19,10 @@ They serve three purposes:
 
 A lesson should fit one screen (raise `Height` if not), since the transcript keeps only the last.
 
-Lessons 00–05 and 07 run in `dotsandbox`, a temporary home with only this repo's dotfiles
+Lessons 00–05 and 07–09 run in `dotsandbox`, a temporary home with only this repo's dotfiles
 plus a few folders, history entries and a git repo (`_sandbox.tape`), so they look the same on
-any machine. Lesson 06 reads your real home.
+any machine. Neovim's plugins are the exception: `dotsandbox` clones this Mac's installed ones
+in, so `09-neovim` needs them installed (start `nvim` once). Lesson 06 reads your real home.
 
 | Lesson | Shows | Watch | Read |
 |---|---|---|---|
@@ -33,6 +34,8 @@ any machine. Lesson 06 reads your real home.
 | `05-editing` | vi keys, Ctrl-X Ctrl-E, command corrections | [GIF](05-editing.gif) | [text](05-editing.txt) |
 | `06-chezmoi` | changing a setting: `chezmoi edit`/`apply`/`re-add` | (local) | (local) |
 | `07-rebase` | `gri` (rebase -i in place), `gro` (rebase --onto) | [GIF](07-rebase.gif) | [text](07-rebase.txt) |
+| `08-vim` | what `~/.vimrc` gives any Vim: spelling, `Q`, smartcase, `,` leader | [GIF](08-vim.gif) | [text](08-vim.txt) |
+| `09-neovim` | which-key, fzf-lua, LSP fixes (`]d`, `gra`), completion | [GIF](09-neovim.gif) | [text](09-neovim.txt) |
 
 Lesson 06 shows your own machine, so its GIF and transcript stay local (`.gitignore`).
 
