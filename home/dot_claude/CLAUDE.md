@@ -55,5 +55,9 @@ Project CLAUDE.md files hold the specifics and win where they differ.
 - zsh: a word starting with `=` expands (`echo ==` fails); avoid it in commands.
 - If the desktop app's preview fails with `getcwd: Operation not permitted`, it lacks macOS access
   to `~/Documents` (granted Dec 2026); run the server from the shell meanwhile.
+- To read text in a screenshot, GIF frame or other image file, run `ocr IMAGE` (on-device Vision,
+  no permissions, ~0.3 s) instead of viewing it; view images only for colour and layout. Don't
+  capture the screen for it (`screencapture` asks for recording permission). Projects with their
+  own OCR stage keep it.
 - Homebrew downloads are throttled (2 at once, 2 MB/s); `brew upgrade` takes a while.
 - Ask before changing shell rc files, Homebrew packages or anything outside the project.

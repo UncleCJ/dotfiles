@@ -1,0 +1,57 @@
+#!/bin/sh
+# ocr: print the text in images, read on-device by macOS's Vision framework (offline).
+#   ocr IMAGE...     PNG, JPEG, HEIC, TIFF; text to stdout in reading order, one line per line
+#                    found; with several images, each is headed "==> IMAGE <==".
+# For a GIF or video, take a frame first:
+#   ffmpeg -i x.gif -vf 'select=eq(n\,N)' -frames:v 1 f.png
+# Accurate level, English and Swedish, no language correction (it would "fix" code and paths).
+# The Swift below is compiled on first use to ~/.cache/ocr/ocr-HASH, rebuilt when it changes.
+# A new binary's first run takes about 50 s (Vision prepares its models for it); later runs
+# take about 0.3 s. Running the source with `swift` instead takes about 1 s every time.
+set -eu
+
+[ $# -gt 0 ] && [ "$1" != -h ] && [ "$1" != --help ] || { sed -n '3,6s/^# \{0,1\}//p' "$0" >&2; exit 2; }
+
+dir=${XDG_CACHE_HOME:-$HOME/.cache}/ocr
+src=$(sed -n "/^: <<'__SWIFT__'$/,/^__SWIFT__$/{//!p}" "$0")
+hash=$(printf '%s\n' "$src" | shasum | cut -c1-12)
+bin=$dir/ocr-$hash
+if [ ! -x "$bin" ]; then
+    mkdir -p "$dir"
+    printf '%s\n' "$src" >"$dir/ocr.swift"
+    echo "ocr: compiling (once; the first run then takes about 50 s)" >&2
+    swiftc -O -o "$bin.tmp" "$dir/ocr.swift" && mv "$bin.tmp" "$bin"
+    find "$dir" -name 'ocr-*' ! -name "ocr-$hash" -delete
+fi
+exec "$bin" "$@"
+
+: <<'__SWIFT__'
+import Foundation
+import Vision
+
+func warn(_ msg: String) {
+    FileHandle.standardError.write("ocr: \(msg)\n".data(using: .utf8)!)
+}
+
+let paths = Array(CommandLine.arguments.dropFirst())
+var status: Int32 = 0
+for path in paths {
+    guard FileManager.default.isReadableFile(atPath: path) else {
+        warn("\(path): cannot read"); status = 1; continue
+    }
+    let request = VNRecognizeTextRequest()
+    request.recognitionLevel = .accurate
+    request.recognitionLanguages = ["en-US", "sv-SE"]
+    request.usesLanguageCorrection = false
+    do {
+        try VNImageRequestHandler(url: URL(fileURLWithPath: path)).perform([request])
+    } catch {
+        warn("\(path): \(error.localizedDescription)"); status = 1; continue
+    }
+    if paths.count > 1 { print("==> \(path) <==") }
+    for line in request.results ?? [] {
+        if let best = line.topCandidates(1).first { print(best.string) }
+    }
+}
+exit(status)
+__SWIFT__

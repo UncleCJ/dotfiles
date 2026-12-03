@@ -128,6 +128,9 @@ dependent on one heavily customized shell.
 - Terminal glasses (Dec 2026): `glasses` nudges once a stretch of terminal work passes 5
   minutes (tmux status line, or the zsh prompt outside tmux, plus one notification);
   `glasses on` acknowledges until the next 15-minute break. Untested on the Mac.
+- Text from images (Dec 2026): `ocr IMAGE...` prints the text Apple's Vision reads in an image,
+  offline, so agents read screenshots and showcase frames as text instead of viewing them
+  (fewer tokens). Compiled on first use and cached in `~/.cache/ocr`.
 - Adoption (Dec 2026): `~/.config/shell/habits` lists old habits and their replacements. zsh
   prints a dimmed tip, once per shell, when an old one is typed; `habits [DAYS]` counts old
   against new in the history, for the monthly review. Left: tips in fish.
