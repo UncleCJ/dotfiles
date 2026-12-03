@@ -6,8 +6,9 @@
 #   ffmpeg -i x.gif -vf 'select=eq(n\,N)' -frames:v 1 f.png
 # Accurate level, English and Swedish, no language correction (it would "fix" code and paths).
 # The Swift below is compiled on first use to ~/.cache/ocr/ocr-HASH, rebuilt when it changes.
-# A new binary's first run takes about 50 s (Vision prepares its models for it); later runs
-# take about 0.3 s. Running the source with `swift` instead takes about 1 s every time.
+# Compiling and the first run take about 3 s; later runs about 0.3 s. Running the source with
+# `swift` instead takes about 1 s every time. (A fresh binary under /tmp took about 50 s on its
+# first run, once per copy; under ~/.cache it did not.)
 set -eu
 
 [ $# -gt 0 ] && [ "$1" != -h ] && [ "$1" != --help ] || { sed -n '3,6s/^# \{0,1\}//p' "$0" >&2; exit 2; }
@@ -19,7 +20,7 @@ bin=$dir/ocr-$hash
 if [ ! -x "$bin" ]; then
     mkdir -p "$dir"
     printf '%s\n' "$src" >"$dir/ocr.swift"
-    echo "ocr: compiling (once; the first run then takes about 50 s)" >&2
+    echo "ocr: compiling (once)" >&2
     swiftc -O -o "$bin.tmp" "$dir/ocr.swift" && mv "$bin.tmp" "$bin"
     find "$dir" -name 'ocr-*' ! -name "ocr-$hash" -delete
 fi
