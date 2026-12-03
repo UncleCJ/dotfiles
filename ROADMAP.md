@@ -166,7 +166,8 @@ dependent on one heavily customized shell.
 ## 5. Editors
 
 - Vim/Neovim: decided Dec 2026 to move to Neovim after all. Done: `~/.vimrc` is a small,
-  plugin-free file for any Vim on any machine (leader `,`, text layout, habamax);
+  plugin-free file for any Vim on any machine (leader `,`, text layout, the default colours,
+  which follow the terminal's look);
   `~/.config/nvim/init.lua` sources it and adds lazy.nvim (versions pinned in
   `lazy-lock.json`) with which-key, fzf-lua, tree-sitter, gitsigns and blink.cmp, plus the
   built-in LSP client with ruff and basedpyright. `EDITOR` is nvim where installed.

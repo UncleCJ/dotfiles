@@ -14,7 +14,8 @@ set hidden
 set laststatus=2
 filetype plugin indent on
 syntax on
-silent! colorscheme habamax
+" Colours: the default scheme, in the terminal's own 16 colours, so Vim wears the terminal's
+" look (kitty's amiga or office); Vim 9 asks the terminal whether its background is dark
 
 " Line numbers and text width
 set relativenumber
@@ -40,9 +41,13 @@ set smartcase
 
 set wildignore+=*.pyc,*_build/*,*/coverage/*
 
-" Spelling, English and Swedish, on where you write prose. ]s / [s next/previous, z= suggest,
-" zg add a word. The Swedish dictionary is downloaded on first use (the editor asks).
-set spelllang=en,sv
+" Spelling on where you write prose: English, and Swedish once its dictionary is installed
+" (without it every such file warns; in Neovim, :setlocal spelllang=en,sv offers to download
+" it). ]s / [s next/previous misspelling, z= suggestions, zg adds a word.
+set spelllang=en
+if !empty(globpath(&runtimepath, 'spell/sv.*.spl'))
+  set spelllang+=sv
+endif
 augroup prose_spell
   autocmd!
   autocmd FileType gitcommit,markdown,text setlocal spell
