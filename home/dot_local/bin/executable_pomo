@@ -20,7 +20,7 @@ usage() {
 }
 
 # state: KIND (work or break) END (epoch) NOTIFIED (0 or 1)
-kind= end=0 notified=0
+kind='' end=0 notified=0
 [ -r "$state" ] && read -r kind end notified <"$state" || true
 save() {
     mkdir -p "$dir"

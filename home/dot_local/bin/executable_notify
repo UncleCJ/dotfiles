@@ -45,6 +45,7 @@ fi
 if [ "$term" = xterm-kitty ] && [ -n "$tty" ] && [ -w "$tty" ] 2>/dev/null; then
     id=$$
     only=${unfocused:+:o=unfocused}   # kitty: drop it while its window has the focus
+    # shellcheck disable=SC1003  # \\ in the format is the escape terminator, not a quote escape
     if [ -n "$message" ]; then
         printf '\033]99;i=%s%s:d=0;%s\033\\\033]99;i=%s:p=body;%s\033\\' \
             "$id" "$only" "$title" "$id" "$message" >"$tty"
