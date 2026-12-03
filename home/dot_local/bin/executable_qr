@@ -1,0 +1,48 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["segno>=1.6"]
+# ///
+"""qr: a QR code for a text or URL.
+
+  qr TEXT              print the code in the terminal
+  qr -o FILE TEXT      write it to FILE (.png, .svg, .pdf, ...: segno picks by suffix)
+
+TEXT may also come on stdin (`echo URL | qr`). Error correction M, 12 px modules and a
+2-module border in files: big enough to print and scan from a phone.
+"""
+
+import sys
+
+import segno
+
+
+def main(args):
+    out = None
+    if args[:1] in (["-h"], ["--help"]):
+        print(__doc__.strip(), file=sys.stderr)
+        return 0
+    if args[:1] == ["-o"]:
+        if len(args) < 2:
+            return usage()
+        out, args = args[1], args[2:]
+    if not args and sys.stdin.isatty():
+        return usage()
+    text = " ".join(args) if args else sys.stdin.read().strip()
+    if not text:
+        return usage()
+    code = segno.make(text, error="m")
+    if out:
+        code.save(out, scale=12, border=2)
+    else:
+        code.terminal(compact=True)
+    return 0
+
+
+def usage():
+    print("usage: qr [-o FILE] TEXT  (qr -h for more)", file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

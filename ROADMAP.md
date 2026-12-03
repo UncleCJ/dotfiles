@@ -160,6 +160,8 @@ dependent on one heavily customized shell.
 - Text from images (Dec 2026): `ocr IMAGE...` prints the text Apple's Vision reads in an image,
   offline, so agents read screenshots and showcase frames as text instead of viewing them
   (fewer tokens). Compiled on first use and cached in `~/.cache/ocr`.
+- QR codes (Dec 2026): `qr TEXT` prints a QR code in the terminal, `qr -o FILE.png TEXT` writes
+  one to print (a uv script with segno, pure Python: no Homebrew package). Tried on the Mac.
 - Adoption (Dec 2026): `~/.config/shell/habits` lists old habits and their replacements. zsh
   prints a dimmed tip, once per shell, when an old one is typed; `habits [DAYS]` counts old
   against new in the history, for the monthly review. Left: tips in fish.
