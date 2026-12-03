@@ -1,5 +1,7 @@
 # dotfiles #
 
+One-page cheat sheets, one topic each, are in [cheatsheets/](cheatsheets/README.md).
+
 Short recorded lessons on using these dotfiles are in [showcases/](showcases/README.md):
 
 ![The tour: a minute with each part](showcases/00-tour.gif)
