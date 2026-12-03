@@ -54,6 +54,8 @@ Project CLAUDE.md files hold the specifics and win where they differ.
 - Where a project's `.claude/settings.json` runs `termfeed` (~/.local/bin) as a UserPromptSubmit
   hook, those commands arrive with each prompt already, as peripheral vision: glance, don't
   narrate them back unless they bear on the task.
+- Likewise `musicfeed` brings what I played on Spotify since the last prompt (runs of tracks,
+  quiet gaps, what plays now): a sign of mood, focus and breaks, to note, not to comment on.
 
 ## Python
 

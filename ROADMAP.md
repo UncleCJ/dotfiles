@@ -134,6 +134,11 @@ dependent on one heavily customized shell.
 - Terminal glasses (Dec 2026): `glasses` nudges once a stretch of terminal work passes 5
   minutes (tmux status line, or the zsh prompt outside tmux, plus one notification);
   `glasses on` acknowledges until the next 15-minute break. Untested on the Mac.
+- Listening (Dec 2026): `musicfeed`, a UserPromptSubmit hook like `termfeed`, prints what played
+  on Spotify since the session's last prompt (time spans, playlist, artists, gaps of 5 minutes
+  or more, what plays now), from the personal developer app's token in `~/.config/spotify`;
+  `musicfeed --tmux` puts the current track in the status line, cached for 30 s. Tried live on
+  the Mac; untested on the Pis, which have no token (so it should show nothing).
 - Text from images (Dec 2026): `ocr IMAGE...` prints the text Apple's Vision reads in an image,
   offline, so agents read screenshots and showcase frames as text instead of viewing them
   (fewer tokens). Compiled on first use and cached in `~/.cache/ocr`.

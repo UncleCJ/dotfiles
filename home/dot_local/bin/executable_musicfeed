@@ -1,0 +1,295 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# ///
+"""musicfeed: what CJ listened to on Spotify, as a few plain lines.
+
+  musicfeed < hook.json   since this session's previous prompt (at first, the last 30 minutes):
+                          runs of tracks (time span, playlist or album, track count, artists),
+                          gaps of 5 minutes or more, and what is playing now. Nothing when
+                          nothing played. For a Claude Code UserPromptSubmit hook: reads the
+                          hook's JSON (session_id) on stdin.
+  musicfeed --tmux        "♪ Artist – Track" while something plays, else nothing; for the tmux
+                          status line, cached for 30 s so redraws don't each call Spotify.
+
+Spotify access is the personal developer app's (PKCE, no secret): the client ID in
+~/.config/spotify/client-id, the token in ~/.config/spotify/token.json, refreshed here when it
+expires. History needs the user-read-recently-played scope; without it only "now" is shown.
+Spotify's history holds tracks played for 30 s or more, stamped when they ended; a track's start
+is that stamp less its length, so a skipped track can make a gap look shorter than it was.
+State: one timestamp per session in ~/.local/state/musicfeed; the tmux line in ~/.cache.
+"""
+
+import itertools
+import json
+import os
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections import Counter
+from datetime import datetime
+from pathlib import Path
+
+CONFIG = Path("~/.config/spotify").expanduser()
+TOKEN = CONFIG / "token.json"
+API = "https://api.spotify.com/v1"
+STATE = (
+    Path(os.environ.get("XDG_STATE_HOME", "~/.local/state")).expanduser() / "musicfeed"
+)
+CACHE = Path(os.environ.get("XDG_CACHE_HOME", "~/.cache")).expanduser() / "musicfeed"
+FIRST_WINDOW = 30 * 60  # seconds looked back on a session's first prompt
+GAP = 5 * 60  # seconds of silence between tracks worth a line
+TMUX_TTL = 30  # seconds the tmux line is reused
+TMUX_WIDTH = 40
+
+
+def main() -> None:
+    try:
+        if sys.argv[1:] == ["--tmux"]:
+            print(tmux_line(), end="")
+        elif sys.argv[1:] == []:
+            print("\n".join(feed(read_session())))
+        else:
+            sys.exit(__doc__)
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+    ) as error:  # network, token or JSON trouble: stay quiet
+        sys.exit(f"musicfeed: {error}")
+
+
+# Hook mode.
+
+
+def feed(session: str) -> list[str]:
+    """The lines for one prompt: runs and gaps since the session's last call, then now."""
+    since = previous_call(session)
+    plays = recent_plays(since)
+    now = call("/me/player")
+    playing = bool(now and now.get("is_playing") and now.get("item"))
+    if not plays and not playing:
+        return []
+    lines = ["CJ's Spotify since the last prompt:"]
+    lines += describe_runs(plays)
+    lines += describe_now(now, plays)
+    return lines
+
+
+def read_session() -> str:
+    data = json.load(sys.stdin)
+    session = "".join(c for c in data.get("session_id", "") if c.isalnum() or c in "-_")
+    if not session:
+        raise ValueError("no session_id in the hook's input")
+    return session
+
+
+def previous_call(session: str) -> float:
+    """When this session last asked (now on the first call less FIRST_WINDOW); records now."""
+    STATE.mkdir(parents=True, exist_ok=True)
+    path = STATE / session
+    now = time.time()
+    since = float(path.read_text()) if path.exists() else now - FIRST_WINDOW
+    path.write_text(f"{now}\n")
+    return since
+
+
+def recent_plays(since: float) -> list[dict]:
+    """Tracks that ended after `since`, oldest first: start, end, track, artists, context."""
+    try:
+        data = call(f"/me/player/recently-played?limit=50&after={int(since * 1000)}")
+    except urllib.error.HTTPError as error:
+        if error.code in (401, 403):  # scope not granted: history is left out
+            return []
+        raise
+    plays = []
+    for item in reversed((data or {}).get("items", [])):
+        track = item["track"]
+        end = parse_time(item["played_at"])
+        plays.append(
+            {
+                "start": end - track["duration_ms"] / 1000,
+                "end": end,
+                "track": track["name"],
+                "artists": [a["name"] for a in track["artists"]],
+                "album": track["album"]["name"],
+                "context": item.get("context"),
+            }
+        )
+    # A skipped track or an overlap: start no earlier than the previous end
+    for before, after in itertools.pairwise(plays):
+        after["start"] = max(after["start"], before["end"])
+    return plays
+
+
+def describe_runs(plays: list[dict]) -> list[str]:
+    """One line per run of tracks from the same context, with a line for each gap between."""
+    lines = []
+    run: list[dict] = []
+    for play in plays:
+        if run and (
+            play["start"] - run[-1]["end"] >= GAP or not same_context(play, run[-1])
+        ):
+            lines.append(describe_run(run))
+            if play["start"] - run[-1]["end"] >= GAP:
+                lines.append(f"  quiet {clock(run[-1]['end'])}–{clock(play['start'])}")
+            run = []
+        run.append(play)
+    if run:
+        lines.append(describe_run(run))
+    return lines
+
+
+def same_context(a: dict, b: dict) -> bool:
+    return (a["context"] or {}).get("uri") == (b["context"] or {}).get("uri")
+
+
+def describe_run(run: list[dict]) -> str:
+    span = f"{clock(run[0]['start'])}–{clock(run[-1]['end'])}"
+    where = context_name(run[0]["context"], run[0])
+    if len(run) == 1:
+        play = run[0]
+        return f"  {span} {', '.join(play['artists'])} – {play['track']}{where}"
+    artists = Counter(a for play in run for a in play["artists"]).most_common()
+    names = ", ".join(name for name, _ in artists[:4]) + (
+        " …" if len(artists) > 4 else ""
+    )
+    return f"  {span} {len(run)} tracks{where}: {names}"
+
+
+def describe_now(now: dict | None, plays: list[dict]) -> list[str]:
+    if now and now.get("item"):
+        item = now["item"]
+        artists = ", ".join(a["name"] for a in item.get("artists", [])) or item.get(
+            "show", {}
+        ).get("name", "")
+        state = "now" if now.get("is_playing") else "paused on"
+        where = context_name(
+            now.get("context"), {"album": item.get("album", {}).get("name")}
+        )
+        return [f"  {state}: {artists} – {item['name']}{where}"]
+    if plays:
+        return [f"  quiet since {clock(plays[-1]['end'])}"]
+    return []
+
+
+def context_name(context: dict | None, play: dict) -> str:
+    """' (playlist "Name")', ' (album "Name")', or '' when the context is unknown."""
+    if not context:
+        return ""
+    kind, uri = context.get("type", ""), context.get("uri", "")
+    if kind == "album":
+        return f' (album "{play["album"]}")'
+    if kind in ("playlist", "artist", "show"):
+        name = cached_name(uri, f"/{kind}s/{uri.rsplit(':', 1)[-1]}")
+        return f' ({kind} "{name}")' if name else f" ({kind})"
+    return f" ({kind})" if kind else ""
+
+
+def cached_name(uri: str, path: str) -> str:
+    """A playlist's or artist's name, looked up once and kept in CACHE/names.json."""
+    names_file = CACHE / "names.json"
+    names = json.loads(names_file.read_text()) if names_file.exists() else {}
+    if uri not in names:
+        try:
+            names[uri] = (call(f"{path}?fields=name") or {}).get("name", "")
+        except (
+            urllib.error.HTTPError
+        ):  # restricted for this app, or not visible: no name
+            names[uri] = ""
+        CACHE.mkdir(parents=True, exist_ok=True)
+        write_atomically(names_file, json.dumps(names, ensure_ascii=False))
+    return names[uri]
+
+
+# tmux mode.
+
+
+def tmux_line() -> str:
+    cache = CACHE / "now"
+    if cache.exists() and time.time() - cache.stat().st_mtime < TMUX_TTL:
+        return cache.read_text()
+    CACHE.mkdir(parents=True, exist_ok=True)
+    line = ""
+    try:
+        now = call("/me/player/currently-playing")
+        if now and now.get("is_playing") and now.get("item"):
+            item = now["item"]
+            artists = ", ".join(a["name"] for a in item.get("artists", [])[:2])
+            line = clip(
+                f"♪ {artists} – {item['name']}" if artists else f"♪ {item['name']}"
+            )
+    finally:  # written even on failure, so an outage is retried every TMUX_TTL, not every redraw
+        write_atomically(cache, line)
+    return line
+
+
+def clip(text: str) -> str:
+    return text if len(text) <= TMUX_WIDTH else text[: TMUX_WIDTH - 1] + "…"
+
+
+# Spotify.
+
+
+def call(path: str) -> dict | None:
+    """GET an API path; None for 204 (nothing playing)."""
+    request = urllib.request.Request(
+        API + path, headers={"Authorization": f"Bearer {access_token()}"}
+    )
+    with urllib.request.urlopen(request, timeout=4) as response:
+        body = response.read()
+    return json.loads(body) if body else None
+
+
+def access_token() -> str:
+    token = json.loads(TOKEN.read_text())
+    if token["expires_at"] - 60 < time.time():
+        token = refresh(token)
+    return token["access_token"]
+
+
+def refresh(token: dict) -> dict:
+    """A new access token for the stored refresh token (which Spotify doesn't rotate here)."""
+    form = {
+        "grant_type": "refresh_token",
+        "refresh_token": token["refresh_token"],
+        "client_id": (CONFIG / "client-id").read_text().strip(),
+    }
+    request = urllib.request.Request(
+        "https://accounts.spotify.com/api/token",
+        data=urllib.parse.urlencode(form).encode(),
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    with urllib.request.urlopen(request, timeout=4) as response:
+        new = json.load(response)
+    new["expires_at"] = time.time() + new["expires_in"]
+    new.setdefault("refresh_token", token["refresh_token"])
+    write_atomically(TOKEN, json.dumps(new), mode=0o600)
+    return new
+
+
+# Helpers.
+
+
+def write_atomically(path: Path, text: str, mode: int = 0o644) -> None:
+    """Replace a file whole, so the hook and tmux never read one half-written."""
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
+    with os.fdopen(fd, "w") as f:
+        f.write(text)
+    os.chmod(tmp, mode)
+    os.replace(tmp, path)
+
+
+def parse_time(stamp: str) -> float:
+    return datetime.fromisoformat(stamp).timestamp()
+
+
+def clock(seconds: float) -> str:
+    return datetime.fromtimestamp(seconds).strftime("%H:%M")
+
+
+if __name__ == "__main__":
+    main()
