@@ -92,6 +92,9 @@ Then:
 - tmux. Done (Dec 2026): settings for Neovim (`escape-time`, `focus-events`), the clipboard
   (OSC 52 plus `pbcopy` where there is one), mouse, a 50000-line history, windows from 1 without
   gaps, splits in the current folder, `prefix h/j/k/l` between panes, `prefix r` to reload.
+  Copy mode on tmux's defaults (Space, Enter, `prefix ]`) plus Vim's v/y and Ctrl+Insert; PgUp
+  at a shell prompt scrolls back. kitty's Shift+Insert pastes the clipboard. Untested with a
+  real keypress: Ctrl+Insert and PgUp (checked by running the binding's commands).
   `notify TITLE [MESSAGE]` is the one place notifications go: kitty's own (OSC 99, written to
   the tmux client's terminal, so it works from the status line and over ssh), else `osascript`.
   `pomo start|break|stop` is a pomodoro timer with its countdown in the status line and a
