@@ -1,11 +1,61 @@
 # dotfiles #
 
-A macOS-first collection of chezmoi dotfiles. The managed files live in
-`home/`. Copy one setting, try one file, or fork the repo. Ubuntu and native
-Windows are work in progress; don't deploy the whole tree there.
+A home directory is a workshop. Over the years it collects the tools you reach for, set up the
+way your hands expect them. This repo is mine, written down so it can travel: to a new machine,
+to a colleague, to you. Borrow one alias, try one file, or fork the whole bench.
 
 **Just want the good bits?** The [recipes](recipes/README.md) work on their own: Git shortcuts,
 a linear-history Git workflow, tmux panes, a vimrc.
+
+## Why bother with the command line
+
+Most of us grew up with windows and touch screens, so a bare prompt can look like a step back.
+It turns out to be a step closer. Containers, a Raspberry Pi, the macOS Terminal, Git Bash on
+Windows: underneath, they all share one Unix lineage from the 1970s, and the same few tools
+work in every one of them. Learn them once and they keep paying.
+
+A small aside on names: what we call "Linux" is mostly the GNU system running on the Linux
+kernel. GNU was started in 1983 to build a free Unix; Linux arrived in 1991 as a hobby kernel
+and became the one GNU ran on. The difference matters in practice. A Mac has no Linux at all
+(its kernel is Darwin's XNU) and ships BSD versions of the tools, which is why this repo
+puts GNU `sed` first on the path and installs GNU `coreutils` beside the BSD ones: the flags you
+learned on Linux keep working.
+
+## The toolkit, then and now
+
+The classics still carry most of the weight: `grep` to search, `sed` to replace, `sort`,
+`find` and `xargs` to run a command on each match, `bash` to glue them together, and regular
+expressions throughout. Around them sit `ssh` (keys in an agent, hosts in `~/.ssh/config`),
+`tmux` to keep sessions alive, `gpg`, and `vim`.
+
+This repo keeps all of those, and adds the newer tools that grew from the same ideas:
+
+| The habit | Sharper today | Learn it |
+| --- | --- | --- |
+| `history \| grep` | Ctrl-R with atuin: fuzzy search over every command, with folder and time, secrets filtered out | [lesson 01](showcases/README.md) |
+| `cd ../../..` | `z` and `zi`: jump by a part of the name | [lesson 02](showcases/README.md) |
+| `find`, `grep` | `fd` and `rg`: fast, sensible defaults, `.gitignore` aware | [lesson 03](showcases/README.md) |
+| `git status`, `git log` | short aliases and a linear history | [recipe](recipes/git/README.md), lessons 04 and 07 |
+| `vim` | a plugin-free vimrc, and a Neovim with LSP for longer work | [recipe](recipes/vim/README.md), lessons 08 and 09 |
+| `screen` | tmux with panes that open in the current folder | [recipe](recipes/tmux/README.md) |
+
+Old habits are stubborn, so the shell helps: type `history | grep` or `cd ../..` and a dimmed
+tip suggests the newer way, once per shell (zsh). `habits` counts how often you still use each old
+habit ([details](showcases/README.md#making-the-habits-stick)).
+
+The lessons are short recordings, one habit each. Here is the tour:
+
+![The tour: a minute with each part](showcases/00-tour.gif)
+
+One-page cheat sheets for the classics (coreutils, regular expressions, Bash, tmux, Vim) are in
+[cheatsheets/](cheatsheets/README.md).
+
+## How it is kept
+
+The files are managed by [chezmoi](https://www.chezmoi.io): the source lives in `home/`, and
+chezmoi installs it into your home directory, with templates where machines differ. The setup is
+macOS first. Ubuntu and native Windows are work in progress, so don't deploy the whole tree
+there.
 
 ## Install and preview
 
@@ -68,24 +118,3 @@ Resolve any conflicts, `git rebase --continue`, then review `chezmoi diff` and a
 chosen targets. Push with `git push --force-with-lease origin main`: the rebase rewrote your
 commits. On other machines, `chezmoi update --apply=false` pulls without deploying; preview and
 apply your chosen files separately.
-
-## Recipes
-
-The [recipes](recipes/README.md) are standalone parts you can try without chezmoi. For managed
-installs, name the targets on each `apply`. Remembering your choices per machine is a future
-step.
-
-One-page cheat sheets, one topic each, are in [cheatsheets/](cheatsheets/README.md).
-
-Short recorded lessons on using these dotfiles are in [showcases/](showcases/README.md):
-
-![The tour: a minute with each part](showcases/00-tour.gif)
-
-This is a dotfiles repo according to [this model](http://blog.smalleycreative.com/tutorials/using-git-and-github-to-manage-your-dotfiles/). 
-
-### What is this repository for? ###
-
-* Storing and managing your home directory application customizations "dotfiles"
-* Making dotfiles available for usage on different hosts (easily get your preferred environment on a new computer!)
-* Sharing customizations between colleagues
-* Pulling in customizations from [the web](https://dotfiles.github.io/)
