@@ -22,7 +22,7 @@ alias gcf='git commit --fixup'
 alias gca='git commit --amend --no-edit'
 alias grc='git rebase --continue'
 # Rebase this branch's own commits: gri reworks them in place (git ri), gro moves them onto
-# another base (git onto NEW [OLD]); both are in ~/.gitconfig
+# another base (git onto NEW [OLD]); both are in ~/.gitconfig-linear
 alias gri='git ri'
 alias gro='git onto'
 alias gpf='git push --force-with-lease'

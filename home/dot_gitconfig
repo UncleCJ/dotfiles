@@ -7,45 +7,15 @@
 	# TODO: Need to write a wrapper script to use windows tools?
 	# http://stackoverflow.com/questions/1634161/how-do-i-use-notepad-or-other-with-msysgit
 	# C:/Program Files (x86)/Notepad++/notepad++.exe
+# Shortcuts and the linear-history workflow, each usable on its own (recipes/git/README.md)
 [include]
 	path = .gitconfig-aliases
-[alias]
-	cam = commit -a -m
-	# Add all tracked files to previous commit, using the that commits message
-	amend = commit --amend -C HEAD
-	# Add changes to be committed to previous commit, using a message you define
-	amendm = commit --amend -m
-	pushf = push --force-with-lease
-	# The branch others grow from: origin's default branch (origin/HEAD), else main
-	trunk = "!git symbolic-ref -q --short refs/remotes/origin/HEAD || echo main"
-	# Where this branch left the trunk: git merge-base with it (git base UPSTREAM for another)
-	base = "!f() { git merge-base \"${1:-$(git trunk)}\" HEAD; }; f"
-	# Rework this branch's own commits where they stand: rebase -i from where it left the trunk,
-	# without moving onto the trunk's newer commits. Same as rebase -i $(git merge-base origin/main @).
-	# git ri [UPSTREAM] [rebase options]
-	ri = "!f() { u=${1:-$(git trunk)}; [ $# -gt 0 ] && shift; git rebase -i --keep-base \"$u\" \"$@\"; }; f"
-	# Move this branch's own commits (those after OLD; default where it left the trunk) onto NEW:
-	# rebase --onto. git onto release/2 | git onto main feature-a | git onto main HEAD~3 -i
-	onto = "!f() { new=$1; shift; old=${1:-$(git base)}; [ $# -gt 0 ] && shift; git rebase --onto \"$new\" \"$old\" \"$@\"; }; f"
-	# Stage the files listed by `git conflicts` once you've fixed them.
-	resolved = "!git diff --name-only --diff-filter=U -z | xargs -0 -r git add --"
-	rh = reset --hard 
-	move = mv
-	copy = cp
-	cloner = clone --recursive
+	path = .gitconfig-linear
 [push]
 	default = upstream
 	autoSetupRemote = true
 [fetch]
 	prune = true
-[pull]
-	rebase = true
-[merge]
-	ff = only
-[rebase]
-	autosquash = true
-[rerere]
-	enabled = true
 [filter "lfs"]
 	clean = git-lfs clean -- %f
 	smudge = git-lfs smudge -- %f
