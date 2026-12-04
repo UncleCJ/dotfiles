@@ -248,3 +248,11 @@ Rewrite the 2016 README into a standard dotfiles README once the above stands:
 - Tools: shell, editor, Python (uv), the dotfiles manager, with one-line "why"s.
 - Daily use: changing a setting, adding a package (`pyadd`, `brew bundle`), syncing.
 - Credits and license (choose one; there is none yet).
+
+Started (Dec 2026): `recipes/`, parts others can take one at a time. A recipe is a real file
+from `home/` that the full config includes (Git `[include]`, tmux `source-file`), with a page on
+trying it once and keeping it; no copies to drift. In so far: Git shortcuts, Git linear history,
+tmux panes, the vimrc. Candidates next: the shell aliases (`~/.config/shell/aliases`, already
+plain and guarded), tmux copy mode (clipboard, Ctrl+Insert, PgUp) and the small scripts in
+`~/.local/bin` (`notify`, `pomo`, `glasses`), which stand alone already. Left in the README: the
+2016 text at the end, and the Ubuntu and Windows steps, untried there.

@@ -1,13 +1,11 @@
 # dotfiles #
 
-**Just want the Git shortcuts?** Try the [standalone Git alias recipe](recipes/git/README.md).
-It works with your existing Git config; no chezmoi setup required.
-
 A macOS-first collection of chezmoi dotfiles. The managed files live in
 `home/`. Copy one setting, try one file, or fork the repo. Ubuntu and native
 Windows are work in progress; don't deploy the whole tree there.
 
-**Just want the good bits?** Start with [Pick a piece](recipes/README.md).
+**Just want the good bits?** The [recipes](recipes/README.md) work on their own: Git shortcuts,
+a linear-history Git workflow, tmux panes, a vimrc.
 
 ## Install and preview
 
@@ -58,25 +56,24 @@ startup file. Merge in one helper at a time rather than replacing the profile.
 In your fork, use `home/.chezmoiignore` to select paths by platform, and `.tmpl`
 files when a shared target needs different contents on different platforms.
 
-To sync the fork, run `chezmoi cd`. On your fork's `main` branch with a clean
-working tree, run the following (add the remote only the first time):
+To sync the fork, run `chezmoi cd`. With a clean working tree on your fork's `main`, replay
+your commits on top of this repo's (add the remote only the first time):
 
 ```sh
 git remote add upstream https://github.com/UncleCJ/dotfiles.git
-git fetch upstream
-git merge --ff upstream/main
+git pull --rebase upstream main
 ```
 
-Resolve any Git conflicts in the source checkout and finish the merge. Then
-review `chezmoi diff` and apply only your chosen targets. Push the merged result
-with `git push origin main`. On other machines, `chezmoi update --apply=false`
-pulls without deploying; preview and apply your chosen files separately.
+Resolve any conflicts, `git rebase --continue`, then review `chezmoi diff` and apply only your
+chosen targets. Push with `git push --force-with-lease origin main`: the rebase rewrote your
+commits. On other machines, `chezmoi update --apply=false` pulls without deploying; preview and
+apply your chosen files separately.
 
-## Pick a piece
+## Recipes
 
-The [recipe catalog](recipes/README.md) has standalone bits you can try
-without chezmoi. For managed installs, name the targets on each `apply`.
-Remembering your choices per machine is a future step.
+The [recipes](recipes/README.md) are standalone parts you can try without chezmoi. For managed
+installs, name the targets on each `apply`. Remembering your choices per machine is a future
+step.
 
 One-page cheat sheets, one topic each, are in [cheatsheets/](cheatsheets/README.md).
 
