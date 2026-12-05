@@ -1,38 +1,22 @@
 tap "osx-cross/avr"
 # Asciicast to GIF converter
 brew "agg"
-# Automate deployment, configuration, and upgrading
-brew "ansible"
 # Arduino command-line interface
 brew "arduino-cli"
 # GNU compiler collection for arm-none-eabi
 brew "arm-none-eabi-gcc"
 # Record and share terminal sessions
 brew "asciinema"
-# Improved shell history for zsh, bash, fish and nushell
-brew "atuin"
-# Tool for generating GNU Standards-compliant Makefiles
-brew "automake"
 # Securely store and access AWS credentials in development environments
 brew "aws-vault"
 # Official Amazon AWS command-line interface
 brew "awscli"
-# Bourne-Again SHell, a UNIX command interpreter
-brew "bash"
-# Clone of cat(1) with syntax highlighting and Git integration
-brew "bat"
 # Get/set bluetooth power and discoverable state
 brew "blueutil"
 # Object-file caching compiler wrapper
 brew "ccache"
-# Generic library support script
-brew "libtool"
 # CloudFlare's PKI toolkit
 brew "cfssl", link: false
-# Manage your dotfiles across multiple diverse machines, securely
-brew "chezmoi"
-# Cross-platform make
-brew "cmake"
 # Command-line tool to manage cert-manager
 brew "cmctl"
 # Linux virtual machines
@@ -41,14 +25,10 @@ brew "lima"
 brew "colima"
 # Defines a standard way of committing rules and communicating it
 brew "commitizen"
-# GNU File, Shell, and Text utilities
-brew "coreutils"
 # Library for USB device access
 brew "libusb"
 # USB programmer
 brew "dfu-util"
-# Load/unload environment variables based on $PWD
-brew "direnv"
 # Pack, ship and run any application as a lightweight container
 brew "docker"
 # Isolated development environments using Docker
@@ -59,20 +39,8 @@ brew "dos2unix"
 brew "dtc"
 # Simple command-line tool for creating clusters on Amazon EKS
 brew "eksctl"
-# Modern, maintained replacement for ls
-brew "eza"
-# Simple, fast and user-friendly alternative to find
-brew "fd"
 # Play, record, convert, and stream select audio and video codecs
 brew "ffmpeg"
-# User-friendly command-line shell for UNIX-like operating systems
-brew "fish"
-# Plugin manager for the Fish shell
-brew "fisher"
-# Command-line fuzzy finder written in Go
-brew "fzf"
-# GNU compiler collection
-brew "gcc"
 # TIFF library and utilities
 brew "libtiff"
 # Image format providing lossless and lossy compression for web images
@@ -83,8 +51,6 @@ brew "little-cms2"
 brew "gd"
 # Toolkit for image loading and pixel buffer manipulation
 brew "gdk-pixbuf"
-# GitHub command-line tool
-brew "gh"
 # Library for JPEG-2000 image manipulation
 brew "openjpeg"
 # Image processing and image analysis library
@@ -93,28 +59,6 @@ brew "leptonica"
 brew "tesseract"
 # Interpreter for PostScript and PDF
 brew "ghostscript"
-# Distributed revision control system
-brew "git"
-# Enable transparent encryption/decryption of files in a git repo
-brew "git-crypt"
-# Syntax-highlighting pager for git and diff output
-brew "git-delta"
-# Tcl/Tk UI for the git revision control system
-brew "git-gui"
-# Git extension for versioning large files
-brew "git-lfs"
-# Render markdown on the CLI
-brew "glow"
-# GNU implementation of the famous stream editor
-brew "gnu-sed"
-# GNU Privacy Guard (OpenPGP)
-brew "gnupg"
-# Open source programming language to build simple/reliable/efficient software
-brew "go"
-# Package compiler and linker metadata toolkit
-brew "pkgconf"
-# Generate introspection data for GObject libraries
-brew "gobject-introspection"
 # Perfect hash function generator
 brew "gperf"
 # Image manipulation
@@ -127,20 +71,12 @@ brew "graphviz"
 brew "haskell-stack"
 # Kubernetes package manager
 brew "helm"
-# Improved top (interactive process viewer)
-brew "htop"
 # Command-line editor
 brew "id3v2"
 # ISO/IEC 23008-12:2017 HEIF file format decoder and encoder
 brew "libheif"
 # Tools and libraries to manipulate images in select formats
 brew "imagemagick"
-# JSON diff and patch
-brew "jd"
-# Git-compatible distributed version control system
-brew "jj"
-# Lightweight and flexible command-line JSON processor
-brew "jq"
 # Development kit for the Java programming language
 brew "openjdk"
 # Python implementation written in Java (successor to JPython)
@@ -153,56 +89,32 @@ brew "librdkafka"
 brew "kcat"
 # Kubernetes command-line interface
 brew "kubernetes-cli"
-# Simple terminal UI for git commands
-brew "lazygit"
 # Utility for creating and opening lzh archives
 brew "lha"
 # Library to talk to FTDI chips
 brew "libftdi"
-# Package for scientific computing with Python
-brew "numpy"
-# GNOME Python bindings (based on GObject Introspection)
-brew "pygobject3"
 # Drivers for logic analyzers and other supported devices
 brew "libsigrok"
 # Drivers for logic analyzers and other supported devices
 brew "libsigrokdecode"
-# Lynx-like WWW browser that supports tables, menus, etc.
-brew "links"
 # Multiple Arcade Machine Emulator
 brew "mame"
 # Python implementation for microcontrollers and constrained systems
 brew "micropython"
-# Terminal-based visual file manager
-brew "midnight-commander"
 # Menu-driven communications program
 brew "minicom"
 # Run a Kubernetes cluster locally
 brew "minikube"
 # Cross platform, open source .NET development framework
 brew "mono"
-# Remote terminal application
-brew "mosh"
-# Ambitious Vim-fork focused on extensibility and agility
-brew "neovim"
-# Small build system for use with gyp or CMake
-brew "ninja"
 # Open-source, cross-platform JavaScript runtime environment
 brew "node"
 # OpenShift command-line interface tools
 brew "openshift-cli"
-# 7-Zip (high compression file archiver) implementation
-brew "p7zip"
-# Swiss-army knife of markup format conversion
-brew "pandoc"
-# Shell command parallelization utility
-brew "parallel"
 # Friendly PIL fork (Python Imaging Library)
 brew "pillow"
 # PDF rendering library (based on the xpdf-3.0 code base)
 brew "poppler"
-# Framework for managing multi-language pre-commit hooks
-brew "pre-commit"
 # Python bindings for v6 of Qt
 brew "pyqt"
 # Launch your Python interpreter the lazy/smart way
@@ -215,50 +127,28 @@ brew "qemu"
 brew "radare2"
 # Rsync for cloud storage
 brew "rclone"
-# Search tool like grep and The Silver Searcher
-brew "ripgrep"
 # GNU revision control system
 brew "rcs"
 # Tools for Multiple Arcade Machine Emulator
 brew "rom-tools"
 # Powerful, clean, object-oriented scripting language
 brew "ruby"
-# Static analysis and lint tool, for (ba)sh scripts
-brew "shellcheck"
 # Sigrok command-line interface to use logic analyzers and more
 brew "sigrok-cli"
 # Official documentation format of the GNU project
 brew "texinfo"
 # Linter for Terraform files
 brew "tflint"
-# Official tldr client written in Rust
-brew "tlrc"
-# Terminal multiplexer
-brew "tmux"
 # Parser generator tool
 brew "tree-sitter-cli"
 # Universal Radio Hacker
 brew "urh"
-# Extremely fast Python package installer and resolver, written in Rust
-brew "uv"
 # Disaster recovery for Kubernetes resources and persistent volumes
 brew "velero"
 # Your CLI home video recorder
 brew "vhs"
-# Vi 'workalike' with many additional features
-brew "vim"
-# Executes a program periodically, showing output fullscreen
-brew "watch"
-# Enhances tmux's to provide multiuser terminal multiplexing
-brew "wemux"
-# Internet file retriever
-brew "wget"
 # Tools for the WireGuard secure network tunnel
 brew "wireguard-tools"
-# XML command-line utilities
-brew "xmlstarlet"
-# Shell extension to navigate your filesystem faster
-brew "zoxide"
 # View, print, and comment on PDF documents
 cask "adobe-acrobat-reader"
 cask "arduino"
@@ -312,10 +202,6 @@ cask "intellij-idea-ce"
 cask "karabiner-elements"
 # Electronics design automation suite
 cask "kicad"
-# GPU-based terminal emulator
-cask "kitty"
-# File system integration
-cask "macfuse"
 # Meet, chat, call, and collaborate in just one place
 cask "microsoft-teams"
 # Open-source software for live streaming and screen recording
@@ -353,17 +239,11 @@ cask "vlc"
 cask "vmware-fusion"
 # Network protocol analyzer
 cask "wireshark-app"
-go "github.com/ramya-rao-a/go-outline"
-go "golang.org/x/tools/gopls"
-go "honnef.co/go/tools/cmd/staticcheck"
-uv "basedpyright"
 uv "esptool"
 uv "ipython", with: ["matplotlib", "numpy", "pandas", "rich"]
 uv "marimo"
 uv "mpremote"
 uv "nbdime"
-uv "ruff"
-uv "ty"
 krew "krew"
 npm "axios"
 npm "har-cli"
