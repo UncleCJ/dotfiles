@@ -61,6 +61,14 @@ if [[ -z "$TMUX" ]] && (( $+commands[glasses] )); then
     _glasses_precmd() { local s; s=$(glasses tick) && [[ -n $s ]] && print -u2 -r -- "$s"; }
     autoload -Uz add-zsh-hook && add-zsh-hook precmd _glasses_precmd
 fi
+
+# glow can't ask the terminal its background through tmux and falls back to dark: follow `theme`
+if (( $+commands[glow] && $+commands[theme] )); then
+    glow() {
+        local style=dark; [[ $(theme) == office ]] && style=light
+        GLAMOUR_STYLE=${GLAMOUR_STYLE:-$style} command glow "$@"
+    }
+fi
 # A notification (~/.local/bin/notify) when a command of 30 s or more finishes where you aren't
 # looking: in tmux, a pane not on screen; otherwise, or when it is, kitty shows it only while
 # its window lacks the focus. Ctrl-C (exit 130) stays quiet.
