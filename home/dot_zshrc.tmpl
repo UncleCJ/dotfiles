@@ -62,11 +62,12 @@ if [[ -z "$TMUX" ]] && (( $+commands[glasses] )); then
     autoload -Uz add-zsh-hook && add-zsh-hook precmd _glasses_precmd
 fi
 
-# glow can't ask the terminal its background through tmux and falls back to dark: follow `theme`
+# glow can't ask the terminal its background through tmux and falls back to dark: follow
+# `theme`. A flag, since glow.yml's style: "auto" seems to outrank GLAMOUR_STYLE
 if (( $+commands[glow] && $+commands[theme] )); then
     glow() {
         local style=dark; [[ $(theme) == office ]] && style=light
-        GLAMOUR_STYLE=${GLAMOUR_STYLE:-$style} command glow "$@"
+        command glow -s "${GLAMOUR_STYLE:-$style}" "$@"
     }
 fi
 # A notification (~/.local/bin/notify) when a command of 30 s or more finishes where you aren't
