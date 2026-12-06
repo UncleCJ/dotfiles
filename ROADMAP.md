@@ -150,6 +150,8 @@ dependent on one heavily customized shell.
   or more, what plays now), from the personal developer app's token in `~/.config/spotify`;
   `musicfeed --tmux` puts the current track in the status line, cached for 30 s. Tried live on
   the Mac; untested on the Pis, which have no token (so it should show nothing).
+- Markdown sections (Dec 2026): `grepsection PATTERN [FILE...]` prints the sections whose
+  heading matches, case-insensitively, subsections included; for reading docs a part at a time.
 - Text from images (Dec 2026): `ocr IMAGE...` prints the text Apple's Vision reads in an image,
   offline, so agents read screenshots and showcase frames as text instead of viewing them
   (fewer tokens). Compiled on first use and cached in `~/.cache/ocr`.

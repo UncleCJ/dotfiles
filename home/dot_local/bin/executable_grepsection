@@ -1,0 +1,24 @@
+#!/bin/sh
+# grepsection: print the Markdown sections whose heading matches a pattern.
+#   grepsection PATTERN [FILE...]
+# PATTERN is an awk regex, matched case-insensitively against heading lines (#, ##, ...).
+# A section runs until the next heading of the same or a higher level, so its subsections
+# come along. Headings inside ``` fences are left alone. Reads stdin without FILE.
+set -eu
+
+[ $# -ge 1 ] || { sed -n '3,3s/^# \{0,1\}//p' "$0" >&2; exit 2; }
+pat=$1; shift
+
+awk -v pat="$pat" '
+    FNR == 1 { level = 0; fence = 0 }
+    /^(```|~~~)/ { fence = !fence }
+    !fence && /^#+[ \t]/ {
+        n = match($0, /[^#]/) - 1
+        if (level && n <= level) level = 0
+        if (!level && tolower($0) ~ tolower(pat)) {
+            level = n
+            if (printed++) print ""
+        }
+    }
+    level { print }
+' "$@"
