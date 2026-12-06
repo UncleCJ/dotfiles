@@ -2,33 +2,38 @@
 # glasses: a nudge to put on terminal glasses once a stretch of terminal work passes 5 minutes.
 #   glasses on            acknowledge: they're on (a lease until the next break, at most 4 h)
 #   glasses off           end the lease
+#   glasses snooze [MIN]  hush the nudges for MIN minutes (default 60)
 #   glasses tick [LAST]   note activity and print the status: nothing, or a nudge.
 #                         LAST is the epoch of the last keypress (tmux: #{client_activity});
 #                         default now. Called by the tmux status line, or zsh's prompt outside tmux.
+# A second nudge, MUSIC?, shows once a stretch passes 10 minutes and nothing plays (musicfeed
+# --tmux prints nothing); it is only shown, never notified, and goes when music starts.
 # A stretch ends after a break with no activity (default 15 min); the lease ends with it, since
 # the glasses probably came off. One state file per machine, so all panes and shells share it.
-# Tune with GLASSES_AFTER, GLASSES_BREAK and GLASSES_MAX (seconds).
+# Tune with GLASSES_AFTER, GLASSES_BREAK, GLASSES_MAX and GLASSES_MUSIC (seconds).
 set -eu
 
 after=${GLASSES_AFTER:-300}
 brk=${GLASSES_BREAK:-900}
 max=${GLASSES_MAX:-14400}
+music=${GLASSES_MUSIC:-600}
 now=${GLASSES_NOW:-$(date +%s)}   # GLASSES_NOW: for testing
 dir=${XDG_STATE_HOME:-$HOME/.local/state}/glasses
 state=$dir/state
 
 usage() {
-    sed -n '3,6s/^# \{0,1\}//p' "$0" >&2
+    sed -n '3,7s/^# \{0,1\}//p' "$0" >&2
     exit 2
 }
 
 # state: START (stretch began) SEEN (last activity) LEASE (acknowledged at, 0 = none)
-# NUDGED (stretch start a notification was sent for)
-start=$now seen=0 lease=0 nudged=0
-[ -r "$state" ] && read -r start seen lease nudged <"$state" || true
+# NUDGED (stretch start a notification was sent for) SNOOZE (nudges hushed until, 0 = not)
+start=$now seen=0 lease=0 nudged=0 snooze=0
+[ -r "$state" ] && read -r start seen lease nudged snooze <"$state" || true
+snooze=${snooze:-0}
 save() {
     mkdir -p "$dir"
-    printf '%s %s %s %s\n' "$start" "$seen" "$lease" "$nudged" >"$state.$$" && mv "$state.$$" "$state"
+    printf '%s %s %s %s %s\n' "$start" "$seen" "$lease" "$nudged" "$snooze" >"$state.$$" && mv "$state.$$" "$state"
 }
 
 notify_once() {
@@ -48,6 +53,10 @@ on)
     save ;;
 off)
     lease=0; save ;;
+snooze)
+    min=${2:-60}
+    case $min in ''|*[!0-9]*) usage ;; esac
+    snooze=$((now + min * 60)); save ;;
 tick)
     last=${2:-$now}
     case $last in ''|*[!0-9]*) last=$now ;; esac
@@ -57,12 +66,21 @@ tick)
         start=$last
     fi
     [ "$last" -gt "$seen" ] && seen=$last
-    if [ "$lease" -ge "$start" ] && [ $((now - lease)) -lt "$max" ]; then
-        :   # on: nothing to show
-    elif [ $((now - seen)) -le "$brk" ] && [ $((seen - start)) -ge "$after" ]; then
-        printf '%s\n' "GLASSES? (glasses on)"
-        notify_once
+    out=
+    if [ "$now" -lt "$snooze" ] || [ $((now - seen)) -gt "$brk" ]; then
+        :   # snoozed or on a break: nothing to show
+    else
+        if ! { [ "$lease" -ge "$start" ] && [ $((now - lease)) -lt "$max" ]; } &&
+            [ $((seen - start)) -ge "$after" ]; then
+            out="GLASSES? (glasses on)"
+            notify_once
+        fi
+        if [ $((seen - start)) -ge "$music" ] && command -v musicfeed >/dev/null &&
+            [ -z "$(musicfeed --tmux 2>/dev/null)" ]; then
+            out="${out:+$out }MUSIC?"
+        fi
     fi
+    [ -z "$out" ] || printf '%s\n' "$out"
     save ;;
 *) usage ;;
 esac

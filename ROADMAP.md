@@ -137,6 +137,14 @@ dependent on one heavily customized shell.
 - Terminal glasses (Dec 2026): `glasses` nudges once a stretch of terminal work passes 5
   minutes (tmux status line, or the zsh prompt outside tmux, plus one notification);
   `glasses on` acknowledges until the next 15-minute break. Untested on the Mac.
+  `glasses snooze [MIN]` hushes it (an hour by default); past 10 minutes with nothing playing
+  (`musicfeed --tmux` empty) it also shows MUSIC?, in the status line only. Outside tmux that
+  check runs musicfeed at each prompt; watch whether the delay shows.
+- Activity, to do: nudges (breaks, the dog) misfire on termfeed and glasses alone. Give the
+  nudging sessions one shared plain-text activity log: stretches and breaks (from glasses),
+  music, and what Claude sessions have already suggested and when, so a nudge isn't repeated
+  across threads and stays quiet unless something new warrants it. Its home is angeltech,
+  which owns the nudging; here only the feeds it reads.
 - Listening (Dec 2026): `musicfeed`, a UserPromptSubmit hook like `termfeed`, prints what played
   on Spotify since the session's last prompt (time spans, playlist, artists, gaps of 5 minutes
   or more, what plays now), from the personal developer app's token in `~/.config/spotify`;
