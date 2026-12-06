@@ -72,6 +72,12 @@ chezmoi managed
 chezmoi diff
 ```
 
+`chezmoi init` asks three questions once and keeps the answers in
+`~/.config/chezmoi/chezmoi.toml` (run it again to change them): vi keys
+and Vim/Neovim, or nano, arrows and Emacs-style line editing; a minimal
+or full Brewfile; and whether to include CJ's own setup (Claude
+preferences, Spotify and termfeed tools, kitty).
+
 Already using chezmoi? Keep your existing checkout and copy over the bits
 you want. You don't need a second checkout just to borrow an alias.
 

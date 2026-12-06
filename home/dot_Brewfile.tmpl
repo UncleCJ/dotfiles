@@ -1,0 +1,4 @@
+{{ include "dot_Brewfile_minimal" }}
+{{- if eq .brew "full" }}
+{{ include "dot_Brewfile_maximal" }}
+{{- end }}

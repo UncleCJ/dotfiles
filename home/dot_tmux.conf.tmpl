@@ -11,18 +11,31 @@ set -g renumber-windows on     # no gaps after closing a window
 set -s set-clipboard on
 if-shell 'command -v pbcopy' "set -s copy-command 'pbcopy'"
 
-# Panes (~/.config/tmux/panes.conf): splits in the current folder, prefix h/j/k/l between panes,
+# Panes (~/.config/tmux/panes.conf): splits in the current folder, {{ if .vi }}prefix h/j/k/l{{ else }}prefix arrows{{ end }} between panes,
 # like the Alt-H/J/K/L resize keys below. prefix r reloads
 source-file ~/.config/tmux/panes.conf
+{{- if not .vi }}
+# Without vi keys: arrows only (tmux's default), and l back to last-window
+unbind h
+unbind j
+unbind k
+bind l last-window
+{{- end }}
 bind r source-file ~/.tmux.conf \; display 'tmux.conf reloaded'
 
 # Copy mode: prefix [ enters it (or PgUp at a shell prompt, below); Space starts a selection,
 # Enter copies it (to the clipboard, as above), prefix ] pastes, q leaves. tmux's defaults, plus
+{{ if .vi -}}
 # Vim's v and y, and Ctrl+Insert to copy as in other apps (C-v still toggles a rectangle)
 setw -g mode-keys vi
 bind -T copy-mode-vi v     send -X begin-selection
 bind -T copy-mode-vi y     send -X copy-pipe-and-cancel
 bind -T copy-mode-vi C-IC  send -X copy-pipe-and-cancel
+{{- else -}}
+# Ctrl+Insert to copy as in other apps (Emacs-style keys, tmux's default without vi in $EDITOR)
+setw -g mode-keys emacs
+bind -T copy-mode   C-IC   send -X copy-pipe-and-cancel
+{{- end }}
 
 # From https://www.fosslinux.com/80813/how-to-adjust-the-tmux-pane-size.htm
 bind -n M-H resize-pane -L 2
@@ -43,7 +56,7 @@ source-file -q ~/.config/tmux/theme.conf
 # time
 set -g status-interval 15
 set -g status-right-length 100
-set -g status-right '#(~/.local/bin/musicfeed --tmux) #(~/.local/bin/pomo) #(~/.local/bin/glasses tick #{client_activity}) %H:%M '
+set -g status-right '{{ if .personal }}#(~/.local/bin/musicfeed --tmux) {{ end }}#(~/.local/bin/pomo) #(~/.local/bin/glasses tick #{client_activity}) %H:%M '
 
 # Status left (set by the look): the host on a colour of its own (from a hash of its name, one of
 # 12), so the Mac and the Pis differ at a glance, then the session; OFF while F12 has passed keys

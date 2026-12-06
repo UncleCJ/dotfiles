@@ -1,0 +1,27 @@
+# Parts of the Brewfile; dot_Brewfile.tmpl joins them
+.Brewfile_minimal
+.Brewfile_maximal
+.Brewfile_on_iMac_not_in_dotfiles
+{{ if not .vi }}
+.vimrc
+.config/nvim
+{{ end }}
+{{ if not .personal }}
+.claude
+.config/kitty
+.local/bin/musicfeed
+.local/bin/termfeed
+{{ end }}
+{{ if eq .chezmoi.os "windows" }}
+# Native Windows: use WSL for the shell setup
+.zshrc
+.zprofile
+.bashrc
+.bash_profile
+.inputrc
+.tmux.conf
+.config/tmux
+.config/fish
+.local
+.homebrew
+{{ end }}

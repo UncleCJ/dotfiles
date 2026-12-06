@@ -1,3 +1,4 @@
+{{ if .vi -}}
 # https://blog.sanctum.geek.nz/vi-mode-in-bash
 set editing-mode vi
 set keymap vi-insert
@@ -5,3 +6,7 @@ set keymap vi-insert
 "\C-x\C-e": edit-and-execute-command
 set keymap vi-command
 "v": edit-and-execute-command
+{{- else -}}
+# Emacs-style line editing, readline's default; Ctrl-X Ctrl-E edits the line in $EDITOR
+set editing-mode emacs
+{{- end }}

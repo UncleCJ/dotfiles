@@ -22,18 +22,30 @@ source $ZSH/oh-my-zsh.sh
 HISTSIZE=60000
 SAVEHIST=50000
 
+{{ if .vi -}}
 # Editor for git, sudoedit and the like: Neovim where installed, else Vim
 (( $+commands[nvim] )) && export EDITOR=nvim || export EDITOR=vim
 
 # Use vi mode - https://stackoverflow.com/a/58188295
 bindkey -v
+{{- else -}}
+# Editor for git, sudoedit and the like: nano, which lists its keys at the bottom
+export EDITOR=nano
+
+# Emacs-style line editing, the default: arrows, Ctrl-A/E to line start/end
+bindkey -e
+{{- end }}
 bindkey ^R history-incremental-search-backward
 bindkey ^S history-incremental-search-forward
-# Edit the command line in $EDITOR: Ctrl-X Ctrl-E while typing, v in normal mode
+# Edit the command line in $EDITOR: Ctrl-X Ctrl-E while typing{{ if .vi }}, v in normal mode{{ end }}
 autoload -U edit-command-line
 zle -N edit-command-line
+{{ if .vi -}}
 bindkey -M viins '^X^E' edit-command-line
 bindkey -M vicmd v edit-command-line
+{{- else -}}
+bindkey '^X^E' edit-command-line
+{{- end }}
 # Offer to fix mistyped command names (gti -> git); arguments are left alone
 setopt correct
 # History search: atuin on Ctrl-R (up-arrow stays plain zsh history)
