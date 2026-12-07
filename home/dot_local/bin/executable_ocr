@@ -1,7 +1,11 @@
 #!/bin/sh
 # ocr: print the text in images, read on-device by macOS's Vision framework (offline).
-#   ocr IMAGE...     PNG, JPEG, HEIC, TIFF; text to stdout in reading order, one line per line
-#                    found; with several images, each is headed "==> IMAGE <==".
+#   ocr IMAGE...         PNG, JPEG, HEIC, TIFF; text to stdout in reading order, one line per line
+#                        found; with several images, each is headed "==> IMAGE <==".
+#   ocr --json IMAGE...  one JSON array, an object per image in argument order:
+#                        {path, width, height, lines: [{text, confidence, box: [x, y, w, h]}]}
+#                        box is 0-1 of the upright image, origin top-left; width/height are upright
+#                        pixels; an image that fails is {path, error}. Photos are read upright (EXIF).
 # For a GIF or video, take a frame first:
 #   ffmpeg -i x.gif -vf 'select=eq(n\,N)' -frames:v 1 f.png
 # Accurate level, English and Swedish, no language correction (it would "fix" code and paths).
@@ -11,7 +15,7 @@
 # first run, once per copy; under ~/.cache it did not.)
 set -eu
 
-[ $# -gt 0 ] && [ "$1" != -h ] && [ "$1" != --help ] || { sed -n '3,6s/^# \{0,1\}//p' "$0" >&2; exit 2; }
+[ $# -gt 0 ] && [ "$1" != -h ] && [ "$1" != --help ] || { sed -n '3,8s/^# \{0,1\}//p' "$0" >&2; exit 2; }
 
 dir=${XDG_CACHE_HOME:-$HOME/.cache}/ocr
 src=$(sed -n "/^: <<'__SWIFT__'$/,/^__SWIFT__$/{//!p}" "$0")
@@ -28,31 +32,80 @@ exec "$bin" "$@"
 
 : <<'__SWIFT__'
 import Foundation
+import ImageIO
 import Vision
 
 func warn(_ msg: String) {
     FileHandle.standardError.write("ocr: \(msg)\n".data(using: .utf8)!)
 }
 
-let paths = Array(CommandLine.arguments.dropFirst())
+/// Rotation flag and upright pixel size, read from the file's metadata.
+func uprightInfo(_ url: URL) -> (orientation: CGImagePropertyOrientation, width: Int, height: Int)? {
+    guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+          let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+          let w = props[kCGImagePropertyPixelWidth] as? Int,
+          let h = props[kCGImagePropertyPixelHeight] as? Int
+    else { return nil }
+    let raw = props[kCGImagePropertyOrientation] as? UInt32 ?? 1
+    let orientation = CGImagePropertyOrientation(rawValue: raw) ?? .up
+    switch orientation {
+    case .left, .leftMirrored, .right, .rightMirrored: return (orientation, h, w)
+    default: return (orientation, w, h)
+    }
+}
+
+func rounded(_ v: CGFloat) -> Double { (Double(v) * 10000).rounded() / 10000 }
+
+var paths = Array(CommandLine.arguments.dropFirst())
+let json = paths.first == "--json"
+if json { paths.removeFirst() }
+if paths.isEmpty { warn("no images given"); exit(2) }
+
+var results: [[String: Any]] = []
 var status: Int32 = 0
 for path in paths {
-    guard FileManager.default.isReadableFile(atPath: path) else {
-        warn("\(path): cannot read"); status = 1; continue
+    func failed(_ msg: String) {
+        warn("\(path): \(msg)"); status = 1
+        if json { results.append(["path": path, "error": msg]) }
     }
+    guard FileManager.default.isReadableFile(atPath: path) else { failed("cannot read"); continue }
+    let url = URL(fileURLWithPath: path)
+    guard let info = uprightInfo(url) else { failed("not a readable image"); continue }
+
     let request = VNRecognizeTextRequest()
     request.recognitionLevel = .accurate
     request.recognitionLanguages = ["en-US", "sv-SE"]
     request.usesLanguageCorrection = false
     do {
-        try VNImageRequestHandler(url: URL(fileURLWithPath: path)).perform([request])
+        try VNImageRequestHandler(url: url, orientation: info.orientation).perform([request])
     } catch {
-        warn("\(path): \(error.localizedDescription)"); status = 1; continue
+        failed(error.localizedDescription); continue
     }
-    if paths.count > 1 { print("==> \(path) <==") }
-    for line in request.results ?? [] {
-        if let best = line.topCandidates(1).first { print(best.string) }
+    let observations = request.results ?? []
+
+    if json {
+        var lines: [[String: Any]] = []
+        for obs in observations {
+            guard let best = obs.topCandidates(1).first else { continue }
+            let b = obs.boundingBox   // Vision: 0-1, origin bottom-left
+            lines.append([
+                "text": best.string,
+                "confidence": rounded(CGFloat(best.confidence)),
+                "box": [rounded(b.minX), rounded(1 - b.maxY), rounded(b.width), rounded(b.height)],
+            ])
+        }
+        results.append(["path": path, "width": info.width, "height": info.height, "lines": lines])
+    } else {
+        if paths.count > 1 { print("==> \(path) <==") }
+        for obs in observations {
+            if let best = obs.topCandidates(1).first { print(best.string) }
+        }
     }
+}
+if json {
+    let data = try! JSONSerialization.data(withJSONObject: results, options: [.sortedKeys])
+    FileHandle.standardOutput.write(data)
+    FileHandle.standardOutput.write("\n".data(using: .utf8)!)
 }
 exit(status)
 __SWIFT__
