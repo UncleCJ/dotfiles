@@ -1,0 +1,6 @@
+#!/bin/sh
+# (Re)load the spotify-recent agent when its plist changes.
+# plist hash: {{ include "Library/LaunchAgents/se.unclecj.spotify-recent.plist.tmpl" | sha256sum }}
+plist="$HOME/Library/LaunchAgents/se.unclecj.spotify-recent.plist"
+launchctl bootout "gui/$(id -u)" "$plist" 2>/dev/null
+launchctl bootstrap "gui/$(id -u)" "$plist"

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Merge the last 50 Spotify plays into angeltech's play log every two hours while the Mac
+     is awake (Spotify keeps no more). Output: ~/Library/Logs/spotify-recent.log -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>se.unclecj.spotify-recent</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/bin/uv</string>
+    <string>run</string>
+    <string>--script</string>
+    <string>{{ .chezmoi.homeDir }}/Documents/angeltech/bin/spotify</string>
+    <string>recent</string>
+    <string>{{ .chezmoi.homeDir }}/Documents/angeltech/private/music/plays.tsv</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>StartInterval</key>
+  <integer>7200</integer>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>{{ .chezmoi.homeDir }}/Library/Logs/spotify-recent.log</string>
+  <key>StandardErrorPath</key>
+  <string>{{ .chezmoi.homeDir }}/Library/Logs/spotify-recent.log</string>
+</dict>
+</plist>
