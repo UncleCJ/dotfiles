@@ -166,6 +166,8 @@ cask "bitwarden"
 cask "blender"
 # E-books management software
 cask "calibre"
+# Terminal-based AI coding assistant
+cask "claude-code"
 # Cross-platform software-defined radio application
 cask "cubicsdr"
 # Download and manage your addons and mods
