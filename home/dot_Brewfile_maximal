@@ -186,6 +186,8 @@ cask "fs-uae-launcher"
 cask "gephi"
 # Free and open-source image editor
 cask "gimp"
+# Desktop client for GitHub repositories
+cask "github"
 # Web browser
 cask "google-chrome"
 # Virtual globe
