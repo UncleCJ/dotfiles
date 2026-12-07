@@ -145,6 +145,9 @@ dependent on one heavily customized shell.
   music, and what Claude sessions have already suggested and when, so a nudge isn't repeated
   across threads and stays quiet unless something new warrants it. Its home is angeltech,
   which owns the nudging; here only the feeds it reads.
+  First feed done (Dec 2026): `timefeed`, a prompt hook giving the time, the previous prompt
+  and the working stretch (from prompts and the glasses state), with a "break may be due" past
+  90 minutes. Still open: the shared log of what sessions already suggested.
 - Listening (Dec 2026): `musicfeed`, a UserPromptSubmit hook like `termfeed`, prints what played
   on Spotify since the session's last prompt (time spans, playlist, artists, gaps of 5 minutes
   or more, what plays now), from the personal developer app's token in `~/.config/spotify`;

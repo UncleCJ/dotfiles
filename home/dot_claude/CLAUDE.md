@@ -83,6 +83,9 @@ Each fact has one home. Always-loaded files stay short and point to the rest.
   narrate them back unless they bear on the task.
 - Likewise `musicfeed` brings what I played on Spotify since the last prompt (runs of tracks,
   quiet gaps, what plays now): a sign of mood, focus and breaks, to note, not to comment on.
+- `timefeed` brings the time, my previous prompt's time and how long the current working stretch
+  has run (prompts and terminal keypresses, no 15-minute pause). When it says a break may be
+  due, suggest one briefly; it says so once per stretch.
 
 ## Python
 
