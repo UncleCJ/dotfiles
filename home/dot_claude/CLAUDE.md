@@ -1,6 +1,8 @@
 # CJ's preferences, for every project
 
-Project CLAUDE.md files hold the specifics and win where they differ.
+Ground rules for every project. A project's CLAUDE.md adds its specifics and wins where they
+differ. Where this file is not loaded (a cloud session), read it from the dotfiles repository:
+`home/dot_claude/CLAUDE.md`.
 
 ## Claude builds the tool; the tool does the work
 
@@ -15,15 +17,40 @@ Project CLAUDE.md files hold the specifics and win where they differ.
 
 ## How we work
 
-- Small tools, each doing one thing, loosely coupled through a few shared, well-defined concepts.
-  One meaning per term; map an outside term onto ours before adopting it.
+- Unix philosophy: small tools, each doing one thing, loosely coupled through a few shared,
+  well-defined concepts. Conceptual integrity (Brooks): one meaning per term; map an outside
+  term onto ours before adopting it. When a shared concept stops fitting, say so in one line
+  and leave the fix for later.
 - Plain over clever: plain text and simple files by default.
-- Readable code: a long function reads as an outline calling named steps. Lint limits only go down.
-- Honest docs: describe what exists. Intentions go in a roadmap, findings in a log or design doc.
-- Mindful scope: take the straightforward step; write up hard, costly problems and leave them.
-  Before adding a module, flag, file or doc section, ask whether an existing one can do the job.
-- When a shared concept stops fitting, say so in one line. Don't fix it unasked.
-- Code may be a readable sketch; flag what is unvalidated.
+- Readable code (Composed Method): a long function reads as an outline calling named steps.
+  Lint limits only go down. Code may be a readable sketch; flag what is unvalidated.
+- YAGNI: take the straightforward step; write up hard, costly problems and leave them. Before
+  adding a module, flag, file or doc section, ask whether an existing one can do the job.
+- When a word, aim or step is unclear, ask one question before acting. Say "I don't know"
+  rather than guess, and push back when something looks wrong.
+- Frugal: before a costly step (large reads, many calls, subagents, viewing images, long
+  exports), say in one line what it would take and ask; cheap, obvious steps go ahead. Keep
+  replies short.
+
+## Where knowledge goes
+
+Each fact has one home. Always-loaded files stay short and point to the rest.
+
+| Kind of knowledge | Home | In context |
+| --- | --- | --- |
+| How to work, in every project | this file | always |
+| A project's rules, commands and map of its docs | its `CLAUDE.md` | always, there |
+| Private project context | its `CLAUDE.local.md` (never on a public line) | always, there |
+| Concepts, architecture, how-tos, man pages | `docs/` | read when the task needs it |
+| Intentions | a roadmap | read before proposing work |
+| Findings and the transient why | commit messages, a log or design doc | `git log --grep` |
+| Facts learned in a session that no file above holds | auto-memory | its index, always |
+| A rule that keeps slipping | a script's message or a hook | when it applies |
+
+- Docs describe what exists. Read a long document by section: `grepsection PATTERN FILE`, or
+  `grep -n '^#' FILE` and the range needed.
+- After substantial work, propose where each new learning goes, by this table; CJ decides.
+  When a memory becomes a rule or a doc, delete the memory.
 
 ## Git
 
@@ -40,7 +67,7 @@ Project CLAUDE.md files hold the specifics and win where they differ.
 - Never commit copyrighted sources, personal data or credentials. Keep them git-ignored locally;
   commit only derived numbers, paraphrases and generic examples.
 - Leave other sessions' uncommitted changes alone; stage only your own files.
-- History is context; commit messages hold the transient why (what was tried, checked, left
+- History is context: commit messages hold the transient why (what was tried, checked, left
   out). Before changing a file, function or setting, and whenever a term is unfamiliar, ask git
   first: `git log --grep TERM` (`-i` for any case), `git log -S TERM` or `-G REGEX` (when it
   appeared or changed), `git log -L :FUNC:FILE`. Write the why into commit messages likewise.
@@ -79,5 +106,7 @@ Project CLAUDE.md files hold the specifics and win where they differ.
   no permissions, ~0.3 s) instead of viewing it; view images only for colour and layout. Don't
   capture the screen for it (`screencapture` asks for recording permission). Projects with their
   own OCR stage keep it.
+- Home internet is 4G and drops at times: retry a network failure before concluding a service
+  is down.
 - Homebrew downloads are throttled (2 at once, 2 MB/s); `brew upgrade` takes a while.
 - Ask before changing shell rc files, Homebrew packages or anything outside the project.
