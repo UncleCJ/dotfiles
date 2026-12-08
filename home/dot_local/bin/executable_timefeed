@@ -45,9 +45,12 @@ if [ -r "$glasses_state" ]; then
 fi
 said=${said:-0}
 if [ "$last" -eq 0 ] || [ $((now - last)) -ge "$brk" ]; then
-    stretch=$now
+    stretch=$now                     # a pause just before this prompt
+elif [ "$gstart" -lt "$now" ] && [ $((gstart - prev)) -ge "$brk" ]; then
+    stretch=$gstart                  # a pause before the terminal stretch began
+elif [ "$gstart" -lt "$stretch" ]; then
+    stretch=$gstart                  # the terminal stretch began before this session's
 fi
-[ "$gstart" -lt "$stretch" ] && stretch=$gstart
 
 line="Time: $(date -r "$now" '+%a %-d %b %H:%M' 2>/dev/null || date -d "@$now" '+%a %-d %b %H:%M')."
 [ "$prev" -gt 0 ] && line="$line Previous prompt $(hm "$prev"), $(span $((now - prev))) ago."
