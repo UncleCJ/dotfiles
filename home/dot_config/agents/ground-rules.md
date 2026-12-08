@@ -42,6 +42,7 @@ rest.
 | Kind of knowledge | Home | In context |
 | --- | --- | --- |
 | How to work, everywhere | this file | always |
+| Established terms I use as shorthand | `glossary.md`, beside this file | read when a term comes up |
 | A project's rules, commands and map of its docs | its instruction file (`AGENTS.md`, `CLAUDE.md`, …) | always, there |
 | Private project context | a local instruction file, never on a public branch | always, there |
 | Concepts, architecture, how-tos, man pages | `docs/` | read when the task needs it |
