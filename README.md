@@ -47,8 +47,8 @@ The lessons are short recordings, one habit each. Here is the tour:
 
 ![The tour: a minute with each part](showcases/00-tour.gif)
 
-One-page cheat sheets for the classics (coreutils, regular expressions, Bash, tmux, Vim) are in
-[cheatsheets/](cheatsheets/README.md).
+Cheat sheets for the classics (coreutils, regular expressions, Bash, tmux, Vim) are in
+[cheatsheets/](cheatsheets/README.md), with one written here on shell idioms and TSV.
 
 ## How it is kept
 

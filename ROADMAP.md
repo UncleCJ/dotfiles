@@ -126,6 +126,8 @@ joined by pipes, text in and text out), habits that work on any bare machine rea
 `sshv`, and a steady routine for turning repeated typing into helpers without ending up
 dependent on one heavily customized shell.
 
+- Written up (Dec 2026): [cheatsheets/shell-idioms.md](cheatsheets/shell-idioms.md), idioms
+  and pitfalls drawn from the history review, with the one-liner-to-script step below.
 - The helper ladder: a one-liner typed again → an alias in `~/.config/shell/aliases` (only for
   plain abbreviations) → a POSIX `sh` script in `~/.local/bin`, checked with shellcheck (it
   works from zsh, bash and fish, and over a pipe) → its own repo once it grows options or tests.

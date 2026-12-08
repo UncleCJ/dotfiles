@@ -6,7 +6,9 @@ listed with their source but kept only on the machine, in the git-ignored `local
 
 ## Shell and text
 
-- [tsv.md](tsv.md): tab-separated files from the shell (cut, awk, sort, grep, join, Python's csv)
+- [shell-idioms.md](shell-idioms.md): shell idioms and building blocks: items and streams,
+  subshells, quoting over ssh, jq and yq, parameter expansion, and when a one-liner should
+  become a script; TSV from the shell (cut, awk, sort, join, Python's csv)
 - [bash-devhints.pdf](bash-devhints.pdf): Bash scripting, from [devhints.io](https://devhints.io/bash)
 - GNU coreutils, by Peteris Krumins ([catonmat.net](https://catonmat.net/gnu-coreutils-cheat-sheet)), *local*
 - Regular expressions, by Dave Child
