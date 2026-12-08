@@ -160,6 +160,13 @@ dependent on one heavily customized shell.
 - Text from images (Dec 2026): `ocr IMAGE...` prints the text Apple's Vision reads in an image,
   offline, so agents read screenshots and showcase frames as text instead of viewing them
   (fewer tokens). Compiled on first use and cached in `~/.cache/ocr`.
+- What is in images (Dec 2026): `look IMAGE...`, a sibling of `ocr` on the same Vision
+  framework: text, rectangles, shapes (lines, triangles, quads, polygons), barcodes, scene labels,
+  faces, people, animals, salient regions, horizon, and paragraphs and tables (macOS 26). One
+  line per finding or `--json`, boxes as in `ocr --json`. A compact summary to hand an agent
+  instead of the image; geometry, not meaning (which box an arrow joins is still the agent's
+  part). Tried on the Mac with a drawn diagram and a QR code; box and arrow touching merge into
+  one outline. Cached in `~/.cache/look`; a fresh build's first run takes about 50 s.
 - QR codes (Dec 2026): `qr TEXT` prints a QR code in the terminal, `qr -o FILE.png TEXT` writes
   one to print (a uv script with segno, pure Python: no Homebrew package). Tried on the Mac.
 - Adoption (Dec 2026): `~/.config/shell/habits` lists old habits and their replacements. zsh

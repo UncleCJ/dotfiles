@@ -1,0 +1,353 @@
+#!/bin/sh
+# look: describe what is in images, read on-device by macOS's Vision framework (offline).
+#   look [FEATURE...] [--json] IMAGE...    PNG, JPEG, HEIC, TIFF
+#   Features (with none given: --text --rects --barcodes --labels):
+#     --text       text lines, read as ocr reads them
+#     --rects      rectangles (boxes, cards, screens, paper), with their four corners
+#     --shapes     outlines simplified to line, triangle, quad, polygon or curve
+#     --barcodes   QR, EAN, DataMatrix, PDF417 and others, with the decoded payload
+#     --labels     what the whole image shows: up to 10 of ~1300 classes, no boxes
+#     --faces --people --animals    boxes; animals are cats and dogs
+#     --salient    boxes around whatever stands out, unnamed
+#     --horizon    tilt of the horizon, in degrees
+#     --doc        paragraphs, and tables cell by cell (macOS 26 or later)
+#     --all        all of the above
+#   Text output: one line per finding, "KIND x y w h detail"; with several images, each
+#   is headed "==> IMAGE <==". --json: one array, an object per image in argument order:
+#   {path, width, height, and a key per feature}; an image that fails is {path, error}.
+#   Boxes are [x, y, w, h] and points [x, y], 0-1 of the upright image, origin top-left,
+#   as in ocr --json, so the two overlay. Photos are read upright (EXIF).
+# Shapes come from Vision's contours (dark on light), simplified to polygons. They suit
+# diagrams, screenshots and scans; on photos they are noisy. Text, image borders and
+# near-duplicates (a box's inner and outer edge) are dropped. Tuning is at the top of the Swift.
+# Text: accurate level, English and Swedish, no language correction, as in ocr.
+# The Swift below is compiled on first use to ~/.cache/look/look-HASH, rebuilt when it changes.
+# The first run of a fresh build takes about 50 s (macOS 27); later runs about 0.2 s.
+set -eu
+
+[ $# -gt 0 ] && [ "$1" != -h ] && [ "$1" != --help ] || { sed -n '3,19s/^# \{0,1\}//p' "$0" >&2; exit 2; }
+
+dir=${XDG_CACHE_HOME:-$HOME/.cache}/look
+src=$(sed -n "/^: <<'__SWIFT__'$/,/^__SWIFT__$/{//!p}" "$0")
+hash=$(printf '%s\n' "$src" | shasum | cut -c1-12)
+bin=$dir/look-$hash
+if [ ! -x "$bin" ]; then
+    mkdir -p "$dir"
+    printf '%s\n' "$src" >"$dir/look.swift"
+    echo "look: compiling (once)" >&2
+    swiftc -O -parse-as-library -o "$bin.tmp" "$dir/look.swift" && mv "$bin.tmp" "$bin"
+    find "$dir" -name 'look-*' ! -name "look-$hash" -delete
+fi
+exec "$bin" "$@"
+
+: <<'__SWIFT__'
+import Foundation
+import ImageIO
+import Vision
+import simd
+
+// Tuning for --shapes.
+let shapeEpsilon: Float = 0.005     // simplification tolerance, 0-1 of the image
+let shapeMinLength: CGFloat = 0.03  // drop shapes whose longer side is shorter than this
+let shapeMaxCorners = 12            // more corners than this after simplifying: a "curve"
+let lineMaxWidth = 12.0             // pixels: a shape this thin, and long, is a "line"
+let shapeMaxCount = 200             // keep at most this many shapes, largest first
+let darkOnLight = true              // false for light drawings on dark (dark-mode screenshots)
+
+let features = ["text", "rects", "shapes", "barcodes", "labels", "faces", "people",
+                "animals", "salient", "horizon", "doc"]
+let defaults: Set<String> = ["text", "rects", "barcodes", "labels"]
+
+func warn(_ msg: String) {
+    FileHandle.standardError.write("look: \(msg)\n".data(using: .utf8)!)
+}
+
+/// Rotation flag and upright pixel size, read from the file's metadata.
+func uprightInfo(_ url: URL) -> (orientation: CGImagePropertyOrientation, width: Int, height: Int)? {
+    guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+          let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+          let w = props[kCGImagePropertyPixelWidth] as? Int,
+          let h = props[kCGImagePropertyPixelHeight] as? Int
+    else { return nil }
+    let raw = props[kCGImagePropertyOrientation] as? UInt32 ?? 1
+    let orientation = CGImagePropertyOrientation(rawValue: raw) ?? .up
+    switch orientation {
+    case .left, .leftMirrored, .right, .rightMirrored: return (orientation, h, w)
+    default: return (orientation, w, h)
+    }
+}
+
+func rounded(_ v: CGFloat) -> Double { (Double(v) * 10000).rounded() / 10000 }
+/// Vision's 0-1 rect (origin bottom-left) as [x, y, w, h] with origin top-left.
+func box(_ b: CGRect) -> [Double] { [rounded(b.minX), rounded(1 - b.maxY), rounded(b.width), rounded(b.height)] }
+func point(_ p: CGPoint) -> [Double] { [rounded(p.x), rounded(1 - p.y)] }
+func fmt(_ v: [Double]) -> String { v.map { String(format: "%.3f", $0) }.joined(separator: " ") }
+func oneLine(_ s: String) -> String { s.replacingOccurrences(of: "\n", with: " ") }
+
+/// Share of a's area that lies inside b.
+func covered(_ a: CGRect, by b: CGRect) -> CGFloat {
+    let i = a.intersection(b)
+    guard !i.isNull, a.width * a.height > 0 else { return 0 }
+    return i.width * i.height / (a.width * a.height)
+}
+
+struct Shape { let kind: String; let box: CGRect; let points: [CGPoint] }
+
+/// Contours simplified to polygons and named by their corners; thin ones become lines.
+func shapes(in obs: VNContoursObservation, width: Int, height: Int, avoiding text: [CGRect]) -> [Shape] {
+    let w = Double(width), h = Double(height)
+    var found: [Shape] = []
+    for i in 0..<obs.contourCount {
+        guard let contour = try? obs.contour(at: i),
+              let simple = try? contour.polygonApproximation(epsilon: shapeEpsilon) else { continue }
+        let bb = contour.normalizedPath.boundingBox
+        if max(bb.width, bb.height) < shapeMinLength { continue }
+        if bb.width > 0.98 && bb.height > 0.98 { continue }                  // the image's edge
+        if text.contains(where: { covered(bb, by: $0) > 0.8 }) { continue }  // letters
+        // Corners closer than twice the tolerance are one corner (the closing point among them).
+        func near(_ a: CGPoint, _ b: CGPoint) -> Bool { hypot(a.x - b.x, a.y - b.y) < CGFloat(2 * shapeEpsilon) }
+        var pts: [CGPoint] = []
+        for p in simple.normalizedPoints.map({ CGPoint(x: CGFloat($0.x), y: CGFloat($0.y)) })
+            where pts.last.map({ !near($0, p) }) ?? true { pts.append(p) }
+        if pts.count > 2, near(pts[0], pts[pts.count - 1]) { pts.removeLast() }
+        if pts.count < 2 { continue }
+
+        // In pixels: a closed outline around a stroke has area ≈ length × width.
+        let px = pts.map { (x: Double($0.x) * w, y: Double($0.y) * h) }
+        var twiceArea = 0.0
+        for j in px.indices {
+            let a = px[j], b = px[(j + 1) % px.count]
+            twiceArea += a.x * b.y - b.x * a.y
+        }
+        var far = (a: 0, b: 0, d: 0.0)
+        for a in px.indices {
+            for b in px.indices where b > a {
+                let d = hypot(px[a].x - px[b].x, px[a].y - px[b].y)
+                if d > far.d { far = (a, b, d) }
+            }
+        }
+        let thickness = far.d > 0 ? abs(twiceArea) / 2 / far.d : 0
+        if thickness <= lineMaxWidth && thickness < 0.15 * far.d {
+            found.append(Shape(kind: "line", box: bb, points: [pts[far.a], pts[far.b]]))
+            continue
+        }
+        let n = pts.count
+        let kind = n == 3 ? "triangle" : n == 4 ? "quad" : n <= shapeMaxCorners ? "polygon" : "curve"
+        found.append(Shape(kind: kind, box: bb, points: kind == "curve" ? [] : pts))
+    }
+    found.sort { $0.box.width * $0.box.height > $1.box.width * $1.box.height }
+    // A stroke's inner edge: the same kind, inside a kept shape and not much smaller.
+    func edgeOf(_ s: Shape, _ k: Shape) -> Bool {
+        k.kind == s.kind && covered(s.box, by: k.box) > 0.9
+            && s.box.width * s.box.height > 0.6 * k.box.width * k.box.height
+    }
+    var kept: [Shape] = []
+    for s in found where !kept.contains(where: { edgeOf(s, $0) }) {
+        kept.append(s)
+        if kept.count == shapeMaxCount { break }
+    }
+    return kept
+}
+
+#if compiler(>=6.2)
+struct DocParagraph: Sendable { let text: String; let box: [Double] }
+struct DocTable: Sendable { let box: [Double]; let rows: [[String]] }
+
+@available(macOS 26.0, *)
+func readDocument(_ url: URL, _ orientation: CGImagePropertyOrientation) async throws -> ([DocParagraph], [DocTable]) {
+    let request = RecognizeDocumentsRequest()
+    var paragraphs: [DocParagraph] = [], tables: [DocTable] = []
+    for observation in try await request.perform(on: url, orientation: orientation) {
+        let doc = observation.document
+        for p in doc.paragraphs {
+            paragraphs.append(DocParagraph(text: p.transcript, box: box(p.boundingRegion.boundingBox.cgRect)))
+        }
+        for t in doc.tables {
+            let rows = t.rows.map { row in row.map { $0.content.text.transcript } }
+            tables.append(DocTable(box: box(t.boundingRegion.boundingBox.cgRect), rows: rows))
+        }
+    }
+    return (paragraphs, tables)
+}
+#endif
+
+/// Everything wanted in one image, as a JSON object and as text lines.
+func analyze(_ url: URL, _ info: (orientation: CGImagePropertyOrientation, width: Int, height: Int),
+             _ want: Set<String>) async throws -> ([String: Any], [String]) {
+    var out: [String: Any] = ["width": info.width, "height": info.height]
+    var lines: [String] = []
+    func emit(_ kind: String, _ b: [Double]?, _ detail: String = "") {
+        let k = kind.padding(toLength: 10, withPad: " ", startingAt: 0)
+        let line = k + (b.map { fmt($0) + "  " } ?? "") + detail
+        lines.append(line.trimmingCharacters(in: .whitespaces))
+    }
+    func boxes(_ key: String, _ kind: String, _ obs: [VNDetectedObjectObservation]) {
+        out[key] = obs.map { ["box": box($0.boundingBox), "confidence": rounded(CGFloat($0.confidence))] }
+        for o in obs { emit(kind, box(o.boundingBox), String(format: "%.2f", o.confidence)) }
+    }
+
+    let text = VNRecognizeTextRequest()
+    text.recognitionLevel = .accurate
+    text.recognitionLanguages = ["en-US", "sv-SE"]
+    text.usesLanguageCorrection = false
+    let rects = VNDetectRectanglesRequest()
+    rects.maximumObservations = 0
+    rects.minimumSize = 0.05
+    rects.minimumAspectRatio = 0.05
+    rects.minimumConfidence = 0.5
+    let contours = VNDetectContoursRequest()
+    contours.maximumImageDimension = 1024
+    contours.detectsDarkOnLight = darkOnLight
+    let barcodes = VNDetectBarcodesRequest()
+    let labels = VNClassifyImageRequest()
+    let faces = VNDetectFaceRectanglesRequest()
+    let people = VNDetectHumanRectanglesRequest()
+    people.upperBodyOnly = false
+    let animals = VNRecognizeAnimalsRequest()
+    let salient = VNGenerateObjectnessBasedSaliencyImageRequest()
+    let horizon = VNDetectHorizonRequest()
+
+    // Text is also read for --shapes, to drop the outlines of letters.
+    var requests: [VNRequest] = want.contains("text") || want.contains("shapes") ? [text] : []
+    let byName: [(String, VNRequest)] = [("rects", rects), ("shapes", contours), ("barcodes", barcodes),
+        ("labels", labels), ("faces", faces), ("people", people), ("animals", animals),
+        ("salient", salient), ("horizon", horizon)]
+    for (name, request) in byName where want.contains(name) { requests.append(request) }
+    if !requests.isEmpty {
+        try VNImageRequestHandler(url: url, orientation: info.orientation).perform(requests)
+    }
+
+    let textObs = text.results ?? []
+    if want.contains("text") {
+        var items: [[String: Any]] = []
+        for o in textObs {
+            guard let best = o.topCandidates(1).first else { continue }
+            items.append(["text": best.string, "confidence": rounded(CGFloat(best.confidence)), "box": box(o.boundingBox)])
+            emit("text", box(o.boundingBox), best.string)
+        }
+        out["text"] = items
+    }
+    if want.contains("rects") {
+        let obs = rects.results ?? []
+        out["rects"] = obs.map { o -> [String: Any] in
+            ["box": box(o.boundingBox), "confidence": rounded(CGFloat(o.confidence)),
+             "corners": [o.topLeft, o.topRight, o.bottomRight, o.bottomLeft].map(point)]
+        }
+        for o in obs { emit("rect", box(o.boundingBox), String(format: "%.2f", o.confidence)) }
+    }
+    if want.contains("shapes") {
+        let found = contours.results?.first.map {
+            shapes(in: $0, width: info.width, height: info.height, avoiding: textObs.map(\.boundingBox))
+        } ?? []
+        out["shapes"] = found.map { s -> [String: Any] in
+            ["kind": s.kind, "box": box(s.box), "points": s.points.map(point)]
+        }
+        for s in found {
+            let detail = s.kind == "line" ? s.points.map { fmt(point($0)) }.joined(separator: " -> ")
+                       : s.kind == "curve" ? "" : "\(s.points.count) corners"
+            emit(s.kind, box(s.box), detail)
+        }
+    }
+    if want.contains("barcodes") {
+        let obs = barcodes.results ?? []
+        func symbology(_ o: VNBarcodeObservation) -> String {
+            o.symbology.rawValue.replacingOccurrences(of: "VNBarcodeSymbology", with: "")
+        }
+        out["barcodes"] = obs.map { o -> [String: Any] in
+            ["box": box(o.boundingBox), "symbology": symbology(o), "payload": o.payloadStringValue ?? NSNull()]
+        }
+        for o in obs { emit("barcode", box(o.boundingBox), symbology(o) + "  " + oneLine(o.payloadStringValue ?? "")) }
+    }
+    if want.contains("labels") {
+        let top = (labels.results ?? []).filter { $0.confidence >= 0.1 }
+            .sorted { $0.confidence > $1.confidence }.prefix(10)
+        out["labels"] = top.map { ["label": $0.identifier, "confidence": rounded(CGFloat($0.confidence))] }
+        for l in top { emit("label", nil, String(format: "%@ %.2f", l.identifier, l.confidence)) }
+    }
+    if want.contains("faces") { boxes("faces", "face", faces.results ?? []) }
+    if want.contains("people") { boxes("people", "person", people.results ?? []) }
+    if want.contains("salient") { boxes("salient", "salient", salient.results?.first?.salientObjects ?? []) }
+    if want.contains("animals") {
+        let obs = animals.results ?? []
+        out["animals"] = obs.map { o -> [String: Any] in
+            ["box": box(o.boundingBox), "label": o.labels.first?.identifier ?? "animal",
+             "confidence": rounded(CGFloat(o.confidence))]
+        }
+        for o in obs { emit("animal", box(o.boundingBox), o.labels.first?.identifier ?? "animal") }
+    }
+    if want.contains("horizon"), let h = horizon.results?.first {
+        let degrees = Double(h.angle) * 180 / .pi
+        out["horizon"] = ["degrees": (degrees * 100).rounded() / 100]
+        emit("horizon", nil, String(format: "%.2f°", degrees))
+    }
+    if want.contains("doc") {
+        #if compiler(>=6.2)
+        if #available(macOS 26.0, *) {
+            let (paragraphs, tables) = try await readDocument(url, info.orientation)
+            out["paragraphs"] = paragraphs.map { ["text": $0.text, "box": $0.box] }
+            out["tables"] = tables.map { ["box": $0.box, "rows": $0.rows] }
+            for p in paragraphs { emit("paragraph", p.box, oneLine(p.text)) }
+            for t in tables {
+                emit("table", t.box, "\(t.rows.count) rows")
+                for row in t.rows { lines.append("  | " + row.map(oneLine).joined(separator: " | ") + " |") }
+            }
+        } else {
+            out["doc_error"] = "--doc needs macOS 26"
+            warn("--doc needs macOS 26")
+        }
+        #else
+        out["doc_error"] = "--doc needs look built with Xcode 26 (Swift 6.2)"
+        warn("--doc needs look built with Xcode 26 (Swift 6.2)")
+        #endif
+    }
+    return (out, lines)
+}
+
+@main
+struct Look {
+    static func main() async {
+        var want = Set<String>(), json = false, paths: [String] = []
+        for arg in CommandLine.arguments.dropFirst() {
+            let name = arg.hasPrefix("--") ? String(arg.dropFirst(2)) : ""
+            if arg == "--json" { json = true }
+            else if arg == "--all" { want.formUnion(features) }
+            else if features.contains(name) { want.insert(name) }
+            else if arg.hasPrefix("--") { warn("unknown option \(arg)"); exit(2) }
+            else { paths.append(arg) }
+        }
+        if want.isEmpty { want = defaults }
+        if paths.isEmpty { warn("no images given"); exit(2) }
+
+        var results: [[String: Any]] = []
+        var status: Int32 = 0
+        for path in paths {
+            func failed(_ msg: String) {
+                warn("\(path): \(msg)"); status = 1
+                if json { results.append(["path": path, "error": msg]) }
+            }
+            guard FileManager.default.isReadableFile(atPath: path) else { failed("cannot read"); continue }
+            let url = URL(fileURLWithPath: path)
+            guard let info = uprightInfo(url) else { failed("not a readable image"); continue }
+            do {
+                let (result, lines) = try await analyze(url, info, want)
+                if json {
+                    var out = result
+                    out["path"] = path
+                    results.append(out)
+                } else {
+                    if paths.count > 1 { print("==> \(path) <==") }
+                    lines.forEach { print($0) }
+                }
+            } catch {
+                failed(error.localizedDescription)
+            }
+        }
+        if json {
+            let data = try! JSONSerialization.data(withJSONObject: results, options: [.sortedKeys])
+            FileHandle.standardOutput.write(data)
+            FileHandle.standardOutput.write("\n".data(using: .utf8)!)
+        }
+        exit(status)
+    }
+}
+__SWIFT__
