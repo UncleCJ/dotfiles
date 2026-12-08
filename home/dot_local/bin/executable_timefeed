@@ -1,5 +1,5 @@
 #!/bin/sh
-# timefeed: the time, and how long CJ has been at it, for a Claude Code session.
+# timefeed: the time, and how long the user has been at it, for a Claude Code session.
 # A UserPromptSubmit hook: reads the hook's JSON (session_id) on stdin and prints, as context for
 # that prompt, the time now, the time of this session's previous prompt, and the current working
 # stretch: time since the last pause of TIMEFEED_BREAK seconds (default 900) or more. Activity is

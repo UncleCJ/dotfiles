@@ -2,7 +2,7 @@
 # /// script
 # requires-python = ">=3.11"
 # ///
-"""musicfeed: what CJ listened to on Spotify, as a few plain lines.
+"""musicfeed: what the user listened to on Spotify, as a few plain lines.
 
   musicfeed < hook.json   since this session's previous prompt (at first, the last 30 minutes):
                           runs of tracks (time span, playlist or album, track count, artists),
@@ -73,7 +73,7 @@ def feed(session: str) -> list[str]:
     playing = bool(now and now.get("is_playing") and now.get("item"))
     if not plays and not playing:
         return []
-    lines = ["CJ's Spotify since the last prompt:"]
+    lines = ["The user's Spotify since the last prompt:"]
     lines += describe_runs(plays)
     lines += describe_now(now, plays)
     return lines

@@ -1,5 +1,5 @@
 #!/bin/sh
-# termfeed: what CJ typed since the last call, for a Claude Code session.
+# termfeed: what the user typed since the last call, for a Claude Code session.
 # A UserPromptSubmit hook: reads the hook's JSON (session_id) on stdin and prints, as context
 # for that prompt, the shell commands atuin recorded since this session's previous prompt (at
 # first, the last 30 minutes), in any folder: project work often happens outside the repo.
@@ -33,5 +33,5 @@ lines=$(atuin search --after "$after" --format "{time}	{directory}	{command}" 2>
     cut -c1-200 | tail -n "$max")
 
 [ -n "$lines" ] || exit 0
-echo "CJ's terminal since the last prompt:"
+echo "The user's terminal since the last prompt:"
 printf '%s\n' "$lines"
