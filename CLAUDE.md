@@ -6,8 +6,9 @@ adds the owner's setup. Where those aren't loaded (a cloud session), read both f
 
 - The commit log is this repo's log of findings: `git log -i --grep TERM` before touching a
   tool or setting (`--grep kitty`, `--grep amiga`), `git log -S TERM` for when a line came in.
-- Plans and what is done: `ROADMAP.md`. The lessons: `showcases/README.md`. Parts others can
-  take one at a time: `recipes/`.
+- Plans: `ROADMAP.md`; what was done, by part: `CHANGELOG.md` (a done item moves there, as a
+  note under the part it changes). The lessons: `showcases/README.md`. Parts others can take one
+  at a time: `recipes/`.
 - Render lessons against this checkout, not the main one:
   `DOTFILES_SOURCE=$PWD/../home tape render NAME` from `showcases/`.
 - Portable and shareable: the repo aims at macOS, Linux and Windows (WSL) and at use by others.
