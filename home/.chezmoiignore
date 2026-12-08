@@ -7,10 +7,20 @@
 .config/nvim
 {{ end }}
 {{ if not .personal }}
+# One person's setup: Claude Code layer, kitty look, feeds about their day, medicine reminders
 .claude
 .config/kitty
 .local/bin/musicfeed
 .local/bin/termfeed
+.local/bin/timefeed
+.local/bin/refill
+Library/LaunchAgents/se.unclecj.spotify-recent.plist
+{{ end }}
+{{ if ne .chezmoi.os "darwin" }}
+# macOS only: Vision (ocr), Reminders (refill), launchd agents
+.local/bin/ocr
+.local/bin/refill
+Library
 {{ end }}
 {{ if eq .chezmoi.os "windows" }}
 # Native Windows: use WSL for the shell setup

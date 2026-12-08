@@ -75,8 +75,10 @@ chezmoi diff
 `chezmoi init` asks three questions once and keeps the answers in
 `~/.config/chezmoi/chezmoi.toml` (run it again to change them): vi keys
 and Vim/Neovim, or nano, arrows and Emacs-style line editing; a minimal
-or full Brewfile; and whether to include CJ's own setup (Claude
-preferences, Spotify and termfeed tools, kitty).
+or full Brewfile; and whether to include the owner's own setup (the
+Claude Code layer, the prompt feeds, medicine reminders, kitty). Tools
+that need macOS (`ocr`, `refill`, launchd agents) are left out elsewhere;
+the AI ground rules in `~/.config/agents/` come with every install.
 
 Already using chezmoi? Keep your existing checkout and copy over the bits
 you want. You don't need a second checkout just to borrow an alias.
