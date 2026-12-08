@@ -6,7 +6,9 @@
 
   refill [status]              what is on hand, when it runs out, what to do next
   refill sync [-n]             make the Reminders list match (-n: only show the changes)
-  refill fill MED QTY [DATE] [--left N]   log a pickup (N: withdrawals left, from the receipt)
+  refill fill MED QTY [DATE] [--left N] [--earliest DATE]
+                               log a pickup; from the receipt: N withdrawals left, and the
+                               earliest date of the next one
   refill prescribed MED FILLS [DATE]      log a new prescription with FILLS withdrawals
 
 The state is one plain TOML file, $REFILL_STATE (default
@@ -15,9 +17,9 @@ The state is one plain TOML file, $REFILL_STATE (default
 
   [settings]
   list = "Mediciner"      # the Reminders list refill owns
-  pickup_lead = 7         # remind to pick up this many days before running out
   renew_lead = 21         # remind to renew this many days before running out
-  earliest = 0.67         # a new pickup is allowed once this share of the last one is used
+  earliest = 0.67         # a new pickup is allowed once this share of the last one is used,
+                          # unless the pickup gives its own `earliest` date
 
   [med.sleep]
   name = "Sleep aid 5 mg"
@@ -33,10 +35,12 @@ The state is one plain TOML file, $REFILL_STATE (default
   med = "sleep"
   date = 2026-11-02
   qty = 30
+  earliest = 2026-11-22  # optional: the receipt's "nästa uttag tidigast"
 
-Supply is chained: a pickup adds to whatever is left of the previous one. Reminders refill
-creates carry `refill:MED:KIND:DUE` in their notes; it only ever touches those, and doesn't
-recreate one you ticked off. Unvalidated: the `earliest` share (pharmacies show the real
+Supply is chained: a pickup adds to whatever is left of the previous one. The pickup reminder
+falls on the earliest date a new pickup is allowed; the renewal reminder renew_lead days before
+running out. Reminders refill creates carry `refill:MED:KIND:DUE` in their notes; it only
+ever touches those, and doesn't recreate one you ticked off. Unvalidated: the `earliest` share (pharmacies show the real
 date; narcotics have stricter rules), and that prescriptions expire after a year.
 """
 
@@ -50,7 +54,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 DEFAULT_STATE = "~/Documents/angeltech/private/medication.toml"
-SETTINGS = {"list": "Mediciner", "pickup_lead": 7, "renew_lead": 21, "earliest": 0.67}
+SETTINGS = {"list": "Mediciner", "renew_lead": 21, "earliest": 0.67}
 
 
 @dataclass
@@ -120,7 +124,8 @@ def apply_fill(med, e, earliest_share):
         return
     days = (med.on_hand(date) + qty) / med.per_day
     med.runout = date + dt.timedelta(days=round(days))
-    med.earliest = date + dt.timedelta(days=round(qty / med.per_day * earliest_share))
+    estimate = date + dt.timedelta(days=round(qty / med.per_day * earliest_share))
+    med.earliest = e.get("earliest", estimate)
 
 
 def append(path, text):
@@ -137,9 +142,7 @@ def reminders(meds, settings):
         if not med.runout:
             continue
         if med.left > 0:
-            due = max(
-                med.earliest, med.runout - dt.timedelta(days=settings["pickup_lead"])
-            )
+            due = med.earliest
             out.append(
                 Reminder(
                     f"Hämta ut {med.name}",
@@ -283,10 +286,8 @@ def main(argv):
 
 
 def log_event(path, cmd, args):
-    left = None
-    if "--left" in args:
-        i = args.index("--left")
-        left, args = args[i + 1], args[:i] + args[i + 2 :]
+    left, args = take_option(args, "--left")
+    earliest, args = take_option(args, "--earliest")
     if len(args) < 2:
         sys.exit(__doc__)
     _, meds = load(path)
@@ -296,8 +297,18 @@ def log_event(path, cmd, args):
     text = f'[[{cmd}]]\nmed = "{args[0]}"\ndate = {date}\n{field} = {int(args[1])}\n'
     if left is not None:
         text += f"left = {int(left)}\n"
+    if earliest is not None:
+        text += f"earliest = {dt.date.fromisoformat(earliest)}\n"
     append(path, text)
     print(f"logged: {cmd} {args[0]} {args[1]} on {date}")
+
+
+def take_option(args, flag):
+    """Remove `flag VALUE` from args; return the value (or None) and the rest."""
+    if flag not in args:
+        return None, args
+    i = args.index(flag)
+    return args[i + 1], args[:i] + args[i + 2 :]
 
 
 if __name__ == "__main__":
