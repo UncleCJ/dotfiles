@@ -1,0 +1,396 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["matplotlib>=3.8"]
+# ///
+"""diagram: render a flowchart or a plot to an image, and print the image's path.
+
+  diagram SOURCE...         render each; SOURCE is a file, - for stdin, or the text itself
+  diagram -o OUT SOURCE     write OUT instead (.png, .svg or .pdf, by suffix)
+  diagram -s SOURCE         also show it: inline in kitty, else the system viewer
+  diagram -k bar DATA       plot kind for data: line (default), bar or scatter
+
+What a SOURCE is, by suffix or else by its first words:
+  .mmd .mermaid   Mermaid (flowchart, sequenceDiagram, ...), as GitHub and GitLab render it
+  .dot .gv        Graphviz (digraph { ... })
+  A -> B -> C     shorthand: Graphviz edges without the digraph { } around them
+  .csv .tsv .txt  numbers in columns: the first is x, each other a line; a header row names them
+  .py             a matplotlib script; each figure it leaves open is saved
+  .md             each ```mermaid and ```dot block, as NAME-1.png, NAME-2.png, ...
+
+Output goes beside a file SOURCE (x.mmd -> x.png); text and stdin go to the temp folder.
+PNG by default: agents can view it and `ocr` can read it. Uses mmdc (mermaid-cli, with an
+installed Chrome) and dot (graphviz); plots use matplotlib, which uv fetches on first run.
+"""
+
+import argparse
+import hashlib
+import os
+import re
+import runpy
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+MERMAID_HEADERS = [
+    "flowchart",
+    "graph",
+    "sequenceDiagram",
+    "classDiagram",
+    "stateDiagram",
+    "stateDiagram-v2",
+    "erDiagram",
+    "journey",
+    "gantt",
+    "pie",
+    "quadrantChart",
+    "requirementDiagram",
+    "gitGraph",
+    "C4Context",
+    "C4Container",
+    "C4Component",
+    "C4Dynamic",
+    "C4Deployment",
+    "mindmap",
+    "timeline",
+    "zenuml",
+    "sankey-beta",
+    "xychart-beta",
+    "block-beta",
+    "packet-beta",
+    "kanban",
+    "architecture-beta",
+    "radar-beta",
+    "treemap-beta",
+]
+SUFFIX_KIND = {
+    ".mmd": "mermaid",
+    ".mermaid": "mermaid",
+    ".dot": "dot",
+    ".gv": "dot",
+    ".csv": "data",
+    ".tsv": "data",
+    ".txt": "data",
+    ".dat": "data",
+    ".py": "python",
+    ".md": "markdown",
+}
+FENCE_KIND = {"mermaid": "mermaid", "dot": "dot", "graphviz": "dot"}
+FORMATS = {".png", ".svg", ".pdf"}
+
+
+class Failure(Exception):
+    """A source that could not be rendered; the message says why."""
+
+
+def main(argv):
+    args = parse_args(argv)
+    if args.output and len(args.sources) > 1:
+        return usage("-o takes one SOURCE")
+    status = 0
+    for source in args.sources:
+        try:
+            for out in render_source(source, args):
+                print(out)
+                if args.show:
+                    show(out)
+        except Failure as err:
+            name = source if len(source) <= 40 and "\n" not in source else "text"
+            print(f"diagram: {name}: {err}", file=sys.stderr)
+            status = 1
+    return status
+
+
+def parse_args(argv):
+    parser = argparse.ArgumentParser(prog="diagram", add_help=False)
+    parser.add_argument("-o", "--output")
+    parser.add_argument("-s", "--show", action="store_true")
+    parser.add_argument("-k", "--kind", choices=["line", "bar", "scatter"], default="line")
+    parser.add_argument("-h", "--help", action="store_true")
+    parser.add_argument("sources", nargs="*")
+    args = parser.parse_args(argv)
+    if args.help:
+        print(__doc__.strip(), file=sys.stderr)
+        sys.exit(0)
+    if not args.sources:
+        if sys.stdin.isatty():
+            sys.exit(usage("no SOURCE"))
+        args.sources = ["-"]
+    return args
+
+
+def usage(msg):
+    print(
+        f"diagram: {msg}\nusage: diagram [-o OUT] [-s] [-k KIND] SOURCE...  (-h for more)",
+        file=sys.stderr,
+    )
+    return 2
+
+
+# Reading a source
+
+
+def render_source(source, args):
+    """Render one SOURCE; return the paths written."""
+    text, path = read_source(source)
+    kind = SUFFIX_KIND.get(path.suffix.lower()) if path else None
+    kind = kind or sniff(text)
+    if kind == "markdown":
+        return render_markdown(text, path, args)
+    out = output_path(args.output, path, text)
+    return RENDERERS[kind](text, out, args, path) or [out]
+
+
+def read_source(source):
+    """The text, and the file it came from (None for stdin or literal text)."""
+    if source == "-":
+        return sys.stdin.read(), None
+    path = Path(source)
+    if path.is_file():
+        return path.read_text(), path
+    if "\n" in source or " " in source or "->" in source:
+        return source, None
+    raise Failure("no such file")
+
+
+def sniff(text):
+    first = first_word(text)
+    if first in MERMAID_HEADERS or first.startswith("---"):
+        return "mermaid"
+    if re.match(r"\s*(strict\s+)?(di)?graph\b[^{]*\{", text, re.IGNORECASE):
+        return "dot"
+    if "->" in text:
+        return "edges"
+    if is_table(text):
+        return "data"
+    raise Failure("not Mermaid, Graphviz, edges or numbers; name the file with a suffix")
+
+
+def first_word(text):
+    for line in text.splitlines():
+        line = line.strip()
+        if line and not line.startswith("%%"):
+            return line.split()[0].rstrip(";")
+    return ""
+
+
+def output_path(requested, source_path, text, index=None):
+    if requested:
+        out = Path(requested)
+        if out.suffix.lower() not in FORMATS:
+            raise Failure(f"-o wants one of {', '.join(sorted(FORMATS))}")
+        return out
+    suffix = f"-{index}.png" if index else ".png"
+    if source_path:
+        return source_path.with_name(source_path.stem + suffix)
+    digest = hashlib.sha1(text.encode()).hexdigest()[:10]
+    return Path(tempfile.gettempdir()) / f"diagram-{digest}{suffix}"
+
+
+# Renderers: each writes OUT from TEXT, or returns the paths it wrote instead
+
+
+def render_mermaid(text, out, args, path):
+    mmdc = need("mmdc", "mermaid-cli")
+    with tempfile.TemporaryDirectory() as tmp:
+        src = Path(tmp) / "in.mmd"
+        src.write_text(text)
+        run([mmdc, "--quiet", "-i", src, "-o", out, "-b", "white", "-s", "2"], env=chrome_env())
+
+
+def chrome_env():
+    """mmdc drives a headless Chrome; point it at an installed one unless it has its own."""
+    env = dict(os.environ)
+    if "PUPPETEER_EXECUTABLE_PATH" in env or Path.home().joinpath(".cache/puppeteer").is_dir():
+        return env
+    candidates = [
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "/Applications/Chromium.app/Contents/MacOS/Chromium",
+    ]
+    candidates += [shutil.which(n) or "" for n in ("google-chrome", "chromium", "chromium-browser")]
+    for chrome in candidates:
+        if chrome and Path(chrome).exists():
+            env["PUPPETEER_EXECUTABLE_PATH"] = chrome
+            return env
+    raise Failure(
+        "mmdc needs Chrome: install it, or `npx puppeteer browsers install chrome-headless-shell`"
+    )
+
+
+def render_dot(text, out, args, path):
+    dot = need("dot", "graphviz")
+    run([dot, f"-T{out.suffix[1:]}", "-Gdpi=150", "-o", out], stdin=text)
+
+
+def render_edges(text, out, args, path):
+    """`A -> B -> C; B -> D` (lines or semicolons) as a left-to-right digraph of boxes."""
+    body = "\n".join(f"  {stmt.strip()};" for stmt in re.split(r"[;\n]", text) if stmt.strip())
+    wrapped = f'digraph {{\n  rankdir=LR; node [shape=box, fontname="Helvetica"];\n{body}\n}}\n'
+    render_dot(wrapped, out, args, path)
+
+
+def render_data(text, out, args, path):
+    header, rows = parse_table(text)
+    plt = pyplot()
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    if len(rows[0]) == 1:
+        header, rows = ["", header[0]], [[i, row[0]] for i, row in enumerate(rows)]
+    xs = [row[0] for row in rows]
+    series = list(zip(*(row[1:] for row in rows)))
+    width = 0.8 / len(series)
+    for i, (name, ys) in enumerate(zip(header[1:], series)):
+        if args.kind == "bar":
+            ax.bar([j + i * width for j in range(len(xs))], ys, width, label=name)
+        elif args.kind == "scatter":
+            ax.scatter(xs, ys, label=name, s=12)
+        else:
+            ax.plot(xs, ys, label=name)
+    if args.kind == "bar":
+        ax.set_xticks([j + width * (len(series) - 1) / 2 for j in range(len(xs))], xs)
+    ax.set_xlabel(header[0])
+    if len(series) > 1:
+        ax.legend()
+    else:
+        ax.set_ylabel(header[1])
+    if path:
+        ax.set_title(path.stem)
+    ax.grid(alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(out, dpi=150)
+
+
+def parse_table(text):
+    """Rows split on tabs, commas or spaces; a non-numeric first row is the header."""
+    lines = [ln for ln in text.splitlines() if ln.strip() and not ln.startswith("#")]
+    if not lines:
+        raise Failure("no data")
+    sep = "\t" if "\t" in lines[0] else "," if "," in lines[0] else None
+    cells = [[c.strip() for c in ln.split(sep)] for ln in lines]
+    header = None
+    if not all(map(is_number, cells[0][1:] or cells[0])):
+        header, cells = cells[0], cells[1:]
+    if not cells:
+        raise Failure("no rows of data")
+    width = len(cells[0])
+    header = header or [f"col{i + 1}" for i in range(width)]
+    rows = [[number_or_label(c) for c in row] for row in cells if len(row) == width]
+    if not rows:
+        raise Failure("no rows of data")
+    return header, rows
+
+
+def is_table(text):
+    """Rows of numbers, but for a header row and a first column of labels."""
+    try:
+        _, rows = parse_table(text)
+    except Failure:
+        return False
+    return all(isinstance(v, float) for row in rows for v in row[1:] or row)
+
+
+def is_number(cell):
+    try:
+        float(cell)
+        return True
+    except ValueError:
+        return False
+
+
+def number_or_label(cell):
+    return float(cell) if is_number(cell) else cell
+
+
+def render_python(text, out, args, path):
+    """Run a matplotlib script headless and save the figures it leaves open."""
+    plt = pyplot()
+    plt.show = lambda *a, **k: None
+    script = path or Path(tempfile.gettempdir()) / "diagram-stdin.py"
+    if not path:
+        script.write_text(text)
+    runpy.run_path(str(script), run_name="__main__")
+    numbers = plt.get_fignums()
+    if not numbers:
+        raise Failure("the script left no figure open")
+    outs = []
+    for i, number in enumerate(numbers, 1):
+        target = out if len(numbers) == 1 else out.with_name(f"{out.stem}-{i}{out.suffix}")
+        plt.figure(number).savefig(target, dpi=150, bbox_inches="tight")
+        outs.append(target)
+    plt.close("all")
+    return outs
+
+
+def render_markdown(text, path, args):
+    """Each ```mermaid or ```dot block, numbered in order."""
+    blocks = re.findall(r"^```(\w+)[^\n]*\n(.*?)^```", text, re.MULTILINE | re.DOTALL)
+    blocks = [(FENCE_KIND[lang], body) for lang, body in blocks if lang in FENCE_KIND]
+    if not blocks:
+        raise Failure("no ```mermaid or ```dot blocks")
+    if args.output and len(blocks) > 1:
+        raise Failure("-o takes a single block; this file has several")
+    outs = []
+    for i, (kind, body) in enumerate(blocks, 1):
+        out = output_path(args.output, path, text, index=None if args.output else i)
+        outs += RENDERERS[kind](body, out, args, path) or [out]
+    return outs
+
+
+RENDERERS = {
+    "mermaid": render_mermaid,
+    "dot": render_dot,
+    "edges": render_edges,
+    "data": render_data,
+    "python": render_python,
+}
+
+
+# Helpers
+
+
+def pyplot():
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    return plt
+
+
+def need(command, package):
+    found = shutil.which(command)
+    if not found:
+        raise Failure(f"needs {command}: install {package} (in the maximal Brewfile)")
+    return found
+
+
+def run(cmd, stdin=None, env=None):
+    result = subprocess.run(
+        [str(c) for c in cmd], check=False, input=stdin, env=env, capture_output=True, text=True
+    )
+    if result.returncode:
+        raise Failure(without_trace(result.stderr or result.stdout) or f"{cmd[0]} failed")
+
+
+def without_trace(message):
+    """The error without the JavaScript stack trace mmdc appends to it."""
+    lines = message.strip().splitlines()
+    for i, line in enumerate(lines):
+        if re.match(r"\s*at |\w+\.\w+ \(", line):
+            return "\n".join(lines[:i])
+    return "\n".join(lines)
+
+
+def show(out):
+    """Inline in kitty when on a terminal, else the system's viewer."""
+    if out.suffix == ".png" and os.environ.get("KITTY_WINDOW_ID") and sys.stdout.isatty():
+        subprocess.run(["kitten", "icat", "--align", "left", str(out)], check=False)
+    elif shutil.which("open"):
+        subprocess.run(["open", str(out)], check=False)
+    elif shutil.which("xdg-open"):
+        subprocess.run(["xdg-open", str(out)], check=False)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

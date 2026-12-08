@@ -32,6 +32,10 @@ CLAUDE.md adds its specifics and wins where they differ.
   colour, or when the geometry isn't enough (which box an arrow joins). Leave screen capture
   alone (`screencapture` asks for recording permission). Projects with their own OCR stage
   keep it.
+- Diagrams and plots: `diagram SOURCE` (Mermaid, Graphviz or `A -> B` text, CSV columns,
+  a matplotlib script, or a Markdown file's ```mermaid blocks) writes a PNG beside it and
+  prints its path; `-o x.svg` for another format. Prefer Mermaid in Markdown: GitHub and
+  GitLab render it.
 - The default Python environment (`python`, `jupyter lab` outside projects) is the uv project
   in `~/Documents/dotfiles/python`, built in `~/.local/share/python-default`; change it with
   `pyadd` / `pyrm` / `pyup`.

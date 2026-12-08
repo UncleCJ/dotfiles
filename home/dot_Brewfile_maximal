@@ -99,6 +99,8 @@ brew "libsigrok"
 brew "libsigrokdecode"
 # Multiple Arcade Machine Emulator
 brew "mame"
+# CLI for Mermaid library
+brew "mermaid-cli"
 # Python implementation for microcontrollers and constrained systems
 brew "micropython"
 # Menu-driven communications program

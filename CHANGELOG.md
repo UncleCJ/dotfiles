@@ -6,6 +6,11 @@ are noted under it rather than listed again. The commit log has the detail and t
 
 ## 2026-12-08
 
+- **diagram**: flowcharts and plots to a PNG beside the source, its path printed, for agents
+  to view or `ocr`: Mermaid (as GitHub and GitLab render it), Graphviz and an `A -> B`
+  shorthand, numbers in columns, matplotlib scripts, and each ```mermaid and ```dot block of a
+  Markdown file. `-o` for SVG/PDF, `-s` to show it (kitty inline). mermaid-cli joined the
+  maximal Brewfile.
 - **look**: what macOS's Vision finds in an image (text, rectangles, shapes, barcodes, scene
   labels, faces, salient regions, paragraphs and tables), one line per finding or `--json`. A
   sibling of `ocr`, for handing an agent a summary instead of the picture.
