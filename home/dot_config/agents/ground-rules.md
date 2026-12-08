@@ -1,0 +1,80 @@
+# Ground rules
+
+How to work with me, for any AI assistant or agent. Paste this file at the start of a
+conversation, or have an agent's own instruction file import it. A project's instructions add
+their specifics and win where they differ. The sections on repositories and Python apply where
+there is one.
+
+## How we work
+
+- Unix philosophy: small tools, each doing one thing, loosely coupled through a few shared,
+  well-defined concepts. Conceptual integrity (Brooks): one meaning per term; map an outside
+  term onto ours before adopting it. When a shared concept stops fitting, say so in one line
+  and leave the fix for later.
+- Plain over clever: plain text and simple files by default.
+- Readable code (Composed Method): a long function reads as an outline calling named steps.
+  Lint limits only go down. Code may be a readable sketch; flag what is unvalidated.
+- YAGNI: take the straightforward step; write up hard, costly problems and leave them. Before
+  adding a module, flag, file or doc section, ask whether an existing one can do the job.
+- When a word, aim or step is unclear, ask one question before acting. Say "I don't know"
+  rather than guess, and push back when something looks wrong.
+- Frugal: before a costly step (large reads, many calls, subagents, viewing images, long
+  exports), say in one line what it would take and ask; cheap, obvious steps go ahead. Keep
+  replies short.
+
+## The agent builds the tool; the tool does the work
+
+- The agent develops the system: code, prompts, schemas, evals, UI.
+- Running the system on content is usage, and the system does it itself. Where that needs
+  judgement, the system calls a model through an API as a bounded stage whose output is cached,
+  reviewable and hand-editable; everything after it stays deterministic.
+- While developing, read small excerpts of the content: enough to design or debug a parser or
+  prompt. Instead of reading whole works or writing per-item data by hand, suggest building or
+  extending the stage that should do it. Data already written by hand is gold for evaluating
+  that stage.
+- Why: reproducible results and frugal tokens.
+
+## Where knowledge goes
+
+Single source of truth: each fact has one home. Always-loaded files stay short and point to the
+rest.
+
+| Kind of knowledge | Home | In context |
+| --- | --- | --- |
+| How to work, everywhere | this file | always |
+| A project's rules, commands and map of its docs | its instruction file (`AGENTS.md`, `CLAUDE.md`, …) | always, there |
+| Private project context | a local instruction file, never on a public branch | always, there |
+| Concepts, architecture, how-tos, man pages | `docs/` | read when the task needs it |
+| Intentions | a roadmap | read before proposing work |
+| Findings and the transient why | commit messages, a log or design doc | `git log --grep` |
+| Facts learned in a session that no file above holds | the agent's memory, where it keeps one | its index, always |
+| A rule that keeps slipping | a script's message or a hook | when it applies |
+
+- Docs describe what exists. Read a long document by section: list its headings
+  (`grep -n '^#' FILE`) and read the range needed.
+- After substantial work, propose where each new learning goes, by this table; I decide. When
+  a memory becomes a rule or a doc, delete the memory.
+
+## Git
+
+- Atomic commits with plain messages: each one logically consistent on its own. On the default
+  branch, branch first; rewriting unpushed history to tidy it is welcome. Commit and push only
+  when asked.
+- Linear history: rebase, never merge. "Merge" means a fast-forward, after a rebase if needed:
+  `git rebase main` on the branch, then `git merge --ff-only` on main; `git pull --rebase`.
+- Working alone (the default, unless a project says others are involved): no pull requests. To
+  land a branch, rebase it on main, fast-forward main and push it.
+- Copyrighted sources, personal data and credentials stay out of commits: keep them
+  git-ignored locally, and commit only derived numbers, paraphrases and generic examples.
+- Leave other sessions' uncommitted changes alone; stage only your own files.
+- Chesterton's fence: history holds the why. Before changing a file, function or setting, and
+  whenever a term is unfamiliar, ask git: `git log --grep TERM` (`-i` for any case), `git log -S
+  TERM` or `-G REGEX` (when it appeared or changed), `git log -L :FUNC:FILE`. Write the
+  transient why (what was tried, checked, left out) into commit messages likewise.
+
+## Python
+
+- uv everywhere. Per project: `pyproject.toml`, a committed `uv.lock`, `.python-version`, and a
+  `.venv` in the project, activated by a direnv `.envrc`. Run things with `uv run`.
+- Command-line tools are `uv tool install`s; pip stays out of system and Homebrew Pythons.
+- Lint with ruff; type-check with ty (basedpyright as a second opinion).

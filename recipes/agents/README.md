@@ -1,23 +1,33 @@
-# Claude Code ground rules
+# Ground rules for an AI agent
 
 A coding agent starts every session knowing nothing about you. The model's weights don't change
 when you talk to it, and the tool's "memory" is just the conversation, re-read on each turn. What
 carries over from one session to the next is what you write down and load again. This page is
-about writing that down well: one person's preferences file for Claude Code,
-[dot_claude/CLAUDE.md](../../home/dot_claude/CLAUDE.md) (installed as `~/.claude/CLAUDE.md`),
-and the files around it in a handful of repositories. Each section is checked against
-[Augmented Coding Patterns](https://ai-coding-patterns.dev/), a collection of patterns,
-anti-patterns and obstacles for working with LLMs. *Italic* names below are entries there.
+about writing that down well, in two files:
+
+- [ground-rules.md](../../home/dot_config/agents/ground-rules.md) (installed as
+  `~/.config/agents/ground-rules.md`): how to work, for any assistant or agent. It names no
+  person, tool or machine, so it can be pasted into a conversation with an AI that has no access
+  to files.
+- [CLAUDE.md](../../home/dot_claude/CLAUDE.md) (installed as `~/.claude/CLAUDE.md`, with the
+  personal setup only): imports the ground rules and adds what is specific to one person's
+  machines and to Claude Code: prompt hooks, local helpers, macOS quirks.
+
+Each section below is checked against [Augmented Coding Patterns](https://ai-coding-patterns.dev/),
+a collection of patterns, anti-patterns and obstacles for working with LLMs. *Italic* names
+below are entries there.
 
 ## Try it
 
-The file is plain Markdown. Copy it to `~/.claude/CLAUDE.md`, delete the sections that describe
-one person's machine and feeds ("What I just did", "This Mac"), and keep the rest for a week. Or
-read just one section, "Where knowledge goes", into a session and ask the agent to sort a
-project's notes by it.
+- **Any AI chat:** paste the ground rules as the first message (`pbcopy <
+  ~/.config/agents/ground-rules.md` on a Mac, or copy the raw file from GitHub). The sections on
+  Git and Python apply only where there is a repository.
+- **Claude Code:** start `~/.claude/CLAUDE.md` with the line `@~/.config/agents/ground-rules.md`
+  and add your own machine below it.
+- **Other agents** read a file under their own name (`AGENTS.md`, `GEMINI.md`); point it at the
+  same file, or import it where the agent supports imports.
 
-Other agents read the same kind of file under their own name (`AGENTS.md`, `GEMINI.md`); a
-symlink can share one file between them.
+Keep it for a week, then delete what you never missed.
 
 ## Two operations
 
@@ -27,25 +37,26 @@ a long conversation fades from the start (*Context Rot*): instructions given ear
 followed long before the context window is full. So you reset often, and anything worth keeping
 has to live in a file (*Knowledge Document*) that the next session loads.
 
-Claude Code loads some files by itself: `~/.claude/CLAUDE.md` for every project, then the
-project's `CLAUDE.md` and a private `CLAUDE.local.md`. These are *Ground Rules*: always in
+Agents load some files by themselves. Claude Code, for one, reads `~/.claude/CLAUDE.md` for
+every project, then the project's `CLAUDE.md` and a private `CLAUDE.local.md`; other agents
+have `AGENTS.md` or their own name. These are *Ground Rules*: always in
 context, so they have to be short. Everything else is a *Reference Doc*, loaded only when a task
 needs it.
 
 ## One home for each fact
 
-The preferences file holds a routing table. Each kind of knowledge has one home, and the
+The ground rules hold a routing table. Each kind of knowledge has one home, and the
 always-loaded files point to the rest:
 
 | Kind of knowledge | Home | In context |
 | --- | --- | --- |
-| How to work, in every project | `~/.claude/CLAUDE.md` | always |
-| A project's rules, commands and map of its docs | its `CLAUDE.md` | always, there |
-| Private project context | its `CLAUDE.local.md` | always, there |
+| How to work, everywhere | the ground rules | always |
+| A project's rules, commands and map of its docs | its instruction file (`AGENTS.md`, `CLAUDE.md`) | always, there |
+| Private project context | a local instruction file (`CLAUDE.local.md`) | always, there |
 | Concepts, architecture, how-tos, man pages | `docs/` | when the task needs it |
 | Intentions | a roadmap | before proposing work |
 | Findings and the transient why | commit messages, a log or design doc | `git log --grep` |
-| Facts learned in a session that no file above holds | auto-memory | its index, always |
+| Facts learned in a session that no file above holds | the agent's memory, where it keeps one | its index, always |
 | A rule that keeps slipping | a script's message or a hook | when it applies |
 
 This is *Knowledge Composition* applied across layers: small files with one job, so a session
@@ -54,6 +65,11 @@ use. Long documents get headings, so they can be read a section at a time (`grep
 the `grepsection` helper in this repository). And a project's `CLAUDE.md` is mostly a map:
 which document to read before which kind of task ("the privacy workflow before any commit", "a
 tool's man page before running it").
+
+The same split runs between the two files of this recipe. What holds for any agent and any
+machine goes in the ground rules; what names a tool, a hook, a path or an operating system goes
+in the agent's own file. That keeps the ground rules pasteable anywhere, and keeps the machine
+details from being read as rules where they don't apply.
 
 Private context gets the same treatment as public. In a repository whose structure is public and
 whose content is not, `CLAUDE.local.md` and the private folder live on a separate line of
@@ -68,9 +84,10 @@ a separate decisions file.
 
 **Name it.** *Semantic Anchors*: a well-known name activates a whole method more reliably than a
 paragraph describing it. The collection reports a model scoring near zero on a technique
-described without its name and near perfect once named. So the file says "YAGNI", "Composed
-Method", "Unix philosophy" and "conceptual integrity (Brooks)", each with a short gloss saying
-how it is meant here. The reverse also holds: a word coined between you and the agent has no
+described without its name and near perfect once named. So the ground rules say "YAGNI",
+"Composed Method", "Unix philosophy", "conceptual integrity (Brooks)", "single source of
+truth", "atomic commits" and "Chesterton's fence" (look up why a thing is there before removing
+it), each with a short gloss saying how it is meant here. The reverse also holds: a word coined between you and the agent has no
 training behind it, so it needs a recorded definition before it can be used as shorthand.
 
 **Say what to do.** *Negative Bleedthrough*: "don't mention X" puts X in the room. Phrase a rule

@@ -233,12 +233,15 @@ dependent on one heavily customized shell.
 - Done (Dec 2026): `~/.claude/CLAUDE.md` (cross-project preferences) is managed by chezmoi. Edit it
   with `chezmoi edit ~/.claude/CLAUDE.md`, or edit the live file and `chezmoi re-add`.
 - Done (Dec 2026): the CLAUDE files across projects follow one routing table ("Where knowledge
-  goes" in that file), checked against Augmented Coding Patterns; write-up in
-  [recipes/claude](recipes/claude/README.md).
+  goes"), checked against Augmented Coding Patterns; write-up in
+  [recipes/agents](recipes/agents/README.md). The portable part is
+  `~/.config/agents/ground-rules.md` (no person, tool or OS; pasteable into any AI chat);
+  `~/.claude/CLAUDE.md` imports it and adds this setup.
 - Other AIs, to spare the Claude budget; approved (Dec 2026), still to build. This repo is
   public, so anything in it may go to any AI; work and client material stays out.
-  - One preferences file: `~/.gemini/GEMINI.md` as a chezmoi symlink to `~/.claude/CLAUDE.md`
-    (unverified whether Gemini CLI follows symlinks; it can also be told the file's name).
+  - One preferences file: `~/.gemini/GEMINI.md` importing or linking
+    `~/.config/agents/ground-rules.md` (unverified whether Gemini CLI follows symlinks or
+    `@` imports; it can also be told the file's name).
   - Gemini CLI (a personal account's free tier) for questions, drafts and reviews; `llm` with
     `llm-gemini` as uv tools for pipes (`git diff | llm -m gemini-flash-latest "review"`).
     Free tiers may use what is sent to improve the provider's products.
