@@ -1,0 +1,32 @@
+ :: ~/code/pics % # diagram SOURCE writes a PNG and prints its path
+ :: ~/code/pics % # Shorthand: Graphviz edges, without the digraph { } around them
+ :: ~/code/pics % diagram -o chain.png 'Login -> Auth -> DB'
+chain.png
+ :: ~/code/pics % # Mermaid, as GitHub renders it: a .mmd file, or the mermaid blocks in a .md
+ :: ~/code/pics % cat login.mmd
+flowchart LR
+  Login --> Auth[Auth API] --> DB[(Users)]
+ :: ~/code/pics % diagram login.mmd
+login.png
+ :: ~/code/pics % # Data in columns, the first is x; -k line (default), bar or scatter
+ :: ~/code/pics % head -3 visits.csv
+day,visits
+1,3
+2,5
+ :: ~/code/pics % diagram -k bar visits.csv
+visits.png
+ :: ~/code/pics % # Also: .dot (Graphviz), .py (matplotlib); -o x.svg; -s shows it in kitty
+ :: ~/code/pics % # ocr reads the words back
+ :: ~/code/pics % ocr login.png
+Login
+Auth API
+Users
+ :: ~/code/pics % # vision reads the layout: KIND x y w h, 0-1 from the top left
+ :: ~/code/pics % vision --text --rects login.png
+text      0.118 0.422 0.070 0.157  Login
+text      0.445 0.419 0.112 0.132  Auth API
+text      0.803 0.527 0.074 0.126  Users
+rect      0.359 0.255 0.281 0.467  1.00
+rect      0.011 0.255 0.281 0.466  1.00
+ :: ~/code/pics % # vision --help: shapes, barcodes, labels, faces, tables; --json
+ :: ~/code/pics %
