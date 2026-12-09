@@ -1,9 +1,9 @@
 #!/bin/sh
-# look: describe what is in images, read on-device by macOS's Vision framework (offline).
-#   look [FEATURE...] [--json] IMAGE...    PNG, JPEG, HEIC, TIFF
+# vision: describe what is in images, read on-device by macOS's Vision framework (offline).
+#   vision [FEATURE...] [--json] IMAGE...  PNG, JPEG, HEIC, TIFF
 #   Features (with none given: --text --rects --barcodes --labels):
 #     --text       text lines, read as ocr reads them
-#     --rects      rectangles (boxes, cards, screens, paper), with their four corners
+#     --rects      rectangles (boxes, cards, screens, paper) and their corners; not letters
 #     --shapes     outlines simplified to line, triangle, quad, polygon or curve
 #     --barcodes   QR, EAN, DataMatrix, PDF417 and others, with the decoded payload
 #     --labels     what the whole image shows: up to 10 of ~1300 classes, no boxes
@@ -19,24 +19,25 @@
 #   as in ocr --json, so the two overlay. Photos are read upright (EXIF).
 # Shapes come from Vision's contours (dark on light), simplified to polygons. They suit
 # diagrams, screenshots and scans; on photos they are noisy. Text, image borders and
-# near-duplicates (a box's inner and outer edge) are dropped. Tuning is at the top of the Swift.
+# near-duplicates (a box's inner and outer edge; in --rects too) are dropped. Tuning is at the
+# top of the Swift.
 # Text: accurate level, English and Swedish, no language correction, as in ocr.
-# The Swift below is compiled on first use to ~/.cache/look/look-HASH, rebuilt when it changes.
+# The Swift below is compiled on first use to ~/.cache/vision/vision-HASH, rebuilt when it changes.
 # The first run of a fresh build takes about 50 s (macOS 27); later runs about 0.2 s.
 set -eu
 
 [ $# -gt 0 ] && [ "$1" != -h ] && [ "$1" != --help ] || { sed -n '3,19s/^# \{0,1\}//p' "$0" >&2; exit 2; }
 
-dir=${XDG_CACHE_HOME:-$HOME/.cache}/look
+dir=${XDG_CACHE_HOME:-$HOME/.cache}/vision
 src=$(sed -n "/^: <<'__SWIFT__'$/,/^__SWIFT__$/{//!p}" "$0")
 hash=$(printf '%s\n' "$src" | shasum | cut -c1-12)
-bin=$dir/look-$hash
+bin=$dir/vision-$hash
 if [ ! -x "$bin" ]; then
     mkdir -p "$dir"
-    printf '%s\n' "$src" >"$dir/look.swift"
-    echo "look: compiling (once)" >&2
-    swiftc -O -parse-as-library -o "$bin.tmp" "$dir/look.swift" && mv "$bin.tmp" "$bin"
-    find "$dir" -name 'look-*' ! -name "look-$hash" -delete
+    printf '%s\n' "$src" >"$dir/vision.swift"
+    echo "vision: compiling (once)" >&2
+    swiftc -O -parse-as-library -o "$bin.tmp" "$dir/vision.swift" && mv "$bin.tmp" "$bin"
+    find "$dir" -name 'vision-*' ! -name "vision-$hash" -delete
 fi
 exec "$bin" "$@"
 
@@ -59,7 +60,7 @@ let features = ["text", "rects", "shapes", "barcodes", "labels", "faces", "peopl
 let defaults: Set<String> = ["text", "rects", "barcodes", "labels"]
 
 func warn(_ msg: String) {
-    FileHandle.standardError.write("look: \(msg)\n".data(using: .utf8)!)
+    FileHandle.standardError.write("vision: \(msg)\n".data(using: .utf8)!)
 }
 
 /// Rotation flag and upright pixel size, read from the file's metadata.
@@ -92,6 +93,11 @@ func covered(_ a: CGRect, by b: CGRect) -> CGFloat {
 }
 
 struct Shape { let kind: String; let box: CGRect; let points: [CGPoint] }
+
+/// A stroke's inner edge: inside the outer one and not much smaller.
+func innerEdge(_ a: CGRect, of b: CGRect) -> Bool {
+    covered(a, by: b) > 0.9 && a.width * a.height > 0.6 * b.width * b.height
+}
 
 /// Contours simplified to polygons and named by their corners; thin ones become lines.
 func shapes(in obs: VNContoursObservation, width: Int, height: Int, avoiding text: [CGRect]) -> [Shape] {
@@ -136,13 +142,8 @@ func shapes(in obs: VNContoursObservation, width: Int, height: Int, avoiding tex
         found.append(Shape(kind: kind, box: bb, points: kind == "curve" ? [] : pts))
     }
     found.sort { $0.box.width * $0.box.height > $1.box.width * $1.box.height }
-    // A stroke's inner edge: the same kind, inside a kept shape and not much smaller.
-    func edgeOf(_ s: Shape, _ k: Shape) -> Bool {
-        k.kind == s.kind && covered(s.box, by: k.box) > 0.9
-            && s.box.width * s.box.height > 0.6 * k.box.width * k.box.height
-    }
     var kept: [Shape] = []
-    for s in found where !kept.contains(where: { edgeOf(s, $0) }) {
+    for s in found where !kept.contains(where: { $0.kind == s.kind && innerEdge(s.box, of: $0.box) }) {
         kept.append(s)
         if kept.count == shapeMaxCount { break }
     }
@@ -207,8 +208,8 @@ func analyze(_ url: URL, _ info: (orientation: CGImagePropertyOrientation, width
     let salient = VNGenerateObjectnessBasedSaliencyImageRequest()
     let horizon = VNDetectHorizonRequest()
 
-    // Text is also read for --shapes, to drop the outlines of letters.
-    var requests: [VNRequest] = want.contains("text") || want.contains("shapes") ? [text] : []
+    // Text is also read for --shapes and --rects, to drop the outlines of letters.
+    var requests: [VNRequest] = want.isDisjoint(with: ["text", "shapes", "rects"]) ? [] : [text]
     let byName: [(String, VNRequest)] = [("rects", rects), ("shapes", contours), ("barcodes", barcodes),
         ("labels", labels), ("faces", faces), ("people", people), ("animals", animals),
         ("salient", salient), ("horizon", horizon)]
@@ -228,7 +229,12 @@ func analyze(_ url: URL, _ info: (orientation: CGImagePropertyOrientation, width
         out["text"] = items
     }
     if want.contains("rects") {
-        let obs = rects.results ?? []
+        let letters = textObs.map(\.boundingBox)
+        var obs: [VNRectangleObservation] = []
+        for r in (rects.results ?? []).sorted(by: { $0.boundingBox.width * $0.boundingBox.height
+                                                    > $1.boundingBox.width * $1.boundingBox.height })
+        where !letters.contains(where: { covered(r.boundingBox, by: $0) > 0.8 })
+            && !obs.contains(where: { innerEdge(r.boundingBox, of: $0.boundingBox) }) { obs.append(r) }
         out["rects"] = obs.map { o -> [String: Any] in
             ["box": box(o.boundingBox), "confidence": rounded(CGFloat(o.confidence)),
              "corners": [o.topLeft, o.topRight, o.bottomRight, o.bottomLeft].map(point)]
@@ -296,15 +302,15 @@ func analyze(_ url: URL, _ info: (orientation: CGImagePropertyOrientation, width
             warn("--doc needs macOS 26")
         }
         #else
-        out["doc_error"] = "--doc needs look built with Xcode 26 (Swift 6.2)"
-        warn("--doc needs look built with Xcode 26 (Swift 6.2)")
+        out["doc_error"] = "--doc needs vision built with Xcode 26 (Swift 6.2)"
+        warn("--doc needs vision built with Xcode 26 (Swift 6.2)")
         #endif
     }
     return (out, lines)
 }
 
 @main
-struct Look {
+struct Vision {
     static func main() async {
         var want = Set<String>(), json = false, paths: [String] = []
         for arg in CommandLine.arguments.dropFirst() {

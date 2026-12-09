@@ -119,7 +119,7 @@ applies:
   rules file, enforces readable code.
 - *Offload Deterministic*: what has to be exact should be code. A small `ocr` command that reads
   the text in an image is cheaper and more exact than having the model look at it; its sibling
-  `look` lists the boxes, shapes and tables, leaving the model only the meaning.
+  `vision` lists the boxes, shapes and tables, leaving the model only the meaning.
 
 ## Learning and grooming
 

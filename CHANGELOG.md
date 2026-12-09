@@ -11,9 +11,10 @@ are noted under it rather than listed again. The commit log has the detail and t
   shorthand, numbers in columns, matplotlib scripts, and each ```mermaid and ```dot block of a
   Markdown file. `-o` for SVG/PDF, `-s` to show it (kitty inline). mermaid-cli joined the
   maximal Brewfile.
-- **look**: what macOS's Vision finds in an image (text, rectangles, shapes, barcodes, scene
-  labels, faces, salient regions, paragraphs and tables), one line per finding or `--json`. A
-  sibling of `ocr`, for handing an agent a summary instead of the picture.
+- **vision** (first named `look`, which macOS already has): what macOS's Vision finds in an image
+  (text, rectangles, shapes, barcodes, scene labels, faces, salient regions, paragraphs and
+  tables), one line per finding or `--json`. A sibling of `ocr`, for handing an agent a summary
+  instead of the picture.
 
 ## 2026-12-07
 

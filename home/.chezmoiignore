@@ -17,9 +17,9 @@
 Library/LaunchAgents/se.unclecj.spotify-recent.plist
 {{ end }}
 {{ if ne .chezmoi.os "darwin" }}
-# macOS only: Vision (ocr, look), Reminders (refill), launchd agents
+# macOS only: Vision (ocr, vision), Reminders (refill), launchd agents
 .local/bin/ocr
-.local/bin/look
+.local/bin/vision
 .local/bin/refill
 Library
 {{ end }}

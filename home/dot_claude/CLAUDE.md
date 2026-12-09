@@ -27,8 +27,8 @@ CLAUDE.md adds its specifics and wins where they differ.
 
 - Long Markdown documents: `grepsection PATTERN FILE` prints the matching sections.
 - Images, read as text instead of viewed (macOS only: on-device Vision, ~0.3 s): `ocr IMAGE`
-  for the text in a screenshot, GIF frame or scan; `look IMAGE` for its layout: boxes, shapes,
-  barcodes, tables, labels (`look --help`; boxes overlay `ocr --json`'s). View an image only for
+  for the text in a screenshot, GIF frame or scan; `vision IMAGE` for its layout: boxes, shapes,
+  barcodes, tables, labels (`vision --help`; boxes overlay `ocr --json`'s). View an image only for
   colour, or when the geometry isn't enough (which box an arrow joins). Leave screen capture
   alone (`screencapture` asks for recording permission). Projects with their own OCR stage
   keep it.
