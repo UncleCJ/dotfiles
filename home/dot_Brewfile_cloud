@@ -1,0 +1,30 @@
+# Brewfile part cloud: chezmoi init asks which parts dot_Brewfile.tmpl joins
+# Securely store and access AWS credentials in development environments
+brew "aws-vault"
+# Official Amazon AWS command-line interface
+brew "awscli"
+# CloudFlare's PKI toolkit
+brew "cfssl", link: false
+# Command-line tool to manage cert-manager
+brew "cmctl"
+# Simple command-line tool for creating clusters on Amazon EKS
+brew "eksctl"
+# Kubernetes package manager
+brew "helm"
+# Kubernetes CLI To Manage Your Clusters In Style!
+brew "k9s"
+# Generic command-line non-JVM Apache Kafka producer and consumer
+brew "kcat"
+krew "krew"
+# Kubernetes command-line interface
+brew "kubernetes-cli"
+# Run a Kubernetes cluster locally
+brew "minikube"
+# OpenShift command-line interface tools
+brew "openshift-cli"
+# Rsync for cloud storage
+brew "rclone"
+# Linter for Terraform files
+brew "tflint"
+# Disaster recovery for Kubernetes resources and persistent volumes
+brew "velero"

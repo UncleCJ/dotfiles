@@ -361,7 +361,7 @@ def pyplot():
 def need(command, package):
     found = shutil.which(command)
     if not found:
-        raise Failure(f"needs {command}: install {package} (in the maximal Brewfile)")
+        raise Failure(f"needs {command}: install {package} (in the media Brewfile part)")
     return found
 
 

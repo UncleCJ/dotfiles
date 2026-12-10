@@ -1,0 +1,33 @@
+# Brewfile part embedded-dev: chezmoi init asks which parts dot_Brewfile.tmpl joins
+tap "osx-cross/avr"
+cask "arduino"
+# Arduino command-line interface
+brew "arduino-cli"
+# Electronics prototyping platform
+cask "arduino-ide"
+# GNU compiler collection for arm-none-eabi
+brew "arm-none-eabi-gcc"
+# Cross-platform software-defined radio application
+cask "cubicsdr"
+# USB programmer
+brew "dfu-util"
+uv "esptool"
+# Tool to flash OS images to SD cards & USB drives
+cask "etcher"
+# Software-defined radio receiver powered by GNU Radio and Qt
+cask "gqrx"
+# Electronics design automation suite
+cask "kicad"
+# Python implementation for microcontrollers and constrained systems
+brew "micropython"
+# Menu-driven communications program
+brew "minicom"
+uv "mpremote"
+# Companion app for Flipper Zero devices
+cask "qflipper"
+# Reverse engineering framework
+brew "radare2"
+# Sigrok command-line interface to use logic analyzers and more
+brew "sigrok-cli"
+# Universal Radio Hacker
+brew "urh"

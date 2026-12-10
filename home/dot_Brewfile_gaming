@@ -1,0 +1,17 @@
+# Brewfile part gaming: chezmoi init asks which parts dot_Brewfile.tmpl joins
+# Download and manage your addons and mods
+cask "curseforge"
+# Amiga emulator
+cask "fs-uae-emulator"
+# Amiga emulator launcher
+cask "fs-uae-launcher"
+# Utility for creating and opening lzh archives
+brew "lha"
+# Multiple Arcade Machine Emulator
+brew "mame"
+# Open-source transport simulation game
+cask "openttd"
+# Tools for Multiple Arcade Machine Emulator
+brew "rom-tools"
+# Video game digital distribution service
+cask "steam"

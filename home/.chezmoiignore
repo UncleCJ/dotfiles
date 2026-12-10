@@ -1,7 +1,5 @@
 # Parts of the Brewfile; dot_Brewfile.tmpl joins them
-.Brewfile_minimal
-.Brewfile_maximal
-.Brewfile_on_iMac_not_in_dotfiles
+.Brewfile_*
 {{ if not .vi }}
 .vimrc
 .config/nvim

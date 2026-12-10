@@ -1,0 +1,55 @@
+# Brewfile part general-dev: chezmoi init asks which parts dot_Brewfile.tmpl joins
+npm "axios"
+# Compact TeX distribution as alternative to the full TeX Live / MacTeX
+cask "basictex"
+# Object-file caching compiler wrapper
+brew "ccache"
+# Terminal-based AI coding assistant
+cask "claude-code"
+# Defines a standard way of committing rules and communicating it
+brew "commitizen"
+# Convert text between DOS, UNIX, and Mac formats
+brew "dos2unix"
+# Desktop client for GitHub repositories
+cask "github"
+# Perfect hash function generator
+brew "gperf"
+npm "har-cli"
+npm "har-validator"
+# Cross-platform program for developing Haskell projects
+brew "haskell-stack"
+# IDE for Java development - community edition
+cask "intellij-idea-ce"
+uv "ipython", with: ["matplotlib", "numpy", "pandas", "rich"]
+# Python implementation written in Java (successor to JPython)
+brew "jython"
+uv "marimo"
+# Cross platform, open source .NET development framework
+brew "mono"
+uv "nbdime"
+# Open-source, cross-platform JavaScript runtime environment
+brew "node"
+npm "npm-check"
+npm "npm-upgrade"
+# Development kit for the Java programming language
+brew "openjdk"
+# Flexible software sketchbook and a language for learning how to code
+cask "processing"
+# Launch your Python interpreter the lazy/smart way
+brew "python-launcher"
+# Command-line YAML and XML processor that wraps jq
+brew "python-yq"
+# GNU revision control system
+brew "rcs"
+npm "request"
+# Powerful, clean, object-oriented scripting language
+brew "ruby"
+# Official documentation format of the GNU project
+brew "texinfo"
+# Parser generator tool
+brew "tree-sitter-cli"
+npm "uuid"
+# Open-source code editor
+cask "visual-studio-code"
+# Network protocol analyzer
+cask "wireshark-app"

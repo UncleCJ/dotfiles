@@ -1,11 +1,11 @@
 {{/* Asked once by `chezmoi init`, kept in ~/.config/chezmoi/chezmoi.toml; `chezmoi init` again to change */ -}}
 {{- $vi := promptBoolOnce . "vi" "Vi keys and Vim/Neovim (no: nano, arrows, Emacs-style line editing)" -}}
-{{- $brew := promptChoiceOnce . "brew" "Brewfile" (list "minimal" "full") "minimal" -}}
+{{- $brewParts := promptStringOnce . "brew_parts" "Brewfile parts beside minimal, space-separated (embedded-dev cloud virtualization general-dev gaming media misc), or empty" "" -}}
 {{- $personal := promptBoolOnce . "personal" "The owner's own setup (Claude Code layer, prompt feeds, medicine reminders, kitty)" -}}
 {{/* Keep the source where init found it (a clone outside ~/.local/share/chezmoi) */ -}}
 sourceDir = {{ .chezmoi.workingTree | quote }}
 
 [data]
     vi = {{ $vi }}
-    brew = {{ $brew | quote }}
+    brew_parts = {{ $brewParts | quote }}
     personal = {{ $personal }}

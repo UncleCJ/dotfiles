@@ -75,7 +75,9 @@ are noted under it rather than listed again. The commit log has the detail and t
   12-03: colours follow the terminal; Swedish spelling only where installed.
 - **Brewfile**: `~/.Brewfile` replaces `brew.txt`: formulae, casks, taps, uv tools; unused taps
   and casks dropped, `osx-cross/avr` trusted. 12-03: shellcheck. 12-05: split into minimal and
-  maximal parts. 12-07: claude-code, GitHub Desktop.
+  maximal parts. 12-07: claude-code, GitHub Desktop. 12-10: maximal split into parts that
+  `chezmoi init` asks for (embedded-dev, cloud, virtualization, general-dev, gaming, media,
+  misc); dependency-only libraries, Karabiner and RealVNC dropped.
 - **kitty** instead of Apple Terminal, with the Amiga dark profile (Topaz, Workbench blue, an
   orange AmigaDOS cursor) and tmux colours to match. 12-03: an Office look beside it, switched
   for kitty and tmux together with `theme` (first named `look`). 12-04: copy mode on defaults,
