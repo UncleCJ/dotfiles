@@ -83,7 +83,8 @@ set-hook -g alert-silence 'setw monitor-silence 0 ; run-shell -b "~/.local/bin/n
 
 # Needs tmux 3.2 (the Pis may have older): popups, and formats in styles
 if-shell 'tmux -V | awk "{ exit !(\$2 + 0 >= 3.2) }"' {
-    # Status colour by the hour, from the look's @day, @evening, @late and @off
+    # Status colour by the hour, from the look's @day, @evening, @late and @off. To preview one,
+    # fake the hour (tmux set -g @hour 23) and restore it after (tmux set -g @hour '%H')
     set -g @hour '%H'
     set -g status-style "#{?#{==:#{client_key_table},off},#{@off},#{?#{||:#{e|>=:#{T:@hour},23},#{e|<:#{T:@hour},6}},#{@late},#{?#{e|>=:#{T:@hour},20},#{@evening},#{@day}}}}"
 
