@@ -79,7 +79,8 @@ are noted under it rather than listed again. The commit log has the detail and t
 - **kitty** instead of Apple Terminal, with the Amiga dark profile (Topaz, Workbench blue, an
   orange AmigaDOS cursor) and tmux colours to match. 12-03: an Office look beside it, switched
   for kitty and tmux together with `theme` (first named `look`). 12-04: copy mode on defaults,
-  Ctrl+Insert, PgUp scrollback. 12-06: glow follows the theme's light or dark style.
+  Ctrl+Insert, PgUp scrollback. 12-06: glow follows the theme's light or dark style. 12-10: a
+  Synthwave look (VS Code's SynthWave '84) for tired eyes.
 - **tmux**: settings for Neovim, clipboard (OSC 52), mouse, long history, splits in the current
   folder, `prefix h/j/k/l`; status colour by the hour and the host, F12 for nested sessions,
   popups for lazygit and `tmux-z` (a zoxide + fzf session picker). 12-04: pane bindings in their
