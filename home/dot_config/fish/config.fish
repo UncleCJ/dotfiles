@@ -11,7 +11,6 @@ if test -x /opt/homebrew/bin/brew
     # gnubin contains a 'sed' link to 'gsed', overriding the broken MacOS one
     fish_add_path -gPm $HOMEBREW_PREFIX/opt/gnu-sed/libexec/gnubin
 end
-test -d ~/ACLI; and fish_add_path -gPa ~/ACLI # Atlassian CLI (acli)
 
 # Editor for git, sudoedit and the like: Neovim where installed, else Vim
 if command -q nvim

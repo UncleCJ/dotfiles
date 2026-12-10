@@ -55,6 +55,7 @@ are noted under it rather than listed again. The commit log has the detail and t
   `outdated/`. Machine-specific and private settings go in untracked `*.local` files. 12-06:
   `chezmoi init` asks for vi keys, Brewfile size and the owner's personal setup; the config
   template keeps `sourceDir`. 12-08: macOS-only and personal files gated in `.chezmoiignore`.
+  12-10: the Atlassian CLI (`~/ACLI` on PATH) dropped, and `.zprofile` with it.
 - **Shell history**: zsh keeps it all (`SAVEHIST=50000`), credentials scrubbed; **atuin** on
   Ctrl-R with folder and time, local only, secret filters on.
 - **Shared aliases** in `~/.config/shell/aliases` for zsh and bash, turned into fish

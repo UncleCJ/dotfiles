@@ -26,7 +26,6 @@ Library
 {{ if eq .chezmoi.os "windows" }}
 # Native Windows: use WSL for the shell setup
 .zshrc
-.zprofile
 .bashrc
 .bash_profile
 .inputrc
