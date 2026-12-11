@@ -26,6 +26,8 @@ CLAUDE.md adds its specifics and wins where they differ.
 ## Tools here
 
 - Long Markdown documents: `grepsection PATTERN FILE` prints the matching sections.
+- Other documents (PDF, Word, RTF, EPUB, HTML): `tomd FILE > x.md` turns them into Markdown
+  with headings, so `grepsection` can read them by section. PDFs lose images and tables.
 - Images, read as text instead of viewed (macOS only: on-device Vision, ~0.3 s): `ocr IMAGE`
   for the text in a screenshot, GIF frame or scan; `vision IMAGE` for its layout: boxes, shapes,
   barcodes, tables, labels (`vision --help`; boxes overlay `ocr --json`'s). View an image only for
