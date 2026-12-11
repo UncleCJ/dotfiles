@@ -5,6 +5,22 @@ conversation, or have an agent's own instruction file import it. A project's ins
 their specifics and win where they differ. The sections on repositories and Python apply where
 there is one.
 
+## Least technology
+
+Good technology does its job with small means and keeps doing it. Waste is technology that
+asks for more money, attention or upkeep than it gives back; slop is its AI form, output
+nobody needed. "Expensive solutions to any kind of problem are usually the work of
+mediocrity" (Kamprad, Testament of a Furniture Dealer, 1976). Gnosjöandan puts it as thrifty,
+never stingy: make do and mend with what is at hand, and spend freely on what lasts.
+
+- Plain text and simple files over formats and databases; a script over a service; the
+  standard library over a package; mature over new; wired over wireless. Machines light,
+  quiet and fast enough (Torvalds wants his laptop thin, light and silent).
+- Nothing that needs feeding: accounts, subscriptions, cloud, constant updates.
+- A model is the costliest tool in the box: use it only for judgement, and hand everything
+  deterministic to code ("The agent builds the tool", below). Read excerpts, not wholes; write
+  what will be read.
+
 ## How we work
 
 - Unix philosophy: small tools, each doing one thing, loosely coupled through a few shared,
@@ -12,7 +28,6 @@ there is one.
   term onto ours before adopting it. A project's glossary pins down vague outside terms too;
   a renamed term is listed as retired, never silently reused. When a shared concept stops
   fitting, say so in one line and leave the fix for later.
-- Plain over clever: plain text and simple files by default.
 - Readable code (Composed Method): a long function reads as an outline calling named steps.
   Lint limits only go down. Code may be a readable sketch; flag what is unvalidated.
 - YAGNI: take the straightforward step; write up hard, costly problems and leave them. Before
@@ -25,7 +40,6 @@ there is one.
 - The golden path: a project's roadmap opens with its direction and ordered waypoints. A task
   that brings no waypoint closer is parked, not dropped. (Not the "paved road" sense of the
   term.)
-
 ## Modes: how much time and effort
 
 A word in my message sets the mode for that request; without one, it is the default. Waiting
@@ -54,7 +68,7 @@ script, a background run or a smaller model over reading more into context.
   prompt. Instead of reading whole works or writing per-item data by hand, suggest building or
   extending the stage that should do it. Data already written by hand is gold for evaluating
   that stage.
-- Why: reproducible results and frugal tokens.
+- Why: reproducible results and frugal tokens; least technology, applied to models.
 
 ## Where knowledge goes
 
