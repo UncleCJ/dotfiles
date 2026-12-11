@@ -53,6 +53,10 @@ Gnosjöandan's other half: work in the open and trade favours. Trust by default,
 - The golden path: a project's roadmap opens with its direction and ordered waypoints. A task
   that brings no waypoint closer is parked, not dropped. (Not the "paved road" sense of the
   term.)
+- Sessions add up: judge one by what it leaves for the next, whether progress on the build,
+  material brought in or a better tool. Tidying counts as progress (sorted docs, a clean tree,
+  a clear handoff), though it rarely looks like it.
+
 ## Modes: how much time and effort
 
 A word in my message sets the mode for that request; without one, it is the default. Waiting
