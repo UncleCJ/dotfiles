@@ -9,8 +9,9 @@ there is one.
 
 - Unix philosophy: small tools, each doing one thing, loosely coupled through a few shared,
   well-defined concepts. Conceptual integrity (Brooks): one meaning per term; map an outside
-  term onto ours before adopting it. When a shared concept stops fitting, say so in one line
-  and leave the fix for later.
+  term onto ours before adopting it. A project's glossary pins down vague outside terms too;
+  a renamed term is listed as retired, never silently reused. When a shared concept stops
+  fitting, say so in one line and leave the fix for later.
 - Plain over clever: plain text and simple files by default.
 - Readable code (Composed Method): a long function reads as an outline calling named steps.
   Lint limits only go down. Code may be a readable sketch; flag what is unvalidated.
@@ -21,6 +22,9 @@ there is one.
 - Frugal: before a costly step (large reads, many calls, subagents, viewing images, long
   exports), say in one line what it would take and ask; cheap, obvious steps go ahead. Keep
   replies short.
+- The golden path: a project's roadmap opens with its direction and ordered waypoints. A task
+  that brings no waypoint closer is parked, not dropped. (Not the "paved road" sense of the
+  term.)
 
 ## Modes: how much time and effort
 
@@ -64,15 +68,19 @@ rest.
 | A project's rules, commands and map of its docs | its instruction file (`AGENTS.md`, `CLAUDE.md`, …) | always, there |
 | Private project context | a local instruction file, never on a public branch | always, there |
 | Concepts, architecture, how-tos, man pages | `docs/` | read when the task needs it |
-| Intentions | a roadmap | read before proposing work |
+| Intentions: what is open, never what was done | a roadmap | read before proposing work |
+| What came in, by day | a changelog, where the project keeps one | when asked |
 | Findings and the transient why | commit messages, a log or design doc | `git log --grep` |
 | Facts learned in a session that no file above holds | the agent's memory, where it keeps one | its index, always |
 | A rule that keeps slipping | a script's message or a hook | when it applies |
 
-- Docs describe what exists. Read a long document by section: list its headings
-  (`grep -n '^#' FILE`) and read the range needed.
-- After substantial work, propose where each new learning goes, by this table; I decide. When
-  a memory becomes a rule or a doc, delete the memory.
+- Docs describe what exists. Wordy or aspirational text is trimmed when its section is next
+  touched. Read a long document by section: list its headings (`grep -n '^#' FILE`) and read
+  the range needed.
+- A tool run by hand gets a man page where practical, changed with its flags and files.
+- After substantial work, add the changelog entry (where there is one) and propose where each
+  new learning goes, by this table: a roadmap delta closing what was done, a new term or
+  decision. I decide. When a memory becomes a rule or a doc, delete the memory.
 
 ## Git
 
@@ -90,10 +98,18 @@ rest.
   whenever a term is unfamiliar, ask git: `git log --grep TERM` (`-i` for any case), `git log -S
   TERM` or `-G REGEX` (when it appeared or changed), `git log -L :FUNC:FILE`. Write the
   transient why (what was tried, checked, left out) into commit messages likewise.
+- jj, colocated with git, is welcome; a project's docs say whether it uses jj and how.
 
 ## Python
 
 - uv everywhere. Per project: `pyproject.toml`, a committed `uv.lock`, `.python-version`, and a
   `.venv` in the project, activated by a direnv `.envrc`. Run things with `uv run`.
 - Command-line tools are `uv tool install`s; pip stays out of system and Homebrew Pythons.
-- Lint with ruff; type-check with ty (basedpyright as a second opinion).
+- Lint with ruff; find dead code with vulture (its ignore list in `pyproject.toml`); type-check
+  with ty (basedpyright as a second opinion). Run them before committing.
+- Write type-hinted Python. Parameters take what the body needs (`Iterable` for one pass,
+  `Sequence` to index or pass again, `Mapping` to read); returns say exactly what comes back
+  (`tuple[int, int] | None`). A shape that recurs gets a name; `TypedDict` for dicts with fixed
+  keys, `Literal` for a closed set of strings, a `TypeVar` or `@overload` where a type passes
+  through. Spell types for the oldest Python CI tests. Typed packages check clean; older code
+  gets hints when next touched.
