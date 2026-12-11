@@ -109,6 +109,8 @@ are noted under it rather than listed again. The commit log has the detail and t
   12-07: a routing table for where knowledge goes, named methods, frugality. 12-08: split into
   `~/.config/agents/ground-rules.md`, portable and agent-agnostic (pasteable into any AI chat),
   which `CLAUDE.md` imports before the machine's own details.
+  12-11: modes for time and effort, least technology, open by default, sessions add up; `tomd`
+  among the tools.
 - **README**: outdated instructions purged. 12-03: setup, adopting one file, syncing a fork.
   12-04: opens as an article on the command-line toolkit.
 
