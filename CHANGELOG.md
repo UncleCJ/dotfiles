@@ -99,7 +99,8 @@ are noted under it rather than listed again. The commit log has the detail and t
 - **Lessons** in `showcases/`, one habit each, rendered as GIFs, and **habit tips**: zsh prints a
   dimmed hint when an old habit is typed; `habits` counts old against new. 12-03: the Office
   look, a rebase lesson, lessons for Vim and Neovim. 12-09: an images lesson (`diagram`, `ocr`,
-  `vision`).
+  `vision`). 12-11: four editor lessons: moving and returning, files, search and replace,
+  the shell.
 - **tomd**: PDF, Word, RTF, HTML and more to Markdown on stdout.
 - **refill**: medicine pickup and renewal reminders as Apple Reminders, from one TOML file
   (personal, macOS). 12-08: the pickup reminder falls on the earliest allowed date.

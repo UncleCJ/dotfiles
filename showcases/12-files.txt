@@ -1,0 +1,9 @@
+ :: ~/code/narrative-charts ‹main*› % # Open files from inside the editor, and go back
+ :: ~/code/narrative-charts ‹main*› % nvim README.md
+ :: ~/code/narrative-charts ‹main*› % ls docs
+plan.md
+ :: ~/code/narrative-charts ‹main*› % # gf opens the file named under the cursor; Ctrl-^ goes back
+ :: ~/code/narrative-charts ‹main*› % # :e path, Tab completes; :w ++p also makes a new file's folder
+ :: ~/code/narrative-charts ‹main*› % # :vs / :sp split; Ctrl-W w next window, Ctrl-W o keep only this one
+ :: ~/code/narrative-charts ‹main*› % # ,f finds a file, ,b an open one; Ctrl-O goes back across files
+ :: ~/code/narrative-charts ‹main*› %

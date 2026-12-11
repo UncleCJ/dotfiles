@@ -68,8 +68,8 @@ turning repeated typing into helpers. The idioms are written up in
 
 ## Editors
 
-- More Neovim lessons for what the config gives (fzf-lua pickers, gitsigns, completion, the LSP
-  keys `K`, `grn`, `gra`, `grr`, `[d`/`]d`), with habit tips where a keystroke leaves a trace.
+- More Neovim lessons for what the config gives (gitsigns, the LSP keys `K`, `grn`, `grr`),
+  with habit tips where a keystroke leaves a trace.
 - VS Code: settings and an extension list kept here (`code_settings.json`,
   `code_extensions.txt`), pruned of what is disabled; Claude Code integration; vim keys.
 

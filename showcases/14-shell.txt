@@ -1,0 +1,21 @@
+ :: ~/Documents/notes % # Run shell commands on the text, and from it
+ :: ~/Documents/notes % nvim tools.md
+ :: ~/Documents/notes % cat tools.md
+# Tools
+
+altair
+matplotlib
+numpy
+pandas
+
+Count the projects:
+
+    ls ~/code | wc -l
+
+The projects:
+advent-of-code
+narrative-charts
+ :: ~/Documents/notes % # !ip then a command filters the paragraph through it: sort, fmt, column -t
+ :: ~/Documents/notes % # Select lines, :w !sh runs them; :r !cmd inserts a command's output below
+ :: ~/Documents/notes % # :!python3 % runs this file; :split | terminal a shell, Ctrl-\ Ctrl-N leaves it
+ :: ~/Documents/notes %

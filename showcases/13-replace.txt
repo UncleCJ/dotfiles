@@ -1,0 +1,11 @@
+ :: ~/code/narrative-charts ‹main› % # Rename in one file, then across the project
+ :: ~/code/narrative-charts ‹main› % nvim chart.py
+ :: ~/code/narrative-charts ‹main*› % git diff --stat
+ chart.py    | 10 +++++-----
+ src/axis.py |  2 +-
+ 2 files changed, 6 insertions(+), 6 deletions(-)
+ :: ~/code/narrative-charts ‹main*› % # * searches the word under the cursor; :%s//new/g replaces it
+ :: ~/code/narrative-charts ‹main*› % # cgn changes the next match, . repeats it; /gc asks at each
+ :: ~/code/narrative-charts ‹main*› % # ,* shows the word across the project; :grep Ctrl-R Ctrl-W lists it
+ :: ~/code/narrative-charts ‹main*› % # :copen, :cnext walk the list; :cdo s/old/new/g | update changes all
+ :: ~/code/narrative-charts ‹main*› %

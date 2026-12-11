@@ -1,0 +1,8 @@
+ :: ~/Documents/notes % # Move by paragraph and heading, jump anywhere, and come back
+ :: ~/Documents/notes % nvim guide.md
+ :: ~/Documents/notes % # } { next/previous paragraph; ]] [[ next/previous heading (in Python: function)
+ :: ~/Documents/notes % # gO lists the headings; Enter on one jumps there, :lclose closes the list
+ :: ~/Documents/notes % # ma sets mark a, 'a returns to it; mA (a capital) works across files
+ :: ~/Documents/notes % # `` back to where the last jump left; Ctrl-O / Ctrl-I walk the jump list
+ :: ~/Documents/notes % # g; returns to the last change; gi to the last insert, in insert mode
+ :: ~/Documents/notes %

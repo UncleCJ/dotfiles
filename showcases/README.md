@@ -19,10 +19,10 @@ They serve three purposes:
 
 A lesson should fit one screen (raise `Height` if not), since the transcript keeps only the last.
 
-Lessons 00–05 and 07–10 run in `dotsandbox`, a temporary home with only this repo's dotfiles
+Lessons 00–05 and 07–14 run in `dotsandbox`, a temporary home with only this repo's dotfiles
 plus a few folders, history entries and a git repo (`_sandbox.tape`), so they look the same on
 any machine. Neovim's plugins are the exception: `dotsandbox` clones this Mac's installed ones
-in, so `09-neovim` needs them installed (start `nvim` once). Lesson 06 reads your real home;
+in, so `09-neovim` and 11–14 need them installed (start `nvim` once). Lesson 06 reads your real home;
 lesson 10 needs macOS (`ocr`, `vision`).
 
 | Lesson | Shows | Watch | Read |
@@ -38,6 +38,10 @@ lesson 10 needs macOS (`ocr`, `vision`).
 | `08-vim` | what `~/.vimrc` gives any Vim: spelling, `Q`, smartcase, `,` leader | [GIF](08-vim.gif) | [text](08-vim.txt) |
 | `09-neovim` | which-key, fzf-lua, LSP fixes (`]d`, `gra`), completion | [GIF](09-neovim.gif) | [text](09-neovim.txt) |
 | `10-images` | `diagram`'s sources (shorthand, Mermaid, CSV), read back by `ocr` and `vision` | [GIF](10-images.gif) | [text](10-images.txt) |
+| `11-moving` | in a document and back: `{` `}`, `]]` `[[`, `gO`, marks, ``` `` ```, Ctrl-O | [GIF](11-moving.gif) | [text](11-moving.txt) |
+| `12-files` | files from the editor: `gf`, Ctrl-^, `:e` with Tab, `:w ++p`, `:vs`, `,b` | [GIF](12-files.gif) | [text](12-files.txt) |
+| `13-replace` | `*` and `:%s//new/g` in a file; `,*`, `:grep`, `:cdo` across the project | [GIF](13-replace.gif) | [text](13-replace.txt) |
+| `14-shell` | `!ip sort`, `:w !sh`, `:r !cmd`, `:!python3 %`, `:split \| terminal` | [GIF](14-shell.gif) | [text](14-shell.txt) |
 
 Lesson 06 shows your own machine, so its GIF and transcript stay local (`.gitignore`).
 
