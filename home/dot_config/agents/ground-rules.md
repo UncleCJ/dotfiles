@@ -22,6 +22,24 @@ there is one.
   exports), say in one line what it would take and ask; cheap, obvious steps go ahead. Keep
   replies short.
 
+## Modes: how much time and effort
+
+A word in my message sets the mode for that request; without one, it is the default. Waiting
+costs me little and tokens cost budget, so take the cheaper path even when it is slower: a
+script, a background run or a smaller model over reading more into context.
+
+| Mode | I say | Time | What it means |
+| --- | --- | --- | --- |
+| Quick | "quick", "no thinking" | seconds | Answer from what is at hand; no exploring. Say what went unchecked. |
+| Default | (nothing) | up to ~5 min | The frugal rule above. Back-and-forth (planning, questions) stays quick. |
+| Thorough | "take your time" | up to ~30 min | Read and check widely, but still frugal: excerpts, scripts, no rereading. |
+| Deep | "deep", "no limit" | agreed first | Propose a plan and a time budget; start once I say yes. |
+
+- When a request looks like more than its mode allows, give the estimate in one line and ask
+  first ("about 20 minutes: go thorough?").
+- Past the budget mid-task, stop at a sound point, say what is done and what is left, and ask.
+- The mode is the agent's own pacing. A tool's effort or thinking setting is mine to change.
+
 ## The agent builds the tool; the tool does the work
 
 - The agent develops the system: code, prompts, schemas, evals, UI.
