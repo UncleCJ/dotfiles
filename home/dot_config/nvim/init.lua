@@ -24,6 +24,8 @@ require('lazy').setup({
     keys = {
       { '<Leader>f', '<Cmd>FzfLua files<CR>', desc = 'Find files' },
       { '<Leader>g', '<Cmd>FzfLua live_grep<CR>', desc = 'Search text (rg)' },
+      { '<Leader>*', '<Cmd>FzfLua grep_cword<CR>', desc = 'Search word under cursor (rg)' },
+      { '<Leader>*', '<Cmd>FzfLua grep_visual<CR>', mode = 'x', desc = 'Search selection (rg)' },
       { '<Leader>b', '<Cmd>FzfLua buffers<CR>', desc = 'Buffers' },
       { '<Leader>h', '<Cmd>FzfLua helptags<CR>', desc = 'Help' },
     },

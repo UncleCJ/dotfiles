@@ -72,7 +72,8 @@ are noted under it rather than listed again. The commit log has the detail and t
 - **Vim and Neovim**: `.vimrc` trimmed to plain settings for any Vim; Neovim sources it and adds
   pinned plugins (lazy.nvim, which-key, fzf-lua, tree-sitter, gitsigns, blink.cmp) and LSP with
   ruff and basedpyright; spelling in English and Swedish for commit messages, Markdown and text.
-  12-03: colours follow the terminal; Swedish spelling only where installed.
+  12-03: colours follow the terminal; Swedish spelling only where installed. 12-11: `:grep`
+  uses ripgrep within `.gitignore` in both; `,*` searches the word under the cursor.
 - **Brewfile**: `~/.Brewfile` replaces `brew.txt`: formulae, casks, taps, uv tools; unused taps
   and casks dropped, `osx-cross/avr` trusted. 12-03: shellcheck. 12-05: split into minimal and
   maximal parts. 12-07: claude-code, GitHub Desktop. 12-10: maximal split into parts that

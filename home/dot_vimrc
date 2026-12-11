@@ -41,6 +41,13 @@ set smartcase
 
 set wildignore+=*.pyc,*_build/*,*/coverage/*
 
+" :grep searches the project with ripgrep, skipping what .gitignore skips (Neovim's default
+" searches everything), into the quickfix list: :copen, :cnext, :cdo s/a/b/ | update
+if executable('rg')
+  set grepprg=rg\ --vimgrep\ --smart-case
+  set grepformat^=%f:%l:%c:%m
+endif
+
 " Spelling on where you write prose: English, and Swedish once its dictionary is installed
 " (without it every such file warns; in Neovim, :setlocal spelllang=en,sv offers to download
 " it). ]s / [s next/previous misspelling, z= suggestions, zg adds a word.
