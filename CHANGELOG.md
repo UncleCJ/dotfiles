@@ -4,6 +4,14 @@ What these dotfiles gained, newest first, by the day each part came in. Later ch
 are noted under it rather than listed again. The commit log has the detail and the why
 (`git log -i --grep NAME`); plans are in [ROADMAP.md](ROADMAP.md).
 
+## 2026-12-16
+
+- **git replan, git weeks, git msglint** and the alias **git brief**, from rewriting a
+  project's 312-commit history to new message rules. `replan` rebuilds a branch from a plan
+  file with `git commit-tree` (new messages, squashes of contiguous commits, merges and dates
+  kept, the tip's tree checked). `weeks` lists commits by ISO week and proposes `week/` tags.
+  `msglint` checks message form and the trailers a project asks for (`msglint.trailer`).
+
 ## 2026-12-08
 
 - **diagram**: flowcharts and plots to a PNG beside the source, its path printed, for agents

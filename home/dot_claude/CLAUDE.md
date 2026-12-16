@@ -26,6 +26,8 @@ CLAUDE.md adds its specifics and wins where they differ.
 ## Tools here
 
 - Long Markdown documents: `grepsection PATTERN FILE` prints the matching sections.
+- History: `git brief SHA` (message and stat), `git weeks`, `git msglint`, and `git replan` for
+  rewording or squashing a branch from a plan file without interactive rebase (recipes/git).
 - Other documents (PDF, Word, RTF, EPUB, HTML): `tomd FILE > x.md` turns them into Markdown
   with headings, so `grepsection` can read them by section. PDFs lose images and tables.
 - Images, read as text instead of viewed (macOS only: on-device Vision, ~0.3 s): `ocr IMAGE`

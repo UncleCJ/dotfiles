@@ -1,0 +1,128 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# ///
+"""git replan: rebuild a stretch of history from a plan: new messages, contiguous squashes.
+  git replan --init RANGE > plan.tsv     # one row per commit in RANGE, oldest first
+  git replan PLAN.tsv BRANCH [--msg DIR] # rebuild, set BRANCH, check the result
+
+For rewording and squashing without interactive rebase: no conflicts are possible, and the plan
+can be edited and rerun until the history reads right. File contents never change.
+
+PLAN.tsv has a row per commit, oldest first (topological order): `sha<TAB>group`, any further
+columns ignored (notes, findings), a first line starting `sha` taken as a header. Consecutive
+rows with the same group become one commit, which takes:
+  - the tree of its last commit, so every new commit's tree is an original commit's tree;
+  - the parents of its first commit, mapped onto what they became (a commit outside the plan
+    stays the parent it was, so a plan can cover just the end of a branch);
+  - author and author date from its first commit, committer and its date from its last;
+  - the message in DIR/GROUP.txt (DIR defaults to msg/ beside the plan), else its last
+    commit's message, byte for byte. A squash without a message file is reported.
+A group must be a chain: each commit's only parent is the one before it. So a merge may only
+open a group, and the plan refuses a squash across a merge.
+
+After the rebuild it checks that the new tip's tree equals the old tip's (the last row's), and
+prints commits before and after. The map of group, first, last and new commit goes to
+PLAN.map.tsv. Rerunning with an unchanged plan gives the same commits.
+"""
+import os
+import subprocess
+import sys
+from itertools import pairwise
+from pathlib import Path
+
+
+def git(*args: str, stdin: bytes | None = None, env: dict | None = None) -> str:
+    run = subprocess.run(["git", *args], input=stdin, capture_output=True, check=False,
+                         env={**os.environ, **env} if env else None)
+    if run.returncode:
+        sys.exit(f"git {' '.join(args)}: {run.stderr.decode().strip()}")
+    return run.stdout.decode()
+
+
+def init(rev_range: str) -> None:
+    print("sha\tgroup")
+    for sha in git("rev-list", "--reverse", "--topo-order", rev_range).split():
+        print(f"{sha[:12]}\t{sha[:12]}")
+
+
+def read_plan(path: Path) -> list[tuple[str, list[str]]]:
+    """(group, full shas) in order; a group may only appear in one run of rows."""
+    groups: list[tuple[str, list[str]]] = []
+    for line in path.read_text().splitlines():
+        cols = line.split("\t")
+        if not line.strip() or cols[0] == "sha":
+            continue
+        if len(cols) < 2:
+            sys.exit(f"{path}: needs sha<TAB>group: {line!r}")
+        sha, group = git("rev-parse", "--verify", cols[0] + "^{commit}").strip(), cols[1]
+        if groups and groups[-1][0] == group:
+            groups[-1][1].append(sha)
+        elif any(g == group for g, _ in groups):
+            sys.exit(f"{path}: group {group} comes back after other rows; groups are contiguous")
+        else:
+            groups.append((group, [sha]))
+    return groups
+
+
+def parents(sha: str) -> list[str]:
+    return git("rev-list", "--parents", "-n1", sha).split()[1:]
+
+
+def check_chain(group: str, shas: list[str]) -> None:
+    for before, sha in pairwise(shas):
+        if parents(sha) != [before]:
+            sys.exit(f"group {group}: {sha[:12]} is not a single-parent child of {before[:12]}")
+
+
+def message(group: str, shas: list[str], msg_dir: Path) -> bytes:
+    f = msg_dir / f"{group}.txt"
+    if f.exists():
+        return f.read_bytes()
+    if len(shas) > 1:
+        print(f"note: group {group} squashes {len(shas)} commits with no {f}", file=sys.stderr)
+    return git("cat-file", "commit", shas[-1]).split("\n\n", 1)[1].encode()
+
+
+def who(sha: str, role: str) -> dict:
+    fmt = {"AUTHOR": "%an%x00%ae%x00%aI", "COMMITTER": "%cn%x00%ce%x00%cI"}[role]
+    name, email, date = git("log", "-1", f"--format={fmt}", sha).split("\x00")
+    return {f"GIT_{role}_NAME": name, f"GIT_{role}_EMAIL": email, f"GIT_{role}_DATE": date.strip()}
+
+
+def rebuild(groups: list[tuple[str, list[str]]], msg_dir: Path) -> tuple[str, list[str]]:
+    new: dict[str, str] = {}
+    rows, tip = [], ""
+    for group, shas in groups:
+        check_chain(group, shas)
+        pargs = [a for p in parents(shas[0]) for a in ("-p", new.get(p, p))]
+        tree = git("rev-parse", shas[-1] + "^{tree}").strip()
+        env = who(shas[0], "AUTHOR") | who(shas[-1], "COMMITTER")
+        tip = git("commit-tree", tree, *pargs, stdin=message(group, shas, msg_dir), env=env).strip()
+        new.update({s: tip for s in shas})
+        rows.append(f"{group}\t{shas[0]}\t{shas[-1]}\t{tip}")
+    return tip, rows
+
+
+def main(argv: list[str]) -> None:
+    if argv[:1] == ["--init"] and len(argv) == 2:
+        return init(argv[1])
+    if len(argv) not in (2, 4) or (len(argv) == 4 and argv[2] != "--msg"):
+        sys.exit(__doc__.split("\n\n")[0])
+    plan, branch = Path(argv[0]), argv[1]
+    msg_dir = Path(argv[3]) if len(argv) == 4 else plan.parent / "msg"
+    groups = read_plan(plan)
+    old_tip = groups[-1][1][-1]
+    tip, rows = rebuild(groups, msg_dir)
+    plan.with_suffix(".map.tsv").write_text("group\tfirst\tlast\tnew\n" + "\n".join(rows) + "\n")
+    git("update-ref", f"refs/heads/{branch}", tip)
+    same = git("rev-parse", old_tip + "^{tree}") == git("rev-parse", tip + "^{tree}")
+    print(f"{branch}: {tip[:12]}, {sum(len(s) for _, s in groups)} commits planned, "
+          f"{len(groups)} made; tip tree {'unchanged' if same else 'DIFFERS'} "
+          f"(map: {plan.with_suffix('.map.tsv')})")
+    if not same:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

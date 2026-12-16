@@ -14,6 +14,7 @@ Two files of plain Git config, each usable on its own. Neither sets an identity,
 | `git amend` | add staged changes to the last commit, keeping its message |
 | `git amendm MSG` | the same, with a new message |
 | `git pushf` | `push --force-with-lease` |
+| `git brief SHA` | one commit's message and the files it touched, without the diff |
 | `git rh` | `reset --hard`: discards uncommitted changes to tracked files |
 | `git move`, `git copy`, `git cloner` | `mv`, `cp`, `clone --recursive` |
 
@@ -32,6 +33,29 @@ branch, in POSIX shell (Git for Windows brings one):
 | `git onto NEW [OLD]` | move this branch's own commits onto NEW |
 | `git conflicts` | list files with merge or rebase conflicts |
 | `git resolved` | stage them once fixed |
+
+## Rewriting history
+
+Three scripts in [home/dot_local/bin](../../home/dot_local/bin). On the `PATH`, a script named
+`git-NAME` runs as `git NAME`. Two need [uv](https://docs.astral.sh/uv/) to run (Python 3.11,
+no packages). Each script's header gives its full usage.
+
+| Script | Does |
+| --- | --- |
+| `git replan --init RANGE > plan.tsv` | one plan row per commit, oldest first |
+| `git replan plan.tsv BRANCH` | rebuild from the plan: messages from `msg/GROUP.txt`, rows of one group squashed, then a check that the tip's tree is unchanged |
+| `git weeks [--tags] [REV]` | commits by ISO week, or the last commit of each week as `week/YYYY-Www` tags |
+| `git msglint [RANGE]` | subject of 72 characters or fewer, no period, body wrapped at 72, the trailers named in `msglint.trailer` |
+
+`git replan` is for rewording and squashing without interactive rebase. It builds each commit
+with `git commit-tree` from an original commit's tree, so no conflict is possible and every new
+commit's tree is one that existed before. It keeps the merges, author and committer, and dates.
+It refuses a squash that isn't a chain of single-parent commits. Edit the plan and rerun until
+the history reads right, then compare with `git diff OLD NEW` (empty) before moving any branch
+others use.
+
+`git msglint --msg "$1"` works as a `commit-msg` hook. A project that wants a trailer on every
+commit says so in its own config: `git config --add msglint.trailer Work`.
 
 ## Try it once
 

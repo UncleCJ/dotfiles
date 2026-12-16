@@ -10,6 +10,8 @@
 	# Add changes to be committed to previous commit, using a message you define
 	amendm = commit --amend -m
 	pushf = push --force-with-lease
+	# One commit, read cheaply: its message and the files it touched
+	brief = show --stat=100 --format=fuller
 	# Discards uncommitted changes to tracked files
 	rh = reset --hard
 	move = mv

@@ -1,0 +1,21 @@
+#!/bin/sh
+# git weeks: a branch's commits by ISO week of the author date, in topological order.
+#   git weeks [--tags] [REV]
+# Without --tags: one line per run of commits in the same week, with its count, so a commit
+# dated out of order shows up as a run of its own. With --tags: for each week, the last commit
+# of that week in topological order, as `week/YYYY-Www SHA SUBJECT`, the tags to create for a
+# weekly history (`git tag week/2026-W51 SHA`). REV defaults to HEAD.
+set -eu
+
+tags=
+[ "${1-}" = --tags ] && { tags=1; shift; }
+[ $# -le 1 ] || { sed -n '3,3s/^# \{0,1\}//p' "$0" >&2; exit 2; }
+
+git log --reverse --topo-order --date=format:%G-W%V --format='%ad %h %s' "${1:-HEAD}" |
+if [ -n "$tags" ]; then
+    awk '{ w = $1; last[w] = $0; if (!(w in seen)) { seen[w] = 1; order[++n] = w } }
+         END { for (i = 1; i <= n; i++) { l = last[order[i]]; sub(/^[^ ]+ /, "", l)
+               print "week/" order[i] " " l } }'
+else
+    awk '$1 != w { if (w) print w, c; w = $1; c = 0 } { c++ } END { if (w) print w, c }'
+fi

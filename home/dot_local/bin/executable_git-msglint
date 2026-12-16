@@ -1,0 +1,84 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# ///
+"""git msglint: commit messages in the conventional form, with the trailers a project asks for.
+  git msglint [RANGE]          # default: @{upstream}..HEAD, else the last commit
+  git msglint --msg FILE       # one message file: as a commit-msg hook, `git msglint --msg "$1"`
+
+Checks a subject of at most 72 characters with no closing period, a blank line after it, and a
+body wrapped at 72 (a line with a URL may run over). Lengths count characters, not bytes, so
+å, ä and ö count once. A project names the trailers every message needs with
+`git config --add msglint.trailer Work`; each must then appear exactly once. Trailers are read by
+`git interpret-trailers`. `fixup!`, `squash!` and `amend!` commits and merges are skipped.
+Prints `commit: problem` lines and exits 1 when any are found. Set msglint.width to change 72.
+"""
+import subprocess
+import sys
+
+FOLDS = ("fixup! ", "squash! ", "amend! ")
+
+
+def git(*args: str, stdin: str | None = None, check: bool = True) -> str:
+    run = subprocess.run(["git", *args], input=stdin, capture_output=True, text=True,
+                         check=False)
+    if check and run.returncode:
+        sys.exit(f"git {' '.join(args)}: {run.stderr.strip()}")
+    return run.stdout
+
+
+def problems(message: str, width: int, required: list[str]) -> list[str]:
+    lines = message.rstrip("\n").splitlines() or [""]
+    subject = lines[0]
+    if subject.startswith(FOLDS):
+        return []
+    trailers = [line.partition(":") for line in
+                git("interpret-trailers", "--parse", "--unfold", stdin=message).splitlines()]
+    keys = [k.strip().lower() for k, _, _ in trailers]
+    as_written = {f"{k}:{v}" for k, _, v in trailers}
+    found = []
+    if not subject.strip():
+        found.append("empty subject")
+    if len(subject) > width:
+        found.append(f"subject is {len(subject)} characters, over {width}")
+    if subject.rstrip().endswith("."):
+        found.append("subject ends with a period")
+    if len(lines) > 1 and lines[1].strip():
+        found.append("no blank line after the subject")
+    found += [f"line {n} is over {width} characters" for n, line in enumerate(lines[2:], 3)
+              if len(line) > width and "://" not in line and line not in as_written]
+    found += [f"needs one {key}: trailer, has {keys.count(key.lower())}" for key in required
+              if keys.count(key.lower()) != 1]
+    return found
+
+
+def commits(rev_range: str) -> list[tuple[str, str]]:
+    out = git("log", "--reverse", "--no-merges", "--format=%h%x00%B%x01", rev_range)
+    return [tuple(r.strip("\n").split("\x00", 1)) for r in out.split("\x01") if r.strip()]
+
+
+def default_range() -> str:
+    upstream = git("rev-parse", "--abbrev-ref", "@{upstream}", check=False).strip()
+    return f"{upstream}..HEAD" if upstream else "HEAD^!"
+
+
+def main(argv: list[str]) -> None:
+    width = int(git("config", "--get", "msglint.width", check=False).strip() or 72)
+    required = git("config", "--get-all", "msglint.trailer", check=False).split()
+    if argv[:1] == ["--msg"] and len(argv) == 2:
+        with open(argv[1], encoding="utf-8") as f:
+            text = git("stripspace", "--strip-comments", stdin=f.read())
+        found = [("message", p) for p in problems(text, width, required)]
+    elif len(argv) <= 1 and argv[:1] != ["--msg"]:
+        found = [(f"{sha} {msg.splitlines()[0][:50] if msg else ''}", p)
+                 for sha, msg in commits(argv[0] if argv else default_range())
+                 for p in problems(msg, width, required)]
+    else:
+        sys.exit(__doc__.split("\n\n")[0])
+    for where, p in found:
+        print(f"{where}: {p}")
+    sys.exit(1 if found else 0)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
