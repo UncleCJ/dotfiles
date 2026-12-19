@@ -25,5 +25,37 @@ if (Get-Command zoxide -ErrorAction SilentlyContinue) {
     zoxide init powershell | Out-String | Invoke-Expression
 }
 
+# theme: Windows Terminal's look for every profile, as `theme` does for kitty and tmux on the
+# Mac. `theme` prints the current one, `theme list` the others, `theme NAME` switches; open
+# windows change at once. The colour schemes come from the dotfiles fragment; the sizes match
+# the Mac's at 150% scaling (2 pixels per point), where Topaz at 24 pt is a crisp 3 x 3.
+function theme {
+    param([string]$Name)
+    $themes = [ordered]@{
+        amiga  = @{ colorScheme = 'Amiga'; cursorShape = 'filledBox'
+                    font = @{ face = 'Topaz a500a1000a2000'; size = 24; cellHeight = '1.3' } }
+        office = @{ colorScheme = 'Office'; cursorShape = 'filledBox'
+                    font = @{ face = 'Fira Code Retina'; size = 17.5; cellHeight = '1.15' } }
+        # Regular, not Retina: it reads lighter on a dark ground
+        synthwave = @{ colorScheme = 'Synthwave'; cursorShape = 'filledBox'
+                    font = @{ face = 'Fira Code'; size = 17.5; cellHeight = '1.15' } }
+    }
+    $file = Get-Item "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_*\LocalState\settings.json" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $file) { Write-Error 'No Windows Terminal settings.json; start Terminal once'; return }
+    $settings = Get-Content -Raw $file | ConvertFrom-Json -AsHashtable
+    $defaults = $settings.profiles.defaults
+    if (-not $Name) {
+        $current = $themes.Keys | Where-Object { $themes[$_].colorScheme -eq $defaults.colorScheme }
+        if ($current) { $current } else { "(none: colour scheme '$($defaults.colorScheme)')" }
+        return
+    }
+    if ($Name -eq 'list') { $themes.Keys; return }
+    if (-not $themes.Contains($Name)) { Write-Error "No theme '$Name'; try: $($themes.Keys -join ', ')"; return }
+    if (-not $defaults) { $defaults = [ordered]@{}; $settings.profiles.defaults = $defaults }
+    foreach ($key in $themes[$Name].Keys) { $defaults[$key] = $themes[$Name][$key] }
+    Copy-Item $file "$file.bak"
+    $settings | ConvertTo-Json -Depth 32 | Set-Content -Encoding utf8NoBOM $file
+}
+
 $local = Join-Path $PSScriptRoot 'profile.local.ps1'
 if (Test-Path $local) { . $local }

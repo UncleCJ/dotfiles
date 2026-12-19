@@ -14,6 +14,10 @@ are noted under it rather than listed again. The commit log has the detail and t
   its pinned plugins and tree-sitter parsers. A script chezmoi runs there sets the rest: the
   user variables `MSYS2_PATH_TYPE` and `XDG_CONFIG_HOME`, MSYS2's home, and Terminal's default
   profile and font (Fira Code Retina, when installed).
+- **Terminal themes on Windows**: kitty's amiga, office and synthwave looks as Windows
+  Terminal colour schemes (in the dotfiles fragment), and `theme` in the PowerShell profile to
+  switch every profile's colours, font and line height at once, as `theme` does for kitty on
+  the Mac.
 
 ## 2026-12-16
 
