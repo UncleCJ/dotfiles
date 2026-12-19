@@ -4,6 +4,17 @@ What these dotfiles gained, newest first, by the day each part came in. Later ch
 are noted under it rather than listed again. The commit log has the detail and the why
 (`git log -i --grep NAME`); plans are in [ROADMAP.md](ROADMAP.md).
 
+## 2026-12-19
+
+- **Windows 11, the shells**: chezmoi applies here (`.chezmoiignore` leaves out what only
+  macOS, Homebrew, kitty or tmux use). PowerShell 7 is Terminal's default, with a short
+  `$PROFILE` (vi keys, atuin, zoxide); bash and fish come from MSYS2 in the Windows home, with
+  the same `.bashrc`, `config.fish` and `.inputrc` as elsewhere, as Terminal profiles from a
+  fragment. All three share one atuin history; bash gained atuin on every OS. Neovim runs with
+  its pinned plugins and tree-sitter parsers. A script chezmoi runs there sets the rest: the
+  user variables `MSYS2_PATH_TYPE` and `XDG_CONFIG_HOME`, MSYS2's home, and Terminal's default
+  profile and font (Fira Code Retina, when installed).
+
 ## 2026-12-16
 
 - **git replan, git weeks, git msglint** and the alias **git brief**, from rewriting a

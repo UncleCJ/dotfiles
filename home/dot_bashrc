@@ -81,14 +81,17 @@ if command -v nvim >/dev/null; then export EDITOR=nvim; else export EDITOR=vim; 
 # Shortcuts shared with zsh
 [ -r ~/.config/shell/aliases ] && . ~/.config/shell/aliases
 
-if [ -z "$SSH_AUTH_SOCK" ]; then
-   eval $(ssh-agent)
-fi
-if [ -z "$SSH_AUTH_SOCK" ]; then
-    echo "WARN: Still no \$SSH_AUTH_SOCK, skipping unlock of identities" >&2
-else
-    if ! ssh-add -L > /dev/null; then
-        ssh-add
+# Not in MSYS2 on Windows: there it would start one agent per shell
+if [ -z "$MSYSTEM" ]; then
+    if [ -z "$SSH_AUTH_SOCK" ]; then
+       eval $(ssh-agent)
+    fi
+    if [ -z "$SSH_AUTH_SOCK" ]; then
+        echo "WARN: Still no \$SSH_AUTH_SOCK, skipping unlock of identities" >&2
+    else
+        if ! ssh-add -L > /dev/null; then
+            ssh-add
+        fi
     fi
 fi
 
@@ -108,6 +111,8 @@ command -v direnv >/dev/null && eval "$(direnv hook bash)"
 
 export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
 
+# History search: atuin on Ctrl-R, shared with zsh and fish (up-arrow stays plain bash history)
+command -v atuin >/dev/null && eval "$(atuin init bash --disable-up-arrow)"
 # Directory jumping: z NAME, zi to pick
 command -v zoxide >/dev/null && eval "$(zoxide init bash)"
 

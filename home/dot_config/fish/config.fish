@@ -44,13 +44,16 @@ if status is-interactive
     # Edit the command line in $EDITOR: Ctrl-X Ctrl-E while typing (Alt-E works too)
     bind -M insert ctrl-x,ctrl-e edit_command_buffer
 
-    if not set -q SSH_AUTH_SOCK
-        ssh-agent -c | source >/dev/null
-    end
-    if not set -q SSH_AUTH_SOCK
-        echo "WARN: Still no \$SSH_AUTH_SOCK, skipping unlock of identities" >&2
-    else if not ssh-add -L >/dev/null
-        ssh-add
+    # Not in MSYS2 on Windows: there it would start one agent per shell
+    if not set -q MSYSTEM
+        if not set -q SSH_AUTH_SOCK
+            ssh-agent -c | source >/dev/null
+        end
+        if not set -q SSH_AUTH_SOCK
+            echo "WARN: Still no \$SSH_AUTH_SOCK, skipping unlock of identities" >&2
+        else if not ssh-add -L >/dev/null
+            ssh-add
+        end
     end
 
     source ~/.config/fish/aliases.fish

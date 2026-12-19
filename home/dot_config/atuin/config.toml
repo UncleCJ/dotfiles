@@ -7,6 +7,9 @@ style = "compact"
 inline_height = 20
 # Tab puts the command on the line for editing; Enter runs it.
 enter_accept = true
+# Ctrl-R only: up-arrow stays each shell's own history (the --disable-up-arrow flags in the
+# shell configs are the older way to say this)
+bind_up_arrow = false
 
 # Keep secrets out: atuin's built-in patterns (AWS keys, GitHub/Slack/Stripe tokens, ...)
 # plus these. Commands starting with a space are not saved either (zsh hist_ignore_space).

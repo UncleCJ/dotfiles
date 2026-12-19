@@ -1,0 +1,57 @@
+{{ if eq .chezmoi.os "windows" -}}
+# Windows: the machine state the shells need that is not a file chezmoi can own.
+# Run by chezmoi apply (Windows PowerShell 5.1) when this script changes; each step changes
+# only what differs and says so, so a re-run is quiet. No admin rights needed.
+
+function Set-UserVariable($name, $value) {
+    if ([Environment]::GetEnvironmentVariable($name, 'User') -ne $value) {
+        [Environment]::SetEnvironmentVariable($name, $value, 'User')
+        Write-Host "windows-shells: user variable $name=$value (new shells see it)"
+    }
+}
+
+# MSYS2's default PATH is minimal (no winget, scoop or pwsh); inherit the Windows one
+Set-UserVariable 'MSYS2_PATH_TYPE' 'inherit'
+# Neovim and other XDG-aware tools read ~/.config, as on macOS and Linux
+# (Neovim's Windows default is %LOCALAPPDATA%\nvim)
+Set-UserVariable 'XDG_CONFIG_HOME' (Join-Path $HOME '.config')
+
+# MSYS2 (winget's, in C:\msys64): the Windows home as its home, so bash and fish read the
+# .bashrc and .config/fish chezmoi puts there
+$nss = 'C:\msys64\etc\nsswitch.conf'
+if (Test-Path $nss) {
+    $text = [IO.File]::ReadAllText($nss)
+    $new = $text -replace '(?m)^db_home:.*$', 'db_home: windows'
+    if ($new -ne $text) {
+        [IO.File]::WriteAllText($nss, $new)
+        Write-Host "windows-shells: $nss now has db_home: windows"
+    }
+}
+
+# Windows Terminal: PowerShell 7 as the default profile and Fira Code (when installed) as the
+# font. The profiles themselves come from the fragment chezmoi installs; only these two live in
+# settings.json, which Terminal writes on its first start, so it is edited in place.
+$settings = Get-ChildItem "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_*\LocalState\settings.json" -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $settings) {
+    Write-Host 'windows-shells: no Terminal settings.json yet; start Terminal once, then chezmoi apply again'
+} else {
+    $text = [IO.File]::ReadAllText($settings.FullName)
+    $new = $text
+    # PowerShell 7's profile, which Terminal generates when pwsh is installed
+    $pwsh7 = '{574e775e-4f2a-5b96-ac1e-a2962a402336}'
+    if (Get-Command pwsh -ErrorAction SilentlyContinue) {
+        $new = $new -replace '"defaultProfile":\s*"[^"]*"', "`"defaultProfile`": `"$pwsh7`""
+    }
+    $fonts = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts', 'HKCU:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts' -ErrorAction SilentlyContinue
+    $fira = $fonts | ForEach-Object { $_.PSObject.Properties.Name } | Where-Object { $_ -like 'Fira Code*' -or $_ -like 'FiraCode*' }
+    if ($fira) {
+        # Only an empty defaults block, as Terminal writes it; one edited by hand is left alone
+        $new = $new -replace '"defaults":\s*\{\s*\}', '"defaults": { "font": { "face": "Fira Code Retina" } }'
+    }
+    if ($new -ne $text) {
+        Copy-Item $settings.FullName "$($settings.FullName).bak"
+        [IO.File]::WriteAllText($settings.FullName, $new)
+        Write-Host "windows-shells: Terminal settings updated (the old file is settings.json.bak)"
+    }
+}
+{{ end -}}

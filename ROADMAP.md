@@ -100,27 +100,32 @@ else too. Begun Dec 2026 on a fresh install; the steps in order:
    Solitaire, To Do, Feedback Hub, Quick Assist and others). Install for the whole machine
    where a package allows it (`winget --scope machine`, `scoop install --global`), per user
    only where not. Part names to be tuned; KiCad, Blender (for Blender MCP) and Fusion would
-   share one.
-2. Shells: PowerShell 7 (`pwsh`, not 5.1) in Windows Terminal as the default, with a
-   `$PROFILE` kept readable for learning it. 7.7 ships no MSI, only an MSIX (per user; winget
-   `--scope machine` provisioning was denied even elevated); fish from MSYS2 in a Terminal
-   tab, sharing `.config/fish` if MSYS2's home is the Windows one. MSYS2 needs the user variable
-   `MSYS2_PATH_TYPE=inherit` (its default PATH is minimal: no winget) and `db_home: windows` in
-   `/etc/nsswitch.conf`, which shares `.bashrc`, `.config/fish` and `.gitconfig`; then
-   `home/.chezmoiignore` stops ignoring those on Windows. Terminal profiles (MSYS2 bash, fish,
-   Edit) as fragments in `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\`, so the repo
-   needn't own `settings.json`; only the default profile is a line there. WSL distros are per
-   user: install as `cj` with user `cj`, and link `~/winhome` to `/mnt/c/Users/cj`.
-3. chezmoi init against this checkout, then `chezmoi diff` file by file before any apply.
-4. Windows settings as a script, each opt-in: Explorer shows file extensions (and hidden
+   share one. Installed by hand so far (Dec 19), for the lists: PowerShell 7 (7.7 ships only an
+   MSIX, per user: machine-scope provisioning was denied even elevated), MSYS2, the VC++
+   runtime (Neovim fails without it) from winget; scoop `--global` git, chezmoi, delta,
+   neovim, atuin, tree-sitter and mingw (Neovim's parsers) beside the tools above; fish from
+   pacman.
+2. Shells, what is left (the rest is in the changelog, Dec 19): WSL. Distros are per user, so
+   install as `cj` with user `cj` and link `~/winhome` to `/mnt/c/Users/cj`; its atuin history
+   stays apart unless atuin sync is taken up (the database over `/mnt/c` would invite SQLite
+   locking trouble).
+3. Windows settings as a script, each opt-in: Explorer shows file extensions (and hidden
    files?); scroll direction reversed, to match the Mac (wheel and touchpad); more as they
    come up.
-5. Git from scoop with Git Credential Manager and the Explorer menu entries (`reg import`
-   from the scoop app), as done by hand.
-6. Looks, as portable as they can be (the same part on macOS and Linux where possible): fonts
-   (Fira Code, CM Unicode, Topaz), the EurKEY layout (only a 2023 macOS snapshot is in the
-   repo), the wallpaper collection (too large for git: where it lives is open).
-7. The Claude Code prompt hooks (`termfeed`, `timefeed`) are sh scripts and give nothing here.
+4. Git from scoop with Git Credential Manager and the Explorer menu entries (`reg import`
+   from the scoop app), as done by hand. ssh: no key yet for `cj`; one agent for every shell
+   (Windows' OpenSSH agent service, with git's `core.sshCommand` pointing at its `ssh.exe`?),
+   since `.bashrc` and `config.fish` now skip starting one in MSYS2.
+5. Looks, as portable as they can be (the same part on macOS and Linux where possible): fonts
+   (Fira Code, CM Unicode, Topaz, DejaVu Sans Mono; on Windows installed by hand for all
+   users, Dec 19: Fira Code from scoop's `nerd-fonts` bucket, CM Unicode 0.7.0 OTF from
+   SourceForge (OFL), Topaz and the other Amiga faces from `rewtnull/amigafonts` (GPL with
+   font exception), whose "Topaz a500a1000a2000" is the face kitty's amiga look names,
+   DejaVu Sans Mono 2.37 TTF from `dejavu-fonts/dejavu-fonts` on GitHub, as the Pis have it;
+   scoop has it only as Nerd Fonts), the EurKEY layout (only a
+   2023 macOS snapshot is in the repo), the wallpaper collection (too large for git: where it
+   lives is open).
+6. The Claude Code prompt hooks (`termfeed`, `timefeed`) are sh scripts and give nothing here.
 
 ## Other AIs
 

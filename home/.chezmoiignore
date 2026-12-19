@@ -23,18 +23,15 @@ Library
 .chezmoiscripts/spotify-recent.sh
 {{ end }}
 {{ if ne .chezmoi.os "windows" }}
-# Windows only: Terminal profile fragments
+# Windows only: Terminal profile fragments, the PowerShell profile
 AppData
+Documents/PowerShell
 {{ end }}
 {{ if eq .chezmoi.os "windows" }}
-# Native Windows: use WSL for the shell setup
+# Native Windows: bash and fish come from MSYS2, sharing this home; zsh and tmux from WSL
 .zshrc
-.bashrc
-.bash_profile
-.inputrc
 .tmux.conf
 .config/tmux
-.config/fish
 .local
 .homebrew
 # No Homebrew or kitty on Windows (packages come from winget and scoop)

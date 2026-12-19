@@ -1,0 +1,29 @@
+# PowerShell 7 profile ($PROFILE), managed by chezmoi; kept in step with ~/.zshrc and
+# config.fish. Machine-specific settings go in profile.local.ps1 beside this file (untracked).
+# Reload after a change: . $PROFILE
+
+{{ if .vi -}}
+# Vi keys on the command line, as in zsh, fish and bash (Esc for normal mode).
+# Set first: changing EditMode resets the key bindings added below.
+Set-PSReadLineOption -EditMode Vi
+# Cursor shape shows the mode: a bar while inserting, a block in normal mode
+Set-PSReadLineOption -ViModeIndicator Cursor
+{{ end -}}
+# Suggestions from history, greyed out after the cursor (Right arrow takes them); PSReadLine
+# refuses them when output is redirected (pwsh -c from another program)
+if (-not [Console]::IsOutputRedirected) { Set-PSReadLineOption -PredictionSource History }
+
+# Editor for git and the like: Neovim where installed
+if (Get-Command nvim -ErrorAction SilentlyContinue) { $env:EDITOR = 'nvim' }
+
+# History search: atuin on Ctrl-R, one history with bash and fish here
+if (Get-Command atuin -ErrorAction SilentlyContinue) {
+    atuin init powershell | Out-String | Invoke-Expression
+}
+# Directory jumping: z NAME, zi to pick
+if (Get-Command zoxide -ErrorAction SilentlyContinue) {
+    zoxide init powershell | Out-String | Invoke-Expression
+}
+
+$local = Join-Path $PSScriptRoot 'profile.local.ps1'
+if (Test-Path $local) { . $local }
