@@ -8,6 +8,9 @@ Host *
     UseKeychain yes
     AddKeysToAgent yes
     ServerAliveInterval 60
+{{- /* Not on Windows: its OpenSSH fails with "getsockname failed: Not a socket" */}}
+{{- if ne .chezmoi.os "windows" }}
     ControlMaster auto
     ControlPath ~/.ssh/cm-%C
     ControlPersist 10m
+{{- end }}

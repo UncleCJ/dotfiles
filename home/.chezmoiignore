@@ -20,6 +20,7 @@ Library/LaunchAgents/se.unclecj.spotify-recent.plist
 .local/bin/vision
 .local/bin/refill
 Library
+.chezmoiscripts/spotify-recent.sh
 {{ end }}
 {{ if ne .chezmoi.os "windows" }}
 # Windows only: Terminal profile fragments
@@ -36,4 +37,8 @@ AppData
 .config/fish
 .local
 .homebrew
+# No Homebrew or kitty on Windows (packages come from winget and scoop)
+.Brewfile
+.config/homebrew
+.config/kitty
 {{ end }}
