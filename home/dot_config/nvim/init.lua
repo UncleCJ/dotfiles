@@ -39,6 +39,8 @@ require('lazy').setup({
     lazy = false,
     build = ':TSUpdate',
     config = function()
+      -- Windows: the tree-sitter CLI (an MSVC build) looks for cl.exe; use scoop's mingw gcc
+      if vim.fn.has('win32') == 1 and not vim.env.CC then vim.env.CC = 'gcc' end
       require('nvim-treesitter').install({
         'bash', 'json', 'lua', 'markdown', 'markdown_inline', 'python', 'toml', 'vim', 'vimdoc',
         'yaml',
