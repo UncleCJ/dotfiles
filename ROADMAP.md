@@ -25,6 +25,10 @@ holds the detail. Started December 2026, for a learning break between consultant
   font changes on reload rather than in new windows.
 - tmux: tmux-resurrect only if sessions are kept long. Plugins without tpm (which clones
   whatever is current): pin any in `.chezmoiexternal.toml`.
+- tmux: a picker for live Claude Code panes across projects (prefix + C), each with project,
+  conversation name and working or waiting; start from `tmux list-panes -a`, richer details from
+  Claude hooks keyed by pane ID. It switches to a running session; `/resume` stays for saved
+  ones.
 - To verify: Ctrl+Insert and PgUp with a real keypress (checked only by running the bindings'
   commands); notify, pomo and the tmux follow-ups from a Pi over ssh (tried in a scratch tmux 3.8
   server only); musicfeed on the Pis (no token, so it should show nothing).
@@ -77,8 +81,46 @@ turning repeated typing into helpers. The idioms are written up in
 
 - chezmoi on the long-lived Linux machines (Pis, datahink), so `.inputrc`, `.vimrc` and the
   shortcuts follow; macOS-only files are already left out there.
-- Retire what is obsolete in `machines/` (Chocolatey, MSYS2, if Windows is no longer used).
 - Uninstall Nix (installed, unused; needs sudo).
+
+## Windows
+
+Native Windows 11 set up from this repo, in the same selectable parts as macOS: each taste
+(packages, settings, looks) is a part `chezmoi init` asks for, so the defaults suit someone
+else too. Begun Dec 2026 on a fresh install; the steps in order:
+
+1. Packages, in layers: winget for apps and OS-integrated software; scoop for CLI tools and
+   git (rg, fd, fzf, bat, eza, zoxide, starship, jq, less), so every shell shares one PATH;
+   MSYS2 from winget (scoop persists only its `home`, so `scoop update msys2` would drop the
+   pacman packages and `/etc` edits) and its pacman for fish and GNU tools, updated with
+   `pacman -Syu`; WSL when a full Linux is needed. Each a list in parts, like the Brewfile,
+   from the draft script (Dec 2026) and `outdated/chocolatey.txt`,
+   which then retires (its niche entries checked one by one with `winget search`). A debloat
+   part, opt-in: the preinstalled apps removed by hand (Phone Link, Clipchamp, Bing, News,
+   Solitaire, To Do, Feedback Hub, Quick Assist and others). Install for the whole machine
+   where a package allows it (`winget --scope machine`, `scoop install --global`), per user
+   only where not. Part names to be tuned; KiCad, Blender (for Blender MCP) and Fusion would
+   share one.
+2. Shells: PowerShell 7 (`pwsh`, not 5.1) in Windows Terminal as the default, with a
+   `$PROFILE` kept readable for learning it. 7.7 ships no MSI, only an MSIX (per user; winget
+   `--scope machine` provisioning was denied even elevated); fish from MSYS2 in a Terminal
+   tab, sharing `.config/fish` if MSYS2's home is the Windows one. MSYS2 needs the user variable
+   `MSYS2_PATH_TYPE=inherit` (its default PATH is minimal: no winget) and `db_home: windows` in
+   `/etc/nsswitch.conf`, which shares `.bashrc`, `.config/fish` and `.gitconfig`; then
+   `home/.chezmoiignore` stops ignoring those on Windows. Terminal profiles (MSYS2 bash, fish,
+   Edit) as fragments in `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\`, so the repo
+   needn't own `settings.json`; only the default profile is a line there. WSL distros are per
+   user: install as `cj` with user `cj`, and link `~/winhome` to `/mnt/c/Users/cj`.
+3. chezmoi init against this checkout, then `chezmoi diff` file by file before any apply.
+4. Windows settings as a script, each opt-in: Explorer shows file extensions (and hidden
+   files?); scroll direction reversed, to match the Mac (wheel and touchpad); more as they
+   come up.
+5. Git from scoop with Git Credential Manager and the Explorer menu entries (`reg import`
+   from the scoop app), as done by hand.
+6. Looks, as portable as they can be (the same part on macOS and Linux where possible): fonts
+   (Fira Code, CM Unicode, Topaz), the EurKEY layout (only a 2023 macOS snapshot is in the
+   repo), the wallpaper collection (too large for git: where it lives is open).
+7. The Claude Code prompt hooks (`termfeed`, `timefeed`) are sh scripts and give nothing here.
 
 ## Other AIs
 
