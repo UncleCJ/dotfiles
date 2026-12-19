@@ -1,0 +1,5 @@
+# LF everywhere, also in a Windows checkout (Git for Windows sets core.autocrlf), so the
+# shell files chezmoi copies stay readable by MSYS2's bash and fish
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
