@@ -45,8 +45,10 @@ bind -n M-J resize-pane -D 2
 
 # Look: colours and the status line's left end, from ~/.config/tmux/<look>.conf to match kitty's.
 # Amiga unless theme.conf (written by ~/.local/bin/theme, not in the repo) sources another.
-# kitty can show these exact colours (RGB); other terminals get the nearest of 256.
+# kitty and Windows Terminal (which sets WT_SESSION, its TERM being plain xterm-256color) can
+# show these exact colours (RGB); other terminals get the nearest of 256.
 set -as terminal-features ',xterm-kitty:RGB'
+if-shell '[ -n "$WT_SESSION" ]' "set -as terminal-features ',xterm-256color:RGB'"
 source-file ~/.config/tmux/amiga.conf
 source-file -q ~/.config/tmux/theme.conf
 
@@ -75,11 +77,12 @@ bind -T off  F12 set -u prefix \; set -u key-table \; refresh-client -S
 # kitty shows it only while unfocused); prefix S watches the window for 30 s of quiet (a build
 # finishing) and notifies once
 setw -g monitor-bell on
-set-hook -g alert-bell 'run-shell -b "~/.local/bin/notify #{?window_active,-u,} \"tmux: bell\" \"#S:#I #W\""'
+# (Nothing where notify is not installed, as on native Windows: tmux would show "returned 127")
+set-hook -g alert-bell 'run-shell -b "test -x ~/.local/bin/notify || exit 0; ~/.local/bin/notify #{?window_active,-u,} \"tmux: bell\" \"#S:#I #W\""'
 bind S if -F '#{monitor-silence}' \
     'setw monitor-silence 0 ; display "Silence watch off"' \
     'setw monitor-silence 30 ; display "Notifies after 30 s of quiet"'
-set-hook -g alert-silence 'setw monitor-silence 0 ; run-shell -b "~/.local/bin/notify \"tmux: quiet\" \"#S:#I #W\""'
+set-hook -g alert-silence 'setw monitor-silence 0 ; run-shell -b "test -x ~/.local/bin/notify || exit 0; ~/.local/bin/notify \"tmux: quiet\" \"#S:#I #W\""'
 
 # Needs tmux 3.2 (the Pis may have older): popups, and formats in styles
 if-shell 'tmux -V | awk "{ exit !(\$2 + 0 >= 3.2) }"' {

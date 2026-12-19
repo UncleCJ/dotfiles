@@ -105,10 +105,13 @@ else too. Begun Dec 2026 on a fresh install; the steps in order:
    runtime (Neovim fails without it) from winget; scoop `--global` git, chezmoi, delta,
    neovim, atuin, tree-sitter and mingw (Neovim's parsers) beside the tools above; fish from
    pacman.
-2. Shells, what is left (the rest is in the changelog, Dec 19): WSL. Distros are per user, so
-   install as `cj` with user `cj` and link `~/winhome` to `/mnt/c/Users/cj`; its atuin history
-   stays apart unless atuin sync is taken up (the database over `/mnt/c` would invite SQLite
-   locking trouble).
+2. Shells, what is left (the rest is in the changelog, Dec 19): tmux's PgUp binding asks
+   `ps -o`, which MSYS2's ps lacks, so there PgUp enters copy mode even under atuin or fzf
+   (full-screen programs still get it); its status line goes without the `~/.local/bin`
+   scripts (pomo, glasses, musicfeed) and the bell hooks without `notify`. WSL. Distros are
+   per user, so install as `cj` with user `cj` and link `~/winhome` to `/mnt/c/Users/cj`; its
+   atuin history stays apart unless atuin sync is taken up (the database over `/mnt/c` would
+   invite SQLite locking trouble).
 3. Windows settings as a script, each opt-in: Explorer shows file extensions (and hidden
    files?); scroll direction reversed, to match the Mac (wheel and touchpad); more as they
    come up.

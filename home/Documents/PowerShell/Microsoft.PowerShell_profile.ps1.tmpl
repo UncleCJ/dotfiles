@@ -91,6 +91,22 @@ function theme {
     foreach ($key in $themes[$Name].Keys) { $defaults[$key] = $themes[$Name][$key] }
     Copy-Item $file "$file.bak"
     $settings | ConvertTo-Json -Depth 32 | Set-Content -Encoding utf8NoBOM $file
+
+    # tmux (MSYS2's) follows, as with the Mac's theme script: ~/.config/tmux/theme.conf names
+    # the look (none for amiga, the default), and a running server re-reads ~/.tmux.conf
+    $tmuxTheme = Join-Path $HOME '.config\tmux\theme.conf'
+    if ($Name -eq 'amiga') { Remove-Item $tmuxTheme -ErrorAction Ignore }
+    else { Set-Content -Encoding utf8NoBOM $tmuxTheme "source-file ~/.config/tmux/$Name.conf" }
+    $tmux = 'C:\msys64\usr\bin\tmux.exe'
+    if (Test-Path $tmux) {
+        # Whether a server runs: has-session's exit code (tmux info prints nothing for
+        # detached sessions). Quoted ~: a bare one becomes C:\Users\..., which MSYS2's tmux
+        # cannot read; tmux expands it itself
+        $code = $global:LASTEXITCODE
+        & $tmux has-session 2>$null
+        if ($LASTEXITCODE -eq 0) { & $tmux source-file '~/.tmux.conf' }
+        $global:LASTEXITCODE = $code
+    }
 }
 
 $local = Join-Path $PSScriptRoot 'profile.local.ps1'

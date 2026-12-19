@@ -28,10 +28,9 @@ AppData
 Documents/PowerShell
 {{ end }}
 {{ if eq .chezmoi.os "windows" }}
-# Native Windows: bash and fish come from MSYS2, sharing this home; zsh and tmux from WSL
+# Native Windows: bash, fish and tmux come from MSYS2, sharing this home; zsh from WSL. The
+# scripts in .local/bin are for macOS and Linux (tmux's status line does without them)
 .zshrc
-.tmux.conf
-.config/tmux
 .local
 .homebrew
 # No Homebrew or kitty on Windows (packages come from winget and scoop)

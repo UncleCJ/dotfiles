@@ -17,7 +17,8 @@ are noted under it rather than listed again. The commit log has the detail and t
 - **Terminal themes on Windows**: kitty's amiga, office and synthwave looks as Windows
   Terminal colour schemes (in the dotfiles fragment), and `theme` in the PowerShell profile to
   switch every profile's colours, font and line height at once, as `theme` does for kitty on
-  the Mac.
+  the Mac. tmux from MSYS2 with the same `.tmux.conf` (true colour in Windows Terminal), and
+  `theme` switches its look too.
 - **The flazz prompt in bash, fish and PowerShell**, as zsh has it from oh-my-zsh: host ::
   the last three folders, the git branch in <>, %; a failed command's status on the right, and
   <<< in vi normal mode (bash through `.inputrc`; PowerShell shows the mode in the cursor).
