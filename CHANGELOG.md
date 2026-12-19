@@ -18,6 +18,10 @@ are noted under it rather than listed again. The commit log has the detail and t
   Terminal colour schemes (in the dotfiles fragment), and `theme` in the PowerShell profile to
   switch every profile's colours, font and line height at once, as `theme` does for kitty on
   the Mac.
+- **The flazz prompt in bash, fish and PowerShell**, as zsh has it from oh-my-zsh: host ::
+  the last three folders, the git branch in <>, %; a failed command's status on the right, and
+  <<< in vi normal mode (bash through `.inputrc`; PowerShell shows the mode in the cursor).
+  On every OS.
 
 ## 2026-12-16
 

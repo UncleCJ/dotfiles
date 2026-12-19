@@ -6,6 +6,12 @@ set keymap vi-insert
 "\C-x\C-e": edit-and-execute-command
 set keymap vi-command
 "v": edit-and-execute-command
+# Normal mode shows as a magenta <<< before the prompt (zsh's flazz shows it on the right);
+# insert mode as nothing: an empty string would mean readline's default "(ins)", so it is an
+# invisible colour reset
+set show-mode-in-prompt on
+set vi-ins-mode-string "\1\e[0m\2"
+set vi-cmd-mode-string "\1\e[1;35m\2<\1\e[0;35m\2<<\1\e[0m\2 "
 {{- else -}}
 # Emacs-style line editing, readline's default; Ctrl-X Ctrl-E edits the line in $EDITOR
 set editing-mode emacs

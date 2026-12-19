@@ -116,4 +116,36 @@ command -v atuin >/dev/null && eval "$(atuin init bash --disable-up-arrow)"
 # Directory jumping: z NAME, zi to pick
 command -v zoxide >/dev/null && eval "$(zoxide init bash)"
 
+# Prompt after oh-my-zsh's flazz theme, as zsh has it: host :: the last three folders, the git
+# branch in <>, and % (# as root); a failed command's exit status on the right. Vi normal mode
+# shows as <<< (~/.inputrc). Folder and branch go in through variables, so a name holding $( )
+# is shown, not run.
+_flazz_prompt() {
+    local rc=$? right=
+    _flazz_path=${PWD/#"$HOME"/\~}
+    [[ $_flazz_path =~ ^.+/([^/]+/[^/]+/[^/]+)$ ]] && _flazz_path=${BASH_REMATCH[1]}
+    _flazz_branch=
+    if command -v git >/dev/null; then
+        _flazz_branch=$(git symbolic-ref --short -q HEAD 2>/dev/null ||
+            git rev-parse --short -q HEAD 2>/dev/null)
+    fi
+    if (( rc != 0 )); then
+        right="$rc ↵"
+        # Save the cursor, write it at the right edge, come back (all outside the line's width)
+        right="\[\e7\e[$((COLUMNS - ${#right}))G\e[31m\]$right\[\e[0m\e8\]"
+    fi
+    local caret='\[\e[1;34m\]%'
+    (( EUID == 0 )) && caret='\[\e[1;31m\]#'
+    PS1="$right"'\h\[\e[1;35m\] :: \[\e[0;32m\]${_flazz_path} '
+    [ -n "$_flazz_branch" ] && PS1+='\[\e[1;36m\]<${_flazz_branch}> '
+    PS1+="$caret"'\[\e[0m\] '
+}
+# First among the prompt hooks, so it sees the command's status: bash-preexec (loaded by
+# atuin) keeps $? for each of its precmd functions
+if declare -p precmd_functions >/dev/null 2>&1; then
+    precmd_functions=(_flazz_prompt "${precmd_functions[@]}")
+else
+    PROMPT_COMMAND="_flazz_prompt${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
+fi
+
 if [ -r "$HOME/.bashrc.local" ]; then . "$HOME/.bashrc.local"; fi

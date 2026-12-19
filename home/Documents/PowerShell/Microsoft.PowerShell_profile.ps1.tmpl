@@ -25,6 +25,42 @@ if (Get-Command zoxide -ErrorAction SilentlyContinue) {
     zoxide init powershell | Out-String | Invoke-Expression
 }
 
+# Prompt after oh-my-zsh's flazz theme, as zsh, bash and fish have it: host :: the last three
+# folders, the git branch in <>, and % (# in red when elevated); a failed command's exit code
+# on the right. Vi mode shows in the cursor (above) instead.
+$flazzHost = [Net.Dns]::GetHostName()
+$flazzAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
+    [Security.Principal.WindowsBuiltInRole]::Administrator)
+$flazzGit = [bool](Get-Command git -ErrorAction Ignore)
+function prompt {
+    $ok = $?
+    $code = $global:LASTEXITCODE
+    $e = [char]27
+    $path = $PWD.ProviderPath
+    if ($path.StartsWith($HOME, [StringComparison]::OrdinalIgnoreCase)) {
+        $path = '~' + $path.Substring($HOME.Length)
+    }
+    if ($path -match '^.+[\\/]([^\\/]+[\\/][^\\/]+[\\/][^\\/]+)$') { $path = $Matches[1] }
+    $branch = $null
+    if ($flazzGit) {
+        $branch = git symbolic-ref --short -q HEAD 2>$null
+        if (-not $branch) { $branch = git rev-parse --short -q HEAD 2>$null }
+    }
+    $right = ''
+    if (-not $ok) {
+        # A native program's exit code, or 1 for a failed cmdlet
+        $text = "$(if ($code) { $code } else { 1 }) ↵"
+        $column = $Host.UI.RawUI.WindowSize.Width - $text.Length
+        # Save the cursor, write it at the right edge, come back
+        $right = "$e[s$e[${column}G$e[31m$text$e[0m$e[u"
+    }
+    $caret = if ($flazzAdmin) { "$e[1;31m#" } else { "$e[1;34m%" }
+    $line = "$right$flazzHost$e[1;35m :: $e[0;32m$path "
+    if ($branch) { $line += "$e[1;36m<$branch> " }
+    $global:LASTEXITCODE = $code   # the git calls above set it too
+    "$line$caret$e[0m "
+}
+
 # theme: Windows Terminal's look for every profile, as `theme` does for kitty and tmux on the
 # Mac. `theme` prints the current one, `theme list` the others, `theme NAME` switches; open
 # windows change at once. The colour schemes come from the dotfiles fragment; the sizes match
