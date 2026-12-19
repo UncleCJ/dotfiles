@@ -1,0 +1,22 @@
+{
+  "profiles": [
+    {
+      "name": "MSYS2 bash",
+      "commandline": "C:/msys64/msys2_shell.cmd -defterm -here -no-start -ucrt64",
+      "startingDirectory": "%USERPROFILE%",
+      "icon": "C:/msys64/ucrt64.ico"
+    },
+    {
+      "name": "fish",
+      "commandline": "C:/msys64/msys2_shell.cmd -defterm -here -no-start -ucrt64 -shell fish",
+      "startingDirectory": "%USERPROFILE%",
+      "icon": "C:/msys64/msys2.ico"
+    },
+    {
+      "name": "Edit",
+      "commandline": "edit.exe",
+      "startingDirectory": "%USERPROFILE%",
+      "icon": "\uE70F"
+    }
+  ]
+}

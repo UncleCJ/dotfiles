@@ -21,6 +21,10 @@ Library/LaunchAgents/se.unclecj.spotify-recent.plist
 .local/bin/refill
 Library
 {{ end }}
+{{ if ne .chezmoi.os "windows" }}
+# Windows only: Terminal profile fragments
+AppData
+{{ end }}
 {{ if eq .chezmoi.os "windows" }}
 # Native Windows: use WSL for the shell setup
 .zshrc
