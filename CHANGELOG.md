@@ -4,6 +4,14 @@ What these dotfiles gained, newest first, by the day each part came in. Later ch
 are noted under it rather than listed again. The commit log has the detail and the why
 (`git log -i --grep NAME`); plans are in [ROADMAP.md](ROADMAP.md).
 
+## 2026-12-20
+
+- **Ubuntu under WSL**: chezmoi there reads the Windows checkout through `/mnt/c`. A script
+  installs the packages the dotfiles use on Ubuntu (apt; Neovim as a snap, since the pinned
+  nvim-treesitter needs 0.12), `fd` and `bat` link to Ubuntu's `fdfind` and `batcat`,
+  oh-my-zsh comes as a chezmoi external on Linux, and `~/winhome` links the Windows home. zsh
+  and fish find snaps in `/snap/bin`.
+
 ## 2026-12-19
 
 - **Windows 11, the shells**: chezmoi applies here (`.chezmoiignore` leaves out what only

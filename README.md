@@ -62,7 +62,12 @@ there.
 Install Git and chezmoi. On macOS: `brew install chezmoi`. On Ubuntu with
 Snap: `sudo snap install chezmoi --classic`. On native Windows:
 `winget install twpayne.chezmoi`. For Ubuntu under WSL, install and run
-chezmoi inside WSL, separately from native Windows.
+chezmoi inside WSL, separately from native Windows; it can read the Windows
+checkout (`chezmoi init --source /mnt/c/Users/NAME/Documents/dotfiles`), so
+there is one clone to keep up to date. On Ubuntu the first `chezmoi apply`
+installs the packages these files use (apt, and Neovim as a snap; it asks for
+`sudo`), a second adds `fd` and `bat` under their usual names, and
+`chsh -s /usr/bin/zsh` makes zsh the login shell.
 
 If you don't already use chezmoi, initialize without `--apply`:
 

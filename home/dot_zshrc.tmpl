@@ -4,6 +4,8 @@
 # PATH
 export PATH="$HOME/.local/bin:$PATH"
 [[ -d "$HOME/bin" ]] && export PATH="$HOME/bin:$PATH"
+# Ubuntu's snaps (chezmoi, Neovim): its /etc/profile.d adds them for bash and sh logins only
+[[ -d /snap/bin && ":$PATH:" != *:/snap/bin:* ]] && export PATH="$PATH:/snap/bin"
 if [[ -x /opt/homebrew/bin/brew ]]; then
     eval "$(/opt/homebrew/bin/brew shellenv)"
     export PATH="$HOMEBREW_PREFIX/opt/openjdk/bin:$PATH"

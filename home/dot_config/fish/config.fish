@@ -5,6 +5,8 @@
 # PATH: each fish_add_path -gPm moves its entry to the front, so the last one added wins.
 fish_add_path -gPm ~/.local/bin
 test -d ~/bin; and fish_add_path -gPm ~/bin
+# Ubuntu's snaps (chezmoi, Neovim), last: its /etc/profile.d adds them for bash and sh only
+test -d /snap/bin; and fish_add_path -gPa /snap/bin
 if test -x /opt/homebrew/bin/brew
     /opt/homebrew/bin/brew shellenv fish | source
     fish_add_path -gPm $HOMEBREW_PREFIX/opt/openjdk/bin

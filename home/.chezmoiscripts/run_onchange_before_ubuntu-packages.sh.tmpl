@@ -1,0 +1,30 @@
+{{ if eq .chezmoi.os "linux" -}}
+{{ if eq .chezmoi.osRelease.id "ubuntu" -}}
+#!/bin/sh
+# Ubuntu (WSL included): the packages these dotfiles use, a shortlist of the Brewfile's minimal
+# part from apt. Installs only the missing ones, with sudo; runs again when this list changes.
+# fd and bat come as fdfind and batcat; ~/.local/bin links the usual names (from a second
+# chezmoi apply, as the links are planned before this script runs). Neovim is the snap: the
+# pinned nvim-treesitter needs 0.12 or later, and Ubuntu 26.04's apt has 0.11.
+set -eu
+
+packages="zsh fish tmux vim git git-lfs git-delta ripgrep fd-find fzf bat eza zoxide atuin
+direnv jq less tree-sitter-cli build-essential unzip shellcheck htop"
+snaps="nvim"
+
+for s in $snaps; do
+    snap list "$s" >/dev/null 2>&1 || sudo snap install "$s" --classic
+done
+
+missing=
+for p in $packages; do
+    dpkg-query -W -f '${Status}' "$p" 2>/dev/null | grep -q 'ok installed' || missing="$missing $p"
+done
+[ -z "$missing" ] && exit 0
+
+echo "ubuntu-packages: installing$missing"
+sudo apt-get update -qq
+# shellcheck disable=SC2086 # one word per package
+sudo apt-get install -y $missing
+{{ end -}}
+{{ end -}}

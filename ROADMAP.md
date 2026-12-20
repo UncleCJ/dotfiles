@@ -135,18 +135,24 @@ else too. Begun Dec 2026 on a fresh install; the steps in order:
 2. Shells, what is left (the rest is in the changelog, Dec 19): tmux's PgUp binding asks
    `ps -o`, which MSYS2's ps lacks, so there PgUp enters copy mode even under atuin or fzf
    (full-screen programs still get it); its status line goes without the `~/.local/bin`
-   scripts (pomo, glasses, musicfeed) and the bell hooks without `notify`. WSL. Distros are
-   per user, so install as `cj` with user `cj` and link `~/winhome` to `/mnt/c/Users/cj`; its
-   atuin history stays apart unless atuin sync is taken up (the database over `/mnt/c` would
-   invite SQLite locking trouble).
-3. Windows settings as a script, each opt-in: Explorer shows file extensions (and hidden
+   scripts (pomo, glasses, musicfeed) and the bell hooks without `notify`. WSL's atuin history
+   stays apart unless atuin sync is taken up (the database over `/mnt/c` would invite SQLite
+   locking trouble). zsh and bash on Linux start an ssh-agent per shell ("Agent pid" at
+   every start); one agent per session, with step 5's.
+3. WSL, later parts. Containers: Podman (rootless, no daemon) or Docker Engine inside WSL
+   (systemd is on), both in apt, rather than Docker Desktop (heavy, licensed for companies).
+   Kubernetes after: kind (in apt, clusters as containers) before minikube. Editors: VS Code
+   on Windows with its WSL extension (`code .` inside WSL runs its server there; SSH not
+   needed); whether T3 Code can work inside WSL is unchecked. GUI apps stay Windows-native,
+   WSLg only for Linux-only ones.
+4. Windows settings as a script, each opt-in: Explorer shows file extensions (and hidden
    files?); scroll direction reversed, to match the Mac (wheel and touchpad); more as they
    come up.
-4. Git from scoop with Git Credential Manager and the Explorer menu entries (`reg import`
+5. Git from scoop with Git Credential Manager and the Explorer menu entries (`reg import`
    from the scoop app), as done by hand. ssh: no key yet for `cj`; one agent for every shell
    (Windows' OpenSSH agent service, with git's `core.sshCommand` pointing at its `ssh.exe`?),
    since `.bashrc` and `config.fish` now skip starting one in MSYS2.
-5. Looks, as portable as they can be (the same part on macOS and Linux where possible): fonts
+6. Looks, as portable as they can be (the same part on macOS and Linux where possible): fonts
    (Fira Code, CM Unicode, Topaz, DejaVu Sans Mono; on Windows installed by hand for all
    users, Dec 19: Fira Code from scoop's `nerd-fonts` bucket, CM Unicode 0.7.0 OTF from
    SourceForge (OFL), Topaz and the other Amiga faces from `rewtnull/amigafonts` (GPL with
@@ -155,7 +161,7 @@ else too. Begun Dec 2026 on a fresh install; the steps in order:
    scoop has it only as Nerd Fonts), the EurKEY layout (only a
    2023 macOS snapshot is in the repo), the wallpaper collection (too large for git: where it
    lives is open).
-6. The Claude Code prompt hooks (`termfeed`, `timefeed`) are sh scripts and give nothing here.
+7. The Claude Code prompt hooks (`termfeed`, `timefeed`) are sh scripts and give nothing here.
 
 ## Other AIs
 

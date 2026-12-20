@@ -1,0 +1,10 @@
+{{ if eq .chezmoi.os "linux" -}}
+# oh-my-zsh, which ~/.zshrc sources, on Linux (the Mac keeps the install it has); refreshed
+# weekly by chezmoi apply. Not exact: oh-my-zsh writes its cache inside (~/.oh-my-zsh/cache),
+# which exact would delete on every apply
+[".oh-my-zsh"]
+    type = "archive"
+    url = "https://github.com/ohmyzsh/ohmyzsh/archive/master.tar.gz"
+    stripComponents = 1
+    refreshPeriod = "168h"
+{{ end -}}
