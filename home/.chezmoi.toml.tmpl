@@ -2,6 +2,9 @@
 {{- $vi := promptBoolOnce . "vi" "Vi keys and Vim/Neovim (no: nano, arrows, Emacs-style line editing)" -}}
 {{- $brewParts := promptStringOnce . "brew_parts" "Brewfile parts beside minimal, space-separated (embedded-dev cloud virtualization general-dev gaming media misc), or empty" "" -}}
 {{- $personal := promptBoolOnce . "personal" "The owner's own setup (Claude Code layer, prompt feeds, medicine reminders, kitty)" -}}
+{{- /* A desktop session of its own: no under WSL (Windows has the desktop), yes elsewhere unless answered */ -}}
+{{- $wsl := and (eq .chezmoi.os "linux") (contains "microsoft" (lower .chezmoi.kernel.osrelease)) -}}
+{{- $desktop := promptBoolOnce . "desktop" "A desktop session of its own (kitty, notifications, glasses, authoring tools); no for WSL, a server or a headless Pi" (not $wsl) -}}
 {{/* Keep the source where init found it (a clone outside ~/.local/share/chezmoi) */ -}}
 sourceDir = {{ .chezmoi.workingTree | quote }}
 
@@ -9,3 +12,4 @@ sourceDir = {{ .chezmoi.workingTree | quote }}
     vi = {{ $vi }}
     brew_parts = {{ $brewParts | quote }}
     personal = {{ $personal }}
+    desktop = {{ $desktop }}

@@ -14,13 +14,29 @@
 .local/bin/refill
 Library/LaunchAgents/se.unclecj.spotify-recent.plist
 {{ end }}
+{{ if not (dig "desktop" true .) }}
+# No desktop session of its own (WSL, a server, a headless Pi): the fundamentals only, without
+# the GUI terminal, notifications, the glasses nudge and the authoring tools. (Unanswered, as
+# before `chezmoi init` asked, counts as yes.)
+.config/kitty
+.local/bin/notify
+.local/bin/glasses
+.local/bin/cast
+.local/bin/tape
+.local/bin/diagram
+.local/bin/qr
+.local/bin/tomd
+{{ end }}
 {{ if ne .chezmoi.os "darwin" }}
-# macOS only: Vision (ocr, vision), Reminders (refill), launchd agents
+# macOS only: Vision (ocr, vision), Reminders (refill), launchd agents, Homebrew
 .local/bin/ocr
 .local/bin/vision
 .local/bin/refill
 Library
 .chezmoiscripts/spotify-recent.sh
+.Brewfile
+.config/homebrew
+.homebrew
 {{ end }}
 {{ if ne .chezmoi.os "windows" }}
 # Windows only: Terminal profile fragments, the PowerShell profile
@@ -32,9 +48,6 @@ Documents/PowerShell
 # scripts in .local/bin are for macOS and Linux (tmux's status line does without them)
 .zshrc
 .local
-.homebrew
-# No Homebrew or kitty on Windows (packages come from winget and scoop)
-.Brewfile
-.config/homebrew
+# No kitty on Windows
 .config/kitty
 {{ end }}

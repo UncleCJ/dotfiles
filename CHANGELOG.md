@@ -11,6 +11,9 @@ are noted under it rather than listed again. The commit log has the detail and t
   nvim-treesitter needs 0.12), `fd` and `bat` link to Ubuntu's `fdfind` and `batcat`,
   oh-my-zsh comes as a chezmoi external on Linux, and `~/winhome` links the Windows home. zsh
   and fish find snaps in `/snap/bin`.
+- **A `desktop` answer** in `chezmoi init` (no by default under WSL): without a desktop
+  session, kitty, `notify`, `glasses` and the authoring tools (`cast`, `tape`, `diagram`,
+  `qr`, `tomd`) stay out. Homebrew's files are now macOS-only.
 
 ## 2026-12-19
 
