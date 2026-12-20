@@ -3,6 +3,23 @@
 What is still open, by area. Done items move to [CHANGELOG.md](CHANGELOG.md); the commit log
 holds the detail. Started December 2026, for a learning break between consultant assignments.
 
+## Passwords (high up)
+
+One password manager on the Mac, Windows, Linux and the iPhone, partitioned: work and leisure
+apart, as separate browser profiles keep them now. Today the passwords sit in iCloud Keychain
+(iPhone) and Firefox's own store. Candidates, to weigh against least technology:
+
+- KeePassXC on the computers, KeePassium or Strongbox on the iPhone (iOS autofill): plain
+  `.kdbx` files and no account, one database per partition, synced as files (iCloud Drive,
+  Syncthing); KeePassXC-Browser pairs each browser profile with the database it may use.
+  Two devices editing at once means a merge.
+- Bitwarden: open source, one account, the partition as organisations or collections, smooth
+  iOS autofill; a cloud service, or self-hosted (Vaultwarden), which is a service to feed.
+- Apple Passwords: already in use, but on Windows only through iCloud for Windows and its
+  Chromium extension (no Firefox extension, unverified), and nothing on Linux.
+
+Also: passkeys, and moving the iCloud and Firefox entries over (both export CSV).
+
 ## Python
 
 - Move advent-of-code to `pyproject.toml` + `uv.lock` + `.envrc`; its `.venv` points at a
@@ -66,6 +83,11 @@ turning repeated typing into helpers. The idioms are written up in
 - Base tools first, modern swaps second: `grep`, `sed`, `awk`, `find`, `xargs`, `sort`,
   `uniq`, `cut`, `tr`, `comm`, `join`, `paste`, `tee`; their POSIX pages, and which flags are
   GNU-only. Check now and then that the work still gets done on a Pi without the Mac's extras.
+- Modern Windows, learnt the same way: a cheat sheet beside shell-idioms (PowerShell's objects
+  in the pipe against text, `Get-Command`, `Get-Help`, `Get-Member`, PSReadLine, providers and
+  drives; winget and scoop; Terminal; WSL and the interop between the two) and showcase lessons
+  for it, with habit tips where a POSIX reflex has a PowerShell form. Open: whether VHS and
+  `tape` render on Windows, or the lessons are recorded from WSL against `pwsh`.
 - Reading: Kernighan & Pike, *The Unix Programming Environment*; Robbins & Beebe, *Classic
   Shell Scripting*; Raymond, *The Art of Unix Programming* (the philosophy chapters); Greg's
   Wiki (BashFAQ, BashPitfalls) for the traps.
@@ -104,7 +126,12 @@ else too. Begun Dec 2026 on a fresh install; the steps in order:
    MSIX, per user: machine-scope provisioning was denied even elevated), MSYS2, the VC++
    runtime (Neovim fails without it) from winget; scoop `--global` git, chezmoi, delta,
    neovim, atuin, tree-sitter and mingw (Neovim's parsers) beside the tools above; fish from
-   pacman.
+   pacman. Apps (Dec 20), machine-wide: VS Code, PowerToys, GIMP, KiCad, CurseForge, Chrome,
+   Thunderbird, Element (Matrix); per user only (no machine installer): Discord, Spotify,
+   Signal, T3 Code, Gemini (`Google.GeminiDesktop`), Antigravity, its IDE and CLI (the CLI's
+   machine install wants an elevated session). The draft's IDs have moved: Signal is
+   `OpenWhisperSystems.Signal`, FileZilla left winget (scoop `extras/filezilla`, global).
+   Etcher left out for now.
 2. Shells, what is left (the rest is in the changelog, Dec 19): tmux's PgUp binding asks
    `ps -o`, which MSYS2's ps lacks, so there PgUp enters copy mode even under atuin or fzf
    (full-screen programs still get it); its status line goes without the `~/.local/bin`
@@ -140,12 +167,29 @@ in it may go to any AI; work and client material stays out.
   imports; it can also be told the file's name).
 - Gemini CLI (a personal account's free tier) for questions, drafts and reviews; `llm` with
   `llm-gemini` as uv tools for pipes (`git diff | llm -m gemini-flash-latest "review"`). Free
-  tiers may use what is sent to improve the provider's products.
+  tiers may use what is sent to improve the provider's products. Installed by hand (Dec 20,
+  not yet signed in): Gemini CLI in WSL (apt's Node 22, `npm install -g --prefix ~/.local
+  @google/gemini-cli`; how to install it on the Mac and native Windows is open), Gemini Code
+  Assist in VS Code, the Gemini desktop app on Windows (what it may reach locally is
+  unchecked). Gemini in Chrome is built in: it reads and acts on open pages, and runs code
+  only in Google's sandbox, never locally.
+- Google's other agents: Antigravity (an agent manager app, an agent-first IDE and a terminal
+  CLI; installed on Windows per user, Dec 20, to compare with Gemini CLI), and the Gemini API
+  CLI (`Google.GeminiAPICLI`: models and managed agents for another agent to call, with an
+  API key; not installed).
+- Browser agents beside the terminal ones: Gemini in Chrome, and Claude in Chrome (an
+  extension acting in the real browser, with its logins). Local files and processes stay with
+  the terminal agents (Claude Code, Gemini CLI).
 - `ctx`: join chosen files into one Markdown text, a heading per path, with a rough token count
   on stderr; presets `ctx dotfiles` and `ctx lesson NAME`; `ctx … | pbcopy`.
 - Mobile: Shortcuts fetching files from `raw.githubusercontent.com`, a `snippets/` folder of
   prompts with a picker Shortcut (or the Paste app), and Shortcuts as code with Cherri
   (`.cherri` sources in a `shortcuts/` folder; syntax unchecked).
+
+## Secure Scuttlebutt (later)
+
+The distributed, offline-first social protocol: an interest to look into. First, what is still
+alive around it (clients, pubs, successor protocols).
 
 ## Amiga as code (large, later)
 
