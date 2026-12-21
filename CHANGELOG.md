@@ -4,6 +4,12 @@ What these dotfiles gained, newest first, by the day each part came in. Later ch
 are noted under it rather than listed again. The commit log has the detail and the why
 (`git log -i --grep NAME`); plans are in [ROADMAP.md](ROADMAP.md).
 
+## 2026-12-21
+
+- **Page Notes**, a recipe: a browser-console snippet that saves a page's rows as CSV. The
+  core keeps slots and exports; a rule per site reads the page (`books-to-scrape` as the
+  example). Installed in `~/.local/share/page-notes/`; other projects keep their own rules.
+
 ## 2026-12-16
 
 - **git replan, git weeks, git msglint** and the alias **git brief**, from rewriting a

@@ -11,6 +11,7 @@ setup or profile replacement needed; each assumes the tool itself is installed.
 | [tmux panes](tmux/README.md) | `home/dot_config/tmux/panes.conf` | splits in the current folder, `prefix h/j/k/l` between panes |
 | [Vim](vim/README.md) | `home/dot_vimrc` | a plugin-free vimrc: comma leader, smart-case search |
 | [Ground rules for an AI agent](agents/README.md) | `home/dot_config/agents/ground-rules.md` | how to work, for any assistant or agent: pasteable, with a routing table for what goes where |
+| [Page Notes](page-notes/README.md) | `home/dot_local/share/page-notes/` | a console snippet that saves a page's rows as CSV, one rule per site |
 
 To make a new one, move a coherent part of a config into its own file, have the full config
 include it (Git `[include]`, tmux `source-file`), and add its page here.
