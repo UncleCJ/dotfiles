@@ -86,8 +86,10 @@ turning repeated typing into helpers. The idioms are written up in
 - Modern Windows, learnt the same way: a cheat sheet beside shell-idioms (PowerShell's objects
   in the pipe against text, `Get-Command`, `Get-Help`, `Get-Member`, PSReadLine, providers and
   drives; winget and scoop; Terminal; WSL and the interop between the two) and showcase lessons
-  for it, with habit tips where a POSIX reflex has a PowerShell form. Open: whether VHS and
-  `tape` render on Windows, or the lessons are recorded from WSL against `pwsh`.
+  for it, with habit tips where a POSIX reflex has a PowerShell form. Begun: `15-objects`,
+  rendered on the Mac against Homebrew's `pwsh` (the formula; the cask is gone). The
+  cross-platform core renders anywhere; open: whether VHS and `tape` run on Windows, for what
+  only Windows shows (winget, scoop, the registry, Terminal, WSL interop).
 - Reading: Kernighan & Pike, *The Unix Programming Environment*; Robbins & Beebe, *Classic
   Shell Scripting*; Raymond, *The Art of Unix Programming* (the philosophy chapters); Greg's
   Wiki (BashFAQ, BashPitfalls) for the traps.

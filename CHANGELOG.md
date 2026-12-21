@@ -4,6 +4,12 @@ What these dotfiles gained, newest first, by the day each part came in. Later ch
 are noted under it rather than listed again. The commit log has the detail and the why
 (`git log -i --grep NAME`); plans are in [ROADMAP.md](ROADMAP.md).
 
+## 2026-12-21
+
+- **A first PowerShell lesson**, `15-objects`: `Get-Command`, `Get-Member`, then filtering,
+  sorting and summing on properties where the POSIX reflex reaches for `ls | awk | sort`. Plain
+  `pwsh` without a profile, so it renders on the Mac (Homebrew's formula; the cask is gone).
+
 ## 2026-12-20
 
 - **Ubuntu under WSL**: chezmoi there reads the Windows checkout through `/mnt/c`. A script

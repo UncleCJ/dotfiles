@@ -23,7 +23,8 @@ Lessons 00–05 and 07–14 run in `dotsandbox`, a temporary home with only this
 plus a few folders, history entries and a git repo (`_sandbox.tape`), so they look the same on
 any machine. Neovim's plugins are the exception: `dotsandbox` clones this Mac's installed ones
 in, so `09-neovim` and 11–14 need them installed (start `nvim` once). Lesson 06 reads your real home;
-lesson 10 needs macOS (`ocr`, `vision`).
+lesson 10 needs macOS (`ocr`, `vision`). Lesson 15 is plain PowerShell without a profile (`pwsh`,
+on any platform; `brew install powershell` on the Mac).
 
 | Lesson | Shows | Watch | Read |
 |---|---|---|---|
@@ -42,6 +43,7 @@ lesson 10 needs macOS (`ocr`, `vision`).
 | `12-files` | files from the editor: `gf`, Ctrl-^, `:e` with Tab, `:w ++p`, `:vs`, `,b` | [GIF](12-files.gif) | [text](12-files.txt) |
 | `13-replace` | `*` and `:%s//new/g` in a file; `,*`, `:grep`, `:cdo` across the project | [GIF](13-replace.gif) | [text](13-replace.txt) |
 | `14-shell` | `!ip sort`, `:w !sh`, `:r !cmd`, `:!python3 %`, `:split \| terminal` | [GIF](14-shell.gif) | [text](14-shell.txt) |
+| `15-objects` | PowerShell: `Get-Command`, `Get-Member`, `Where-Object`, `Sort-Object`, `Measure-Object` on objects, not text | [GIF](15-objects.gif) | [text](15-objects.txt) |
 
 Lesson 06 shows your own machine, so its GIF and transcript stay local (`.gitignore`).
 

@@ -1,0 +1,39 @@
+> # Find commands by verb or noun instead of guessing names
+> Get-Command -Noun ChildItem, Content
+
+CommandType     Name                                               Version    Source
+-----------     ----                                               -------    ------
+Cmdlet          Add-Content                                        7.0.0.0    Microsoft.PowerShell.Management
+Cmdlet          Clear-Content                                      7.0.0.0    Microsoft.PowerShell.Management
+Cmdlet          Get-ChildItem                                      7.0.0.0    Microsoft.PowerShell.Management
+Cmdlet          Get-Content                                        7.0.0.0    Microsoft.PowerShell.Management
+Cmdlet          Set-Content                                        7.0.0.0    Microsoft.PowerShell.Management
+
+> # What does a file object carry? Get-Member lists its properties
+> Get-ChildItem | Get-Member -Name Name, Length, Extension
+
+   TypeName: System.IO.FileInfo
+
+Name      MemberType Definition
+----      ---------- ----------
+Name      Property   string Name {get;}
+Length    Property   long Length {get;}
+Extension Property   string Extension {get;}
+
+> # Old: ls -l | awk '$5 > 1024' | sort -k5 -n; new: filter and sort on a property
+> Get-ChildItem | Where-Object Length -gt 1KB | Sort-Object Length -Descending | Select-Object Name, Length
+
+Name      Length
+----      ------
+photo.jpg  48000
+data.csv   12400
+chart.py    2100
+
+> # Old: du or awk to add up; new: Measure-Object
+> Get-ChildItem | Measure-Object Length -Sum | Select-Object Count, Sum
+
+Count       Sum
+-----       ---
+    4 62800.000
+
+>
