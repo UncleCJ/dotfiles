@@ -30,10 +30,21 @@ A **slot** names a snapshot. Capturing the same slot again replaces its rows rat
 appending duplicates. A capture that throws or finds no rows leaves the old snapshot alone. A
 rule can give a stable row key; when keys collide across slots, the first stored slot wins.
 
-The snippet makes no network requests of its own. Use it only where collecting and reusing the
-data is permitted, and treat exported personal data as sensitive. The CSV is UTF-8 with a BOM
-and CRLF line endings. Text that looks like a formula gets a leading apostrophe for spreadsheet
-safety; plain-text CSV readers will see it.
+## Terms
+
+- A rule reads only what the page already shows you, in your own browser and login. The
+  snippet makes no network requests of its own.
+- Batch commands go at a human pace: a pause of a few seconds between pages or items, a
+  `stop()`, a few pages at a time.
+- Nothing gets past a gate: no getting around captchas, blocks, rate limits or bot checks, no
+  faked identity, no shared logins. A closed door is a question for the site, not a puzzle.
+- Use it only where collecting and reusing the data is permitted, and treat exported personal
+  data as sensitive. Each rule's header says whose data it reads and on what footing.
+
+## The CSV
+
+UTF-8 with a BOM and CRLF line endings. Text that looks like a formula gets a leading apostrophe
+for spreadsheet safety; plain-text CSV readers will see it.
 
 ## Writing a rule
 
@@ -68,6 +79,10 @@ A rule file is pasted after the core and installs itself with `pageNotes.rule(id
   so a rule may need one set per language, or say which it expects.
 - Keep values as the page shows them, or convert in the rule. Either way, say which in the
   rule's header, since a reader of the CSV depends on it.
+- Start the header with whose data the rule reads and on what footing (your own record; a site
+  made for practice; other people's profiles shown to you as a member, and under which terms).
+- Pacing belongs in the rule's batch command, not the core: a pause of a few seconds between
+  pages or items, a `stop()`, and a `start` to resume from.
 - A rule that clicks (opens a card, waits for a dialog) should check that what opened belongs to
   the item it clicked, and stop with the item's position so a batch can resume there.
 

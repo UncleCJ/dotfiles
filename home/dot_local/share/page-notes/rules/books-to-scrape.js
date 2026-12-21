@@ -1,5 +1,6 @@
-// Page Notes rule: books-to-scrape, the worked example. books.toscrape.com is a sandbox site
-// made for practising scraping. Paste page-notes.js first, then this. Open a shelf, then:
+// Page Notes rule: books-to-scrape, the worked example. Paste page-notes.js first, then this.
+// Terms: books.toscrape.com is a fictional bookstore made for scraping practice.
+// Open a shelf, then:
 //
 //   window.notes = pageNotes.use("books-to-scrape")
 //   notes.capture("shelf")      // one slot per page; capturing a slot again replaces it
